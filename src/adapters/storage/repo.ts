@@ -343,3 +343,43 @@ export async function deleteUnitCascade(db: DB, unitId: string): Promise<{ quest
   // Attempts and reward ledger are deliberately kept: earned points never disappear.
   return { questions: qs.length, sources: srcs.length };
 }
+
+// ---------- gifts from the admin ----------
+export interface AdminGift { id: string; kind: 'rp' | 'pack'; amount: number; packDefId?: string | null; note?: string | null }
+
+/**
+ * Applies one admin gift exactly once (keyed by the gift id): RP becomes a ledger
+ * credit; packs become free unopened packs in the player's current inventory mode.
+ * Returns false if it was already applied.
+ */
+export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, mode: InventoryMode, rand: () => number, now = new Date()): Promise<boolean> {
+  const note = gift.note ? `: ${gift.note}` : '';
+  if (gift.kind === 'rp') {
+    const tx = db.transaction(['ledger'], 'readwrite');
+    const added = await appendGrants(tx, [{ key: `gift:${gift.id}`, delta: gift.amount, reason: 'admin_gift', label: `Gift from the admin${note}`, rulesVersion: rewardsConfig.rulesVersion }], now);
+    await tx.done;
+    return added.length > 0;
+  }
+  const def = packDefinitions.find((p) => p.packDefId === gift.packDefId);
+  if (!def) throw new UserFacingError('A gifted pack is no longer available.');
+  const cards = eligibleCards(catalog, def.setIds, mode);
+  const draws: string[][] = [];
+  for (let i = 0; i < gift.amount; i++) {
+    try { draws.push(drawPack(def, cards, rand)); } catch (e) { throw new UserFacingError((e as Error).message); }
+  }
+  const tx = db.transaction(['packs'], 'readwrite');
+  const store = tx.objectStore('packs');
+  let added = false;
+  for (let i = 0; i < gift.amount; i++) {
+    const requestId = `gift:${gift.id}:${i}`;
+    if (await store.index('requestId').get(requestId)) continue;
+    const cardIds = draws[i];
+    await store.add({
+      id: uid('P-'), requestId, packDefId: def.packDefId, packDefVersion: def.version, label: `${def.label} (gift)`, mode, cost: 0, cardIds,
+      revealed: cardIds.map(() => false), granted: cardIds.map(() => false), wasNew: cardIds.map(() => null), status: 'unopened', acquiredAt: nowIso(now),
+    } satisfies PackInstance);
+    added = true;
+  }
+  await tx.done;
+  return added;
+}

@@ -27,6 +27,38 @@ function Logo() {
   return <AssetImage catalog={catalog} assetId="SHARED-LOGO" alt="PokerMans" className="logo-img" eager fallback={<>Poker<span>Mans</span></>} />;
 }
 
+const SYNC_LABEL: Record<string, string> = { idle: 'Saved online', saving: 'Saving…', saved: 'Saved online', offline: 'Offline: saved on this device', error: "Couldn't save online yet" };
+
+/** Who is signed in, online-save status, and sign-out. */
+function AccountBox() {
+  const { account, toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState<string | null>(null);
+  if (!account) return null;
+  const out = async (force = false) => {
+    setBusy(true);
+    const r = await account.signOut(force);
+    setBusy(false);
+    if (!r.ok) setAsk(r.message ?? 'Your latest progress is not saved online yet.');
+  };
+  return (
+    <div className="account-box">
+      <div><strong>{account.player.name}</strong></div>
+      <div className={`small sync-${account.status}`} title={account.error ?? undefined}>
+        <span aria-hidden="true">{account.status === 'saving' ? '⟳' : account.status === 'offline' || account.status === 'error' ? '⚠' : '✓'}</span> {SYNC_LABEL[account.status]}
+        {(account.status === 'offline' || account.status === 'error') && <button className="link-btn" onClick={() => account.syncNow().catch((e) => toast((e as Error).message))}>Retry</button>}
+      </div>
+      <button className="btn ghost small" disabled={busy} onClick={() => out(false)}>{busy ? 'Saving…' : 'Sign out'}</button>
+      {ask && (
+        <div className="panel panel-tight" role="alertdialog" aria-label="Sign out anyway?">
+          <p className="small">{ask} If you sign out now, progress since the last online save is lost.</p>
+          <div className="row gap-sm"><button className="btn small" onClick={() => setAsk(null)}>Stay signed in</button><button className="btn danger small" onClick={() => { setAsk(null); out(true); }}>Sign out anyway</button></div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const NAV: { to: string; label: string; ico: string; prominent?: boolean; match: string[] }[] = [
   { to: '', label: 'Headquarters', ico: '⌂', match: [''] },
   { to: 'import', label: 'Scan / Import', ico: '⇪', prominent: true, match: ['import'] },
@@ -85,6 +117,7 @@ export function App() {
         </ul>
         {!settings.hideRewards && <div className="balance-pill" aria-live="polite"><strong>{balance.balance}</strong> {currency.short} to spend<br /><span className="small">{balance.totalEarned} earned in total</span></div>}
         {settings.demoMode && <p className="small" style={{ margin: '12px 6px' }}><span className="chip demo">DEMO cards</span></p>}
+        <AccountBox />
       </nav>
       <header className="topbar">
         <a className="logo" href={href('')}><Logo /></a>
@@ -98,8 +131,9 @@ export function App() {
         <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="overflow-menu"><span className="tab-ico" aria-hidden="true">☰</span>More</button>
       </nav>
       {menu && (
-        <div id="overflow-menu" className="overflow-menu" role="menu" onClick={() => setMenu(false)}>
-          {NAV.filter((n) => !MOBILE_MAIN.includes(n.to)).map((n) => <a key={n.to} role="menuitem" href={href(n.to)}>{n.ico} {n.label}</a>)}
+        <div id="overflow-menu" className="overflow-menu" role="menu">
+          {NAV.filter((n) => !MOBILE_MAIN.includes(n.to)).map((n) => <a key={n.to} role="menuitem" href={href(n.to)} onClick={() => setMenu(false)}>{n.ico} {n.label}</a>)}
+          <AccountBox />
         </div>
       )}
     </div>

@@ -1,0 +1,473 @@
+/**
+ * PokerMans server (Cloudflare Worker + D1).
+ *
+ * Serves the built site from static assets and a small JSON API under /api:
+ * - players sign in with first name + PIN, and their game save is kept per player
+ * - one admin signs in with a password (Worker secret ADMIN_PASSWORD)
+ *
+ * Secrets (never in the repo): ADMIN_PASSWORD, PIN_PEPPER.
+ * The server never logs request bodies, save contents or PINs.
+ */
+
+// ---------- minimal platform types (avoid a types dependency) ----------
+export interface D1Result<T = Record<string, unknown>> { results: T[]; meta?: { changes?: number } }
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<D1Result<T>>;
+  run(): Promise<D1Result>;
+}
+export interface D1Database {
+  prepare(sql: string): D1PreparedStatement;
+  batch(statements: D1PreparedStatement[]): Promise<D1Result[]>;
+}
+export interface Env {
+  DB: D1Database;
+  ASSETS?: { fetch(req: Request): Promise<Response> };
+  ADMIN_PASSWORD?: string;
+  PIN_PEPPER?: string;
+  /** Set to "1" only in local tests/dev to allow http cookies. */
+  INSECURE_COOKIES?: string;
+}
+
+// ---------- limits ----------
+export const LIMITS = {
+  chunkBytes: 1_000_000,
+  saveBytes: 25_000_000,
+  fileBytes: 30_000_000,
+  playerSessionDays: 180,
+  adminSessionHours: 12,
+  pinFailuresBeforeLock: 5,
+  pinLockMinutes: 15,
+  ipFailuresPerWindow: 30,
+  adminFailuresPerWindow: 8,
+  failureWindowMinutes: 15,
+  maxGrantRp: 10_000,
+  maxGrantPacks: 20,
+  summaryChars: 6000,
+};
+
+const PLAYER_COOKIE = 'pm_player';
+const ADMIN_COOKIE = 'pm_admin';
+const ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
+
+// ---------- helpers ----------
+class HttpError extends Error { constructor(public status: number, message: string) { super(message); } }
+
+const enc = new TextEncoder();
+const nowIso = () => new Date().toISOString();
+const addMs = (ms: number) => new Date(Date.now() + ms).toISOString();
+
+function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+}
+
+function b64url(bytes: Uint8Array): string {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function randomToken(n = 32): string { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
+function randomId(prefix: string): string { return prefix + randomToken(12); }
+
+async function sha256(text: string): Promise<string> {
+  return b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text))));
+}
+async function hmac(key: string, text: string): Promise<string> {
+  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(text))));
+}
+/** Constant-time comparison of two equal-length strings. */
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+function pepper(env: Env): string {
+  if (!env.PIN_PEPPER || env.PIN_PEPPER.length < 16) throw new HttpError(503, 'The server is not set up yet (missing PIN_PEPPER).');
+  return env.PIN_PEPPER;
+}
+/** PINs have little entropy, so the real protection is the secret pepper plus online lockouts. */
+const hashPin = (env: Env, salt: string, pin: string) => hmac(pepper(env), `pin:${salt}:${pin}`);
+
+export function normaliseName(raw: unknown): { name: string; key: string } {
+  const name = String(raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!name) throw new HttpError(400, 'Enter a first name.');
+  if (name.length > 30) throw new HttpError(400, 'Names can be up to 30 characters.');
+  if (!/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(name)) throw new HttpError(400, 'Names can use letters, spaces, hyphens, dots and apostrophes.');
+  return { name, key: name.toLocaleLowerCase('en') };
+}
+export function checkPin(raw: unknown): string {
+  const pin = String(raw ?? '');
+  if (!/^\d{4,8}$/.test(pin)) throw new HttpError(400, 'A PIN is 4 to 8 digits.');
+  return pin;
+}
+
+function cookies(req: Request): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const part of (req.headers.get('cookie') ?? '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) m.set(part.slice(0, i).trim(), part.slice(i + 1).trim());
+  }
+  return m;
+}
+function setCookie(env: Env, name: string, value: string, maxAgeSec: number): string {
+  const secure = env.INSECURE_COOKIES === '1' ? '' : '; Secure';
+  return `${name}=${value}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSec}${secure}`;
+}
+
+async function readJson(req: Request, maxBytes = 20_000): Promise<Record<string, unknown>> {
+  const buf = await readBody(req, maxBytes);
+  try { const v = JSON.parse(new TextDecoder().decode(buf)); if (v && typeof v === 'object') return v as Record<string, unknown>; } catch { /* fallthrough */ }
+  throw new HttpError(400, 'Bad request.');
+}
+async function readBody(req: Request, maxBytes: number): Promise<Uint8Array> {
+  const len = Number(req.headers.get('content-length') ?? '0');
+  if (len > maxBytes) throw new HttpError(413, 'That is too large to save.');
+  const buf = new Uint8Array(await req.arrayBuffer());
+  if (buf.byteLength > maxBytes) throw new HttpError(413, 'That is too large to save.');
+  return buf;
+}
+
+function clientIp(req: Request): string { return req.headers.get('cf-connecting-ip') ?? 'local'; }
+
+// ---------- rate limiting ----------
+async function failuresFor(env: Env, key: string): Promise<number> {
+  const row = await env.DB.prepare('SELECT count, window_start FROM login_failures WHERE key = ?').bind(key).first<{ count: number; window_start: string }>();
+  if (!row) return 0;
+  if (Date.parse(row.window_start) + LIMITS.failureWindowMinutes * 60_000 < Date.now()) return 0;
+  return row.count;
+}
+async function noteFailure(env: Env, key: string): Promise<void> {
+  const current = await failuresFor(env, key);
+  if (current === 0) await env.DB.prepare('INSERT INTO login_failures (key, count, window_start) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, window_start = excluded.window_start').bind(key, nowIso()).run();
+  else await env.DB.prepare('UPDATE login_failures SET count = count + 1 WHERE key = ?').bind(key).run();
+}
+
+// ---------- sessions ----------
+interface Who { kind: 'player' | 'admin'; playerId: string | null }
+
+async function createSession(env: Env, kind: 'player' | 'admin', playerId: string | null): Promise<string> {
+  const token = randomToken();
+  const ms = kind === 'admin' ? LIMITS.adminSessionHours * 3600_000 : LIMITS.playerSessionDays * 86400_000;
+  await env.DB.prepare('INSERT INTO auth_sessions (token_hash, kind, player_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)')
+    .bind(await sha256(token), kind, playerId, nowIso(), addMs(ms)).run();
+  return setCookie(env, kind === 'admin' ? ADMIN_COOKIE : PLAYER_COOKIE, token, Math.floor(ms / 1000));
+}
+
+async function whoIs(env: Env, req: Request, kind: 'player' | 'admin'): Promise<Who | null> {
+  const token = cookies(req).get(kind === 'admin' ? ADMIN_COOKIE : PLAYER_COOKIE);
+  if (!token || token.length > 100) return null;
+  const row = await env.DB.prepare('SELECT kind, player_id, expires_at FROM auth_sessions WHERE token_hash = ?').bind(await sha256(token)).first<{ kind: string; player_id: string | null; expires_at: string }>();
+  if (!row || row.kind !== kind || Date.parse(row.expires_at) < Date.now()) return null;
+  return { kind, playerId: row.player_id };
+}
+
+async function requirePlayer(env: Env, req: Request): Promise<{ id: string; name: string }> {
+  const who = await whoIs(env, req, 'player');
+  if (!who?.playerId) throw new HttpError(401, 'Please sign in.');
+  const p = await env.DB.prepare('SELECT id, name FROM players WHERE id = ?').bind(who.playerId).first<{ id: string; name: string }>();
+  if (!p) throw new HttpError(401, 'Please sign in.');
+  return p;
+}
+async function requireAdmin(env: Env, req: Request): Promise<void> {
+  if (!(await whoIs(env, req, 'admin'))) throw new HttpError(401, 'Admin sign-in needed.');
+}
+
+// ---------- chunked blob storage ----------
+function splitChunks(bytes: Uint8Array): Uint8Array[] {
+  const out: Uint8Array[] = [];
+  for (let i = 0; i < bytes.byteLength; i += LIMITS.chunkBytes) out.push(bytes.subarray(i, i + LIMITS.chunkBytes));
+  if (!out.length) out.push(new Uint8Array(0));
+  return out;
+}
+function joinChunks(rows: { data: unknown }[]): Uint8Array {
+  const parts = rows.map((r) => (r.data instanceof Uint8Array ? r.data : r.data instanceof ArrayBuffer ? new Uint8Array(r.data) : new Uint8Array(r.data as number[])));
+  const total = parts.reduce((n, p) => n + p.byteLength, 0);
+  const out = new Uint8Array(total);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.byteLength; }
+  return out;
+}
+function bytesResponse(bytes: Uint8Array, headers: Record<string, string>): Response {
+  return new Response(bytes as BodyInit, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store', ...headers } });
+}
+
+async function readSave(env: Env, playerId: string): Promise<{ rev: number; updatedAt: string; bytes: Uint8Array } | null> {
+  const s = await env.DB.prepare('SELECT rev, updated_at FROM saves WHERE player_id = ?').bind(playerId).first<{ rev: number; updated_at: string }>();
+  if (!s) return null;
+  const rows = await env.DB.prepare('SELECT data FROM save_chunks WHERE player_id = ? AND rev = ? ORDER BY idx').bind(playerId, s.rev).all<{ data: unknown }>();
+  return { rev: s.rev, updatedAt: s.updated_at, bytes: joinChunks(rows.results) };
+}
+
+function cleanSummary(raw: string | null): string {
+  if (!raw) return '{}';
+  try {
+    const text = new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+    if (text.length > LIMITS.summaryChars) return '{}';
+    const v = JSON.parse(text);
+    return v && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : '{}';
+  } catch { return '{}'; }
+}
+
+async function deletePlayerData(env: Env, playerId: string): Promise<void> {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM save_chunks WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM saves WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM file_chunks WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM files WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM grants WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM auth_sessions WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM players WHERE id = ?').bind(playerId),
+  ]);
+}
+
+// ---------- routes ----------
+async function route(req: Request, env: Env, url: URL): Promise<Response> {
+  const path = url.pathname.replace(/\/+$/, '');
+  const method = req.method;
+  // CSRF: every state-changing call must carry a custom header (cannot be sent cross-site without CORS, which we never allow).
+  if (method !== 'GET' && method !== 'HEAD' && req.headers.get('x-pokermans') !== '1') throw new HttpError(403, 'Forbidden.');
+
+  // --- public ---
+  if (path === '/api/health' && method === 'GET') return json({ ok: true, server: 'pokermans', version: 1 });
+
+  if (path === '/api/me' && method === 'GET') {
+    const who = await whoIs(env, req, 'player');
+    if (!who?.playerId) return json({ server: true, player: null });
+    const p = await env.DB.prepare('SELECT id, name FROM players WHERE id = ?').bind(who.playerId).first<{ id: string; name: string }>();
+    return json({ server: true, player: p ?? null });
+  }
+
+  if (path === '/api/login' && method === 'POST') {
+    const body = await readJson(req);
+    const ipKey = `ip:${clientIp(req)}`;
+    if ((await failuresFor(env, ipKey)) >= LIMITS.ipFailuresPerWindow) throw new HttpError(429, 'Too many tries. Wait 15 minutes and try again.');
+    let nameKey: string; let pin: string;
+    try { nameKey = normaliseName(body.name).key; pin = checkPin(body.pin); } catch (e) { await noteFailure(env, ipKey); throw e; }
+    const p = await env.DB.prepare('SELECT id, name, pin_salt, pin_hash, failed_count, locked_until FROM players WHERE name_key = ?').bind(nameKey)
+      .first<{ id: string; name: string; pin_salt: string; pin_hash: string; failed_count: number; locked_until: string | null }>();
+    if (p?.locked_until && Date.parse(p.locked_until) > Date.now()) throw new HttpError(429, 'Too many wrong PINs. Wait 15 minutes, or ask the admin to reset the PIN.');
+    const ok = p ? safeEqual(await hashPin(env, p.pin_salt, pin), p.pin_hash) : (await hashPin(env, 'none', pin), false);
+    if (!p || !ok) {
+      await noteFailure(env, ipKey);
+      if (p) {
+        const fails = p.failed_count + 1;
+        const lock = fails >= LIMITS.pinFailuresBeforeLock ? addMs(LIMITS.pinLockMinutes * 60_000) : null;
+        await env.DB.prepare('UPDATE players SET failed_count = ?, locked_until = ? WHERE id = ?').bind(lock ? 0 : fails, lock, p.id).run();
+      }
+      throw new HttpError(401, "That name and PIN don't match.");
+    }
+    await env.DB.prepare('UPDATE players SET failed_count = 0, locked_until = NULL, last_seen_at = ? WHERE id = ?').bind(nowIso(), p.id).run();
+    const cookie = await createSession(env, 'player', p.id);
+    return json({ player: { id: p.id, name: p.name } }, 200, { 'set-cookie': cookie });
+  }
+
+  if (path === '/api/logout' && method === 'POST') {
+    const token = cookies(req).get(PLAYER_COOKIE);
+    if (token) await env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').bind(await sha256(token)).run();
+    return json({ ok: true }, 200, { 'set-cookie': setCookie(env, PLAYER_COOKIE, '', 0) });
+  }
+
+  // --- player: save ---
+  if (path === '/api/save') {
+    const me = await requirePlayer(env, req);
+    if (method === 'GET') {
+      const s = await readSave(env, me.id);
+      if (!s) return json({ rev: 0 }, 404);
+      return bytesResponse(s.bytes, { 'x-pm-rev': String(s.rev), 'x-pm-updated': s.updatedAt });
+    }
+    if (method === 'PUT') {
+      const base = Number(req.headers.get('x-pm-base-rev') ?? 'NaN');
+      if (!Number.isInteger(base) || base < 0) throw new HttpError(400, 'Missing base revision.');
+      const bytes = await readBody(req, LIMITS.saveBytes);
+      const cur = await env.DB.prepare('SELECT rev FROM saves WHERE player_id = ?').bind(me.id).first<{ rev: number }>();
+      const curRev = cur?.rev ?? 0;
+      if (curRev !== base) return json({ error: 'conflict', rev: curRev }, 409);
+      const rev = curRev + 1;
+      const chunks = splitChunks(bytes);
+      const stmts: D1PreparedStatement[] = chunks.map((c, i) => env.DB.prepare('INSERT INTO save_chunks (player_id, rev, idx, data) VALUES (?, ?, ?, ?)').bind(me.id, rev, i, c));
+      // Only switch the pointer if nobody else moved it meanwhile (the batch is one transaction).
+      stmts.push(cur
+        ? env.DB.prepare('UPDATE saves SET rev = ?, updated_at = ?, size = ?, chunks = ?, summary = ? WHERE player_id = ? AND rev = ?').bind(rev, nowIso(), bytes.byteLength, chunks.length, cleanSummary(req.headers.get('x-pm-summary')), me.id, curRev)
+        : env.DB.prepare('INSERT INTO saves (player_id, rev, updated_at, size, chunks, summary) VALUES (?, ?, ?, ?, ?, ?)').bind(me.id, rev, nowIso(), bytes.byteLength, chunks.length, cleanSummary(req.headers.get('x-pm-summary'))));
+      try { await env.DB.batch(stmts); } catch { return json({ error: 'conflict' }, 409); }
+      const now = await env.DB.prepare('SELECT rev FROM saves WHERE player_id = ?').bind(me.id).first<{ rev: number }>();
+      if (now?.rev !== rev) {
+        await env.DB.prepare('DELETE FROM save_chunks WHERE player_id = ? AND rev = ?').bind(me.id, rev).run();
+        return json({ error: 'conflict', rev: now?.rev ?? 0 }, 409);
+      }
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM save_chunks WHERE player_id = ? AND rev < ?').bind(me.id, rev),
+        env.DB.prepare('UPDATE players SET last_seen_at = ? WHERE id = ?').bind(nowIso(), me.id),
+      ]);
+      return json({ rev });
+    }
+  }
+
+  // --- player: study files ---
+  if (path === '/api/files' && method === 'GET') {
+    const me = await requirePlayer(env, req);
+    const rows = await env.DB.prepare('SELECT id, size FROM files WHERE player_id = ? ORDER BY id').bind(me.id).all<{ id: string; size: number }>();
+    return json({ files: rows.results });
+  }
+  const fileMatch = /^\/api\/files\/([^/]+)$/.exec(path);
+  if (fileMatch) {
+    const me = await requirePlayer(env, req);
+    const id = decodeURIComponent(fileMatch[1]);
+    if (!ID_RE.test(id)) throw new HttpError(400, 'Bad file id.');
+    if (method === 'GET') {
+      const rows = await env.DB.prepare('SELECT data FROM file_chunks WHERE player_id = ? AND file_id = ? ORDER BY idx').bind(me.id, id).all<{ data: unknown }>();
+      if (!rows.results.length) throw new HttpError(404, 'Not found.');
+      return bytesResponse(joinChunks(rows.results), {});
+    }
+    if (method === 'PUT') {
+      const exists = await env.DB.prepare('SELECT id FROM files WHERE player_id = ? AND id = ?').bind(me.id, id).first();
+      if (exists) return json({ ok: true, existed: true });
+      const bytes = await readBody(req, LIMITS.fileBytes);
+      const chunks = splitChunks(bytes);
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM file_chunks WHERE player_id = ? AND file_id = ?').bind(me.id, id),
+        ...chunks.map((c, i) => env.DB.prepare('INSERT INTO file_chunks (player_id, file_id, idx, data) VALUES (?, ?, ?, ?)').bind(me.id, id, i, c)),
+        env.DB.prepare('INSERT INTO files (player_id, id, size, chunks, created_at) VALUES (?, ?, ?, ?, ?)').bind(me.id, id, bytes.byteLength, chunks.length, nowIso()),
+      ]);
+      return json({ ok: true });
+    }
+    if (method === 'DELETE') {
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM file_chunks WHERE player_id = ? AND file_id = ?').bind(me.id, id),
+        env.DB.prepare('DELETE FROM files WHERE player_id = ? AND id = ?').bind(me.id, id),
+      ]);
+      return json({ ok: true });
+    }
+  }
+
+  // --- player: gifts from the admin ---
+  if (path === '/api/grants' && method === 'GET') {
+    const me = await requirePlayer(env, req);
+    const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, note, created_at AS createdAt FROM grants WHERE player_id = ? AND applied_at IS NULL ORDER BY created_at').bind(me.id).all();
+    return json({ grants: rows.results });
+  }
+  const grantApplied = /^\/api\/grants\/([^/]+)\/applied$/.exec(path);
+  if (grantApplied && method === 'POST') {
+    const me = await requirePlayer(env, req);
+    await env.DB.prepare('UPDATE grants SET applied_at = ? WHERE id = ? AND player_id = ? AND applied_at IS NULL').bind(nowIso(), decodeURIComponent(grantApplied[1]), me.id).run();
+    return json({ ok: true });
+  }
+
+  // --- admin ---
+  if (path === '/api/admin/login' && method === 'POST') {
+    if (!env.ADMIN_PASSWORD) throw new HttpError(503, 'The admin password has not been set up yet.');
+    const key = `admin:${clientIp(req)}`;
+    if ((await failuresFor(env, key)) >= LIMITS.adminFailuresPerWindow) throw new HttpError(429, 'Too many tries. Wait 15 minutes and try again.');
+    const body = await readJson(req);
+    const given = String(body.password ?? '');
+    const ok = safeEqual(await hmac(pepper(env), `admin:${given}`), await hmac(pepper(env), `admin:${env.ADMIN_PASSWORD}`));
+    if (!ok) { await noteFailure(env, key); throw new HttpError(401, 'Wrong password.'); }
+    return json({ ok: true }, 200, { 'set-cookie': await createSession(env, 'admin', null) });
+  }
+  if (path === '/api/admin/logout' && method === 'POST') {
+    const token = cookies(req).get(ADMIN_COOKIE);
+    if (token) await env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').bind(await sha256(token)).run();
+    return json({ ok: true }, 200, { 'set-cookie': setCookie(env, ADMIN_COOKIE, '', 0) });
+  }
+  if (path === '/api/admin/me' && method === 'GET') {
+    return json({ admin: !!(await whoIs(env, req, 'admin')), configured: !!env.ADMIN_PASSWORD && !!env.PIN_PEPPER });
+  }
+
+  if (path.startsWith('/api/admin/')) {
+    await requireAdmin(env, req);
+
+    if (path === '/api/admin/players' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT p.id, p.name, p.created_at AS createdAt, p.last_seen_at AS lastSeenAt, p.locked_until AS lockedUntil,
+          s.rev, s.updated_at AS savedAt, s.size, s.summary,
+          (SELECT COUNT(*) FROM grants g WHERE g.player_id = p.id AND g.applied_at IS NULL) AS pendingGrants
+        FROM players p LEFT JOIN saves s ON s.player_id = p.id ORDER BY p.name_key`).all<Record<string, unknown>>();
+      return json({ players: rows.results.map((r) => ({ ...r, summary: r.summary ? JSON.parse(String(r.summary)) : null })) });
+    }
+    if (path === '/api/admin/players' && method === 'POST') {
+      const body = await readJson(req);
+      const { name, key } = normaliseName(body.name);
+      const pin = checkPin(body.pin);
+      if (await env.DB.prepare('SELECT id FROM players WHERE name_key = ?').bind(key).first()) throw new HttpError(409, `There is already a player called ${name}. Add a last initial to tell them apart.`);
+      const id = randomId('pl_');
+      const salt = randomToken(16);
+      await env.DB.prepare('INSERT INTO players (id, name, name_key, pin_salt, pin_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, name, key, salt, await hashPin(env, salt, pin), nowIso()).run();
+      return json({ player: { id, name } }, 201);
+    }
+    const pm = /^\/api\/admin\/players\/([^/]+)(\/[a-z]+)?$/.exec(path);
+    if (pm) {
+      const id = decodeURIComponent(pm[1]);
+      const sub = pm[2] ?? '';
+      const p = await env.DB.prepare('SELECT id, name FROM players WHERE id = ?').bind(id).first<{ id: string; name: string }>();
+      if (!p) throw new HttpError(404, 'No such player.');
+      if (sub === '' && method === 'DELETE') { await deletePlayerData(env, id); return json({ ok: true }); }
+      if (sub === '/pin' && method === 'POST') {
+        const pin = checkPin((await readJson(req)).pin);
+        const salt = randomToken(16);
+        await env.DB.batch([
+          env.DB.prepare('UPDATE players SET pin_salt = ?, pin_hash = ?, failed_count = 0, locked_until = NULL WHERE id = ?').bind(salt, await hashPin(env, salt, pin), id),
+          env.DB.prepare('DELETE FROM auth_sessions WHERE player_id = ?').bind(id),
+        ]);
+        return json({ ok: true });
+      }
+      if (sub === '/name' && method === 'POST') {
+        const { name, key } = normaliseName((await readJson(req)).name);
+        const clash = await env.DB.prepare('SELECT id FROM players WHERE name_key = ? AND id != ?').bind(key, id).first();
+        if (clash) throw new HttpError(409, `There is already a player called ${name}.`);
+        await env.DB.prepare('UPDATE players SET name = ?, name_key = ? WHERE id = ?').bind(name, key, id).run();
+        return json({ ok: true });
+      }
+      if (sub === '/save' && method === 'GET') {
+        const s = await readSave(env, id);
+        if (!s) return json({ rev: 0 }, 404);
+        return bytesResponse(s.bytes, { 'x-pm-rev': String(s.rev), 'x-pm-updated': s.updatedAt });
+      }
+      if (sub === '/grants' && method === 'GET') {
+        const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, note, created_at AS createdAt, applied_at AS appliedAt FROM grants WHERE player_id = ? ORDER BY created_at DESC').bind(id).all();
+        return json({ grants: rows.results });
+      }
+      if (sub === '/grants' && method === 'POST') {
+        const body = await readJson(req);
+        const kind = body.kind === 'pack' ? 'pack' : body.kind === 'rp' ? 'rp' : null;
+        const amount = Number(body.amount);
+        if (!kind) throw new HttpError(400, 'Choose RP or a pack.');
+        const max = kind === 'rp' ? LIMITS.maxGrantRp : LIMITS.maxGrantPacks;
+        if (!Number.isInteger(amount) || amount < 1 || amount > max) throw new HttpError(400, `Amount must be 1 to ${max}.`);
+        const packDefId = kind === 'pack' ? String(body.packDefId ?? '') : null;
+        if (kind === 'pack' && !ID_RE.test(packDefId!)) throw new HttpError(400, 'Choose a pack.');
+        const note = String(body.note ?? '').slice(0, 120) || null;
+        const gid = randomId('gr_');
+        await env.DB.prepare('INSERT INTO grants (id, player_id, kind, amount, pack_def_id, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(gid, id, kind, amount, packDefId, note, nowIso()).run();
+        return json({ id: gid }, 201);
+      }
+    }
+    const gm = /^\/api\/admin\/grants\/([^/]+)$/.exec(path);
+    if (gm && method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM grants WHERE id = ? AND applied_at IS NULL').bind(decodeURIComponent(gm[1])).run();
+      return json({ ok: true });
+    }
+  }
+
+  throw new HttpError(404, 'Not found.');
+}
+
+export async function handle(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+  if (!url.pathname.startsWith('/api/')) {
+    if (env.ASSETS) return env.ASSETS.fetch(req);
+    return new Response('Not found', { status: 404 });
+  }
+  try {
+    return await route(req, env, url);
+  } catch (e) {
+    if (e instanceof HttpError) return json({ error: e.message }, e.status);
+    // Never echo internals or request content.
+    console.error('pokermans api error', (e as Error)?.name ?? 'Error');
+    return json({ error: 'Something went wrong on the server. Your game is still saved on this device.' }, 500);
+  }
+}
+
+export default { fetch: handle };

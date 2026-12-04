@@ -9,3 +9,7 @@ private/
 # Replaced art versions (kept locally, not shipped)
 art-archive/
 tsconfig.tsbuildinfo
+
+# Cloudflare local dev secrets and state
+.dev.vars
+.wrangler/

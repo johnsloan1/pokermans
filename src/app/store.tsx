@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { openPokerDb, type DB } from '../adapters/storage/db';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { DB_NAME, openPokerDb, type DB } from '../adapters/storage/db';
+import type { PlayerInfo } from '../adapters/sync/api';
+import { SyncEngine, type SyncStatus } from '../adapters/sync/sync';
 import * as repo from '../adapters/storage/repo';
 import { buildCatalog } from '../domain/catalog/loader';
 import { baseBundle, shippedExpansions } from '../domain/catalog/shipped';
@@ -23,6 +25,24 @@ interface AppState {
   currency: { label: string; short: string };
   toast: (msg: string) => void;
   reloadCatalog: () => Promise<void>;
+  /** Signed-in player and online save status; null when playing on this device only. */
+  account: AccountState | null;
+}
+
+export interface AccountState {
+  player: PlayerInfo;
+  status: SyncStatus;
+  error: string | null;
+  lastSavedAt: string | null;
+  syncNow: () => Promise<void>;
+  signOut: (force?: boolean) => Promise<{ ok: boolean; message?: string }>;
+}
+
+export interface AccountProps {
+  player: PlayerInfo;
+  makeEngine: (db: DB, getCatalog: () => Catalog) => SyncEngine;
+  /** Called after the online save is up to date (or force) and local data is cleared. */
+  onSignedOut: () => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -38,8 +58,12 @@ async function loadCatalog(db: DB) {
   return buildCatalog([baseBundle(), ...shippedExpansions(), ...userBundles]);
 }
 
-export function AppProvider({ children }: { children: ReactNode }) {
+export function AppProvider({ children, dbName = DB_NAME, account }: { children: ReactNode; dbName?: string; account?: AccountProps }) {
   const [db, setDb] = useState<DB | null>(null);
+  const engineRef = useRef<SyncEngine | null>(null);
+  const catalogRef = useRef<Catalog | null>(null);
+  const [sync, setSync] = useState<{ status: SyncStatus; error: string | null; lastSavedAt: string | null }>({ status: 'idle', error: null, lastSavedAt: null });
+  const [loadingMsg, setLoadingMsg] = useState('Loading PokerMans…');
   const [error, setError] = useState<string | null>(null);
   const [catalogState, setCatalogState] = useState<{ catalog: Catalog; rejected: AppState['catalogRejected'] } | null>(null);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -50,10 +74,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const d = await openPokerDb();
+        const d = await openPokerDb(dbName);
         await repo.seedDemo(d);
+        if (account) {
+          const engine = account.makeEngine(d, () => catalogRef.current!);
+          engineRef.current = engine;
+          engine.onChange(() => setSync({ status: engine.status, error: engine.lastError, lastSavedAt: engine.lastSavedAt }));
+          catalogRef.current = (await loadCatalog(d)).catalog;
+          setLoadingMsg(`Loading ${account.player.name}'s game…`);
+          // Offline is fine: play continues on this device and saves when the connection is back.
+          try { await engine.syncAll(); } catch { /* status shows the problem */ }
+        }
         setSettings(await repo.getSettings(d));
         const c = await loadCatalog(d);
+        catalogRef.current = c.catalog;
         setCatalogState({ catalog: c.catalog, rejected: c.rejected });
         setDb(d);
         if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
@@ -64,6 +98,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => { if (db) repo.balance(db).then(setBalance); }, [db, version]);
+
+  // Online save: upload a couple of seconds after any change, and check for news when the app comes back into view.
+  const reloadFromDb = useCallback(async () => {
+    if (!db) return;
+    setSettings(await repo.getSettings(db));
+    const c = await loadCatalog(db);
+    catalogRef.current = c.catalog;
+    setCatalogState({ catalog: c.catalog, rejected: c.rejected });
+    setVersion((v) => v + 1);
+  }, [db]);
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!db || !engine || version === 0) return;
+    const t = setTimeout(() => { engine.push().catch(() => {}); }, 2000);
+    return () => clearTimeout(t);
+  }, [db, version]);
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!db || !engine) return;
+    const onVis = () => {
+      if (document.visibilityState === 'visible') engine.syncAll().then((changed) => { if (changed) reloadFromDb(); }).catch(() => {});
+      else engine.push().catch(() => {});
+    };
+    const onOnline = () => engine.syncAll().then((changed) => { if (changed) reloadFromDb(); }).catch(() => {});
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('online', onOnline);
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') engine.syncAll().then((changed) => { if (changed) reloadFromDb(); }).catch(() => {}); }, 5 * 60_000);
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('online', onOnline); clearInterval(timer); };
+  }, [db, reloadFromDb]);
 
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const toast = useCallback((msg: string) => {
@@ -88,12 +151,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
       mode: settings.demoMode ? 'demo' : 'production',
       currency: rewardsConfig.currency,
       updateSettings: async (patch) => { setSettings(await repo.saveSettings(db, patch)); refresh(); },
-      reloadCatalog: async () => { const c = await loadCatalog(db); setCatalogState({ catalog: c.catalog, rejected: c.rejected }); refresh(); },
+      reloadCatalog: async () => { const c = await loadCatalog(db); catalogRef.current = c.catalog; setCatalogState({ catalog: c.catalog, rejected: c.rejected }); refresh(); },
+      account: account && engineRef.current ? {
+        player: account.player, ...sync,
+        syncNow: async () => { const changed = await engineRef.current!.syncAll(); if (changed) await reloadFromDb(); },
+        signOut: async (force = false) => {
+          const engine = engineRef.current!;
+          try { await engine.push(); } catch (e) {
+            if (!force) return { ok: false, message: (e as Error).message };
+          }
+          // Leave nothing behind on a shared device: the online save is the copy that matters now.
+          db.close();
+          engine.forget();
+          await new Promise<void>((res) => { const r = indexedDB.deleteDatabase(dbName); r.onsuccess = r.onerror = r.onblocked = () => res(); });
+          account.onSignedOut();
+          return { ok: true };
+        },
+      } : null,
     };
-  }, [db, catalogState, settings, balance, version, refresh, toast]);
+  }, [db, catalogState, settings, balance, version, refresh, toast, account, sync, reloadFromDb, dbName]);
 
   if (error) return <div className="fatal" role="alert"><h1>PokerMans can't open its storage</h1><p>{error}</p><p>Private browsing modes sometimes block storage. Try a normal window. Nothing has been deleted.</p></div>;
-  if (!value) return <div className="loading" role="status">Loading PokerMans…</div>;
+  if (!value) return <div className="loading" role="status">{loadingMsg}</div>;
   return (
     <Ctx.Provider value={value}>
       {children}

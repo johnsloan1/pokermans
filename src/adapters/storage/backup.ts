@@ -29,7 +29,7 @@ function base64ToBlob(b64: string, type: string): Blob {
   return new Blob([bytes], { type });
 }
 
-async function encode(v: unknown): Promise<unknown> {
+export async function encode(v: unknown): Promise<unknown> {
   if (typeof Blob !== 'undefined' && v instanceof Blob) return { __blob: true, type: v.type, base64: await blobToBase64(v) } satisfies EncodedBlob;
   if (Array.isArray(v)) return Promise.all(v.map(encode));
   if (v && typeof v === 'object') {
@@ -39,7 +39,7 @@ async function encode(v: unknown): Promise<unknown> {
   }
   return v;
 }
-function decode(v: unknown): unknown {
+export function decode(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(decode);
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
@@ -143,13 +143,14 @@ export function planRestore(raw: unknown): RestorePlan {
  * replace = clear every store first; merge = add records whose id is new (ledger
  * entries skipped by idempotency key, so transactions are never duplicated).
  */
-export async function applyRestore(db: DB, plan: RestorePlan, mode: 'replace' | 'merge'): Promise<{ written: number; skipped: number }> {
+export async function applyRestore(db: DB, plan: RestorePlan, mode: 'replace' | 'merge', opts: { preserve?: StoreName[] } = {}): Promise<{ written: number; skipped: number }> {
   if (!plan.ok || !plan.backup) throw new Error('Backup failed validation; nothing was changed.');
   const names = STORE_NAMES.filter((n) => plan.backup!.stores[n]);
   const tx = db.transaction(mode === 'replace' ? STORE_NAMES : names, 'readwrite');
   let written = 0, skipped = 0;
   try {
-    if (mode === 'replace') for (const n of STORE_NAMES) await tx.objectStore(n).clear();
+    // preserve: stores left untouched by a replace (e.g. 'blobs' when the save carries no source files).
+    if (mode === 'replace') for (const n of STORE_NAMES) if (!opts.preserve?.includes(n)) await tx.objectStore(n).clear();
     for (const n of names) {
       const store = tx.objectStore(n);
       for (const rec of plan.backup.stores[n] as Record<string, unknown>[]) {

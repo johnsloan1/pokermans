@@ -1,0 +1,500 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { ApiError, call, callJson, gunzip, type Api } from '../../adapters/sync/api';
+import type { PlayerSummary } from '../../adapters/sync/sync';
+import { buildCatalog } from '../../domain/catalog/loader';
+import { baseBundle, shippedExpansions } from '../../domain/catalog/shipped';
+import type { CardDefinition, Catalog } from '../../domain/catalog/types';
+import { packDefinitions } from '../../domain/economy/packs';
+import { balanceOf, type LedgerEntry } from '../../domain/economy/rewards';
+import type { Attempt, Question, StudySession, Subject, Unit } from '../../domain/study/types';
+import type { Ownership, PackInstance } from '../../adapters/storage/repo';
+import { CardFront } from '../../components/cards/CardFront';
+import { CardInspect, Modal } from '../../components/cards/CardInspect';
+import { useRoute, href } from '../../app/router';
+import demoStudy from '../../content/demo/sample-study.v1.json';
+
+interface PlayerRow {
+  id: string; name: string; createdAt: string; lastSeenAt: string | null; lockedUntil: string | null;
+  rev: number | null; savedAt: string | null; size: number | null; summary: Partial<PlayerSummary> | null; pendingGrants: number;
+}
+interface GrantRow { id: string; kind: 'rp' | 'pack'; amount: number; packDefId: string | null; note: string | null; createdAt: string; appliedAt: string | null }
+
+const when = (iso: string | null | undefined) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const days = Math.floor((Date.now() - d.getTime()) / 86400_000);
+  const date = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return days <= 0 ? `today ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : days === 1 ? 'yesterday' : `${date} (${days} days ago)`;
+};
+const pct = (a?: number, b?: number) => (a !== undefined && b ? `${Math.round((a / b) * 100)}%` : '—');
+
+/** Admin page: players, their progress and libraries, gifts, and the full card catalog. */
+export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | null }) {
+  const [state, setState] = useState<'checking' | 'out' | 'in' | 'unconfigured'>('checking');
+  const route = useRoute();
+  const catalog = useMemo(() => buildCatalog([baseBundle(), ...shippedExpansions()]).catalog, []);
+
+  const check = useCallback(async () => {
+    try {
+      const r = await callJson<{ admin: boolean; configured: boolean }>(api, 'GET', '/api/admin/me');
+      setState(r.admin ? 'in' : r.configured ? 'out' : 'unconfigured');
+    } catch { setState('out'); }
+  }, [api]);
+  useEffect(() => { if (serverMode) check(); }, [serverMode, check]);
+
+  if (serverMode === null) return <div className="loading" role="status">Loading…</div>;
+  if (serverMode === false) return (
+    <AdminFrame><div className="panel"><h1>Admin</h1><p>The admin page needs the PokerMans server. It works on the live site, not on this copy.</p><a className="btn" href={href('')}>Back to the game</a></div></AdminFrame>
+  );
+  if (state === 'checking') return <div className="loading" role="status">Loading…</div>;
+  if (state === 'unconfigured') return <AdminFrame><div className="panel"><h1>Admin</h1><p>The admin password hasn't been set on the server yet.</p></div></AdminFrame>;
+  if (state === 'out') return <AdminLogin api={api} onIn={() => setState('in')} />;
+
+  const [, section, id] = route.path;
+  const signOut = async () => { await call(api, 'POST', '/api/admin/logout'); setState('out'); };
+  let page: ReactNode;
+  if (section === 'player' && id) page = <PlayerDetail api={api} playerId={id} catalog={catalog} />;
+  else if (section === 'catalog') page = <CatalogView catalog={catalog} />;
+  else if (section === 'quizzes') page = <SampleQuizzes />;
+  else page = <Players api={api} />;
+  return <AdminFrame onSignOut={signOut} current={section ?? ''}>{page}</AdminFrame>;
+}
+
+function AdminFrame({ children, onSignOut, current }: { children: ReactNode; onSignOut?: () => void; current?: string }) {
+  const tabs: [string, string][] = [['', 'Players'], ['catalog', 'Cards & creatures'], ['quizzes', 'Sample quizzes']];
+  return (
+    <div className="admin">
+      <header className="admin-top">
+        <span className="signin-logo small-logo">Poker<span>Mans</span> <em>admin</em></span>
+        {onSignOut && (
+          <nav aria-label="Admin" className="row gap">
+            {tabs.map(([to, label]) => <a key={to} className="btn ghost" aria-current={current === to || (to === '' && current === 'player') ? 'page' : undefined} href={href(to ? `admin/${to}` : 'admin')}>{label}</a>)}
+            <a className="btn ghost" href={href('')}>Open the game</a>
+            <button className="btn" onClick={onSignOut}>Sign out</button>
+          </nav>
+        )}
+      </header>
+      <main id="main" tabIndex={-1} className="admin-main">{children}</main>
+    </div>
+  );
+}
+
+function AdminLogin({ api, onIn }: { api: Api; onIn: () => void }) {
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr(null);
+    try { await callJson(api, 'POST', '/api/admin/login', { json: { password: pw } }); onIn(); }
+    catch (x) { setErr(x instanceof ApiError ? x.message : 'Sign-in failed.'); setPw(''); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="signin-wrap">
+      <form className="panel signin stack" onSubmit={submit}>
+        <h1 className="signin-logo">Poker<span>Mans</span> <em>admin</em></h1>
+        <div><label htmlFor="ad-pw">Admin password</label><input id="ad-pw" className="input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></div>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <button className="btn primary big" disabled={busy || !pw}>{busy ? 'Checking…' : 'Sign in'}</button>
+        <a className="small" href={href('')}>Back to the game</a>
+      </form>
+    </div>
+  );
+}
+
+// ---------------- players ----------------
+function Players({ api }: { api: Api }) {
+  const [rows, setRows] = useState<PlayerRow[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<ReactNode>(null);
+  const load = useCallback(async () => {
+    try { setRows((await callJson<{ players: PlayerRow[] }>(api, 'GET', '/api/admin/players')).players); setErr(null); }
+    catch (e) { setErr((e as Error).message); }
+  }, [api]);
+  useEffect(() => { load(); }, [load]);
+  const close = () => { setDialog(null); load(); };
+
+  return (
+    <div>
+      <div className="row gap" style={{ justifyContent: 'space-between' }}>
+        <h1>Players</h1>
+        <button className="btn primary" onClick={() => setDialog(<AddPlayer api={api} onClose={close} />)}>+ Add a player</button>
+      </div>
+      {err && <p className="form-error" role="alert">{err}</p>}
+      {rows && rows.length === 0 && <div className="panel"><p>No players yet. Add one, then tell them their first name and PIN.</p></div>}
+      {rows && rows.length > 0 && (
+        <div className="table-wrap panel panel-tight">
+          <table className="data-table">
+            <thead><tr><th>Name</th><th>Last played</th><th>RP</th><th>Cards</th><th>Questions</th><th>Answered</th><th>Correct</th><th aria-label="Actions" /></tr></thead>
+            <tbody>
+              {rows.map((p) => {
+                const s = p.summary ?? {};
+                return (
+                  <tr key={p.id}>
+                    <td><a href={href(`admin/player/${p.id}`)}><strong>{p.name}</strong></a>{p.lockedUntil && Date.parse(p.lockedUntil) > Date.now() && <span className="chip warn"> locked</span>}{p.pendingGrants > 0 && <span className="chip"> {p.pendingGrants} gift(s) waiting</span>}</td>
+                    <td>{when(p.lastSeenAt)}</td>
+                    <td>{s.balance ?? '—'}{s.totalEarned !== undefined && <span className="small muted"> / {s.totalEarned} earned</span>}</td>
+                    <td>{s.uniqueCards ?? '—'}{s.demoMode && <span className="chip demo"> DEMO</span>}</td>
+                    <td>{s.questions ?? '—'}</td>
+                    <td>{s.attempts ?? '—'}</td>
+                    <td>{pct(s.correct, s.attempts)}</td>
+                    <td className="row gap-sm nowrap">
+                      <button className="btn" onClick={() => setDialog(<GiftDialog api={api} player={p} onClose={close} />)}>Gift</button>
+                      <button className="btn" onClick={() => setDialog(<PinDialog api={api} player={p} onClose={close} />)}>Reset PIN</button>
+                      <button className="btn danger" onClick={() => setDialog(<DeleteDialog api={api} player={p} onClose={close} />)}>Delete</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="small muted">Figures come from each player's last online save. Players see gifts the next time their game syncs (opening the app, or within a few minutes).</p>
+      {dialog}
+    </div>
+  );
+}
+
+function useSubmit(onDone: () => void) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true); setErr(null);
+    try { await fn(); onDone(); } catch (e) { setErr(e instanceof Error ? e.message : 'Failed.'); } finally { setBusy(false); }
+  };
+  return { busy, err, run };
+}
+
+function PinFields({ pin, setPin, pin2, setPin2 }: { pin: string; setPin: (v: string) => void; pin2: string; setPin2: (v: string) => void }) {
+  const clean = (v: string) => v.replace(/\D/g, '').slice(0, 8);
+  return (
+    <>
+      <div><label htmlFor="pf-1">PIN (4 to 8 digits)</label><input id="pf-1" className="input pin-input" type="password" inputMode="numeric" autoComplete="new-password" value={pin} onChange={(e) => setPin(clean(e.target.value))} required /></div>
+      <div><label htmlFor="pf-2">Type the PIN again</label><input id="pf-2" className="input pin-input" type="password" inputMode="numeric" autoComplete="new-password" value={pin2} onChange={(e) => setPin2(clean(e.target.value))} required /></div>
+      {pin2.length >= 4 && pin !== pin2 && <p className="form-error">The two PINs don't match.</p>}
+    </>
+  );
+}
+
+function AddPlayer({ api, onClose }: { api: Api; onClose: () => void }) {
+  const [name, setName] = useState(''); const [pin, setPin] = useState(''); const [pin2, setPin2] = useState('');
+  const { busy, err, run } = useSubmit(onClose);
+  const ok = name.trim() && pin.length >= 4 && pin === pin2;
+  return (
+    <Modal title="Add a player" onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (ok) run(() => callJson(api, 'POST', '/api/admin/players', { json: { name, pin } })); }}>
+        <div><label htmlFor="ap-name">First name</label><input id="ap-name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} required autoFocus /></div>
+        <PinFields pin={pin} setPin={setPin} pin2={pin2} setPin2={setPin2} />
+        <p className="small muted">Two players with the same first name? Add a last initial, like "Sam B".</p>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <div className="row gap"><button className="btn primary" disabled={!ok || busy}>Add player</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+function PinDialog({ api, player, onClose }: { api: Api; player: PlayerRow; onClose: () => void }) {
+  const [pin, setPin] = useState(''); const [pin2, setPin2] = useState('');
+  const { busy, err, run } = useSubmit(onClose);
+  const ok = pin.length >= 4 && pin === pin2;
+  return (
+    <Modal title={`New PIN for ${player.name}`} onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (ok) run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/pin`, { json: { pin } })); }}>
+        <PinFields pin={pin} setPin={setPin} pin2={pin2} setPin2={setPin2} />
+        <p className="small muted">This also unlocks the player and signs them out everywhere. Their game is kept.</p>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <div className="row gap"><button className="btn primary" disabled={!ok || busy}>Set PIN</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+function DeleteDialog({ api, player, onClose }: { api: Api; player: PlayerRow; onClose: () => void }) {
+  const [typed, setTyped] = useState('');
+  const { busy, err, run } = useSubmit(onClose);
+  const ok = typed.trim().toLowerCase() === player.name.toLowerCase();
+  return (
+    <Modal title={`Delete ${player.name}?`} onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (ok) run(() => callJson(api, 'DELETE', `/api/admin/players/${player.id}`)); }}>
+        <p>This permanently deletes {player.name}'s online save: study material, progress, Research Points and cards. <strong>It cannot be undone.</strong></p>
+        <div><label htmlFor="del-name">Type <strong>{player.name}</strong> to confirm</label><input id="del-name" className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /></div>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <div className="row gap"><button className="btn danger" disabled={!ok || busy}>Delete permanently</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+function GiftDialog({ api, player, onClose }: { api: Api; player: { id: string; name: string }; onClose: () => void }) {
+  const packs = packDefinitions.filter((p) => p.releaseState === 'released');
+  const [kind, setKind] = useState<'rp' | 'pack'>('rp');
+  const [amount, setAmount] = useState(kind === 'rp' ? 25 : 1);
+  const [packDefId, setPackDefId] = useState(packs[0]?.packDefId ?? '');
+  const [note, setNote] = useState('');
+  const { busy, err, run } = useSubmit(onClose);
+  return (
+    <Modal title={`Gift for ${player.name}`} onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/grants`, { json: { kind, amount, packDefId: kind === 'pack' ? packDefId : undefined, note } })); }}>
+        <fieldset className="row gap"><legend className="sr-only">Gift type</legend>
+          <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'rp'} onChange={() => { setKind('rp'); setAmount(25); }} /> Research Points</label>
+          <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'pack'} onChange={() => { setKind('pack'); setAmount(1); }} /> Packs</label>
+        </fieldset>
+        {kind === 'pack' && <div><label htmlFor="g-pack">Pack</label><select id="g-pack" value={packDefId} onChange={(e) => setPackDefId(e.target.value)}>{packs.map((p) => <option key={p.packDefId} value={p.packDefId}>{p.label} ({p.cost} RP value)</option>)}</select></div>}
+        <div><label htmlFor="g-amt">{kind === 'rp' ? 'How many RP' : 'How many packs'}</label><input id="g-amt" type="number" min={1} max={kind === 'rp' ? 10000 : 20} value={amount} onChange={(e) => setAmount(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></div>
+        <div><label htmlFor="g-note">Message (optional)</label><input id="g-note" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Great work on the chemistry unit" /></div>
+        <p className="small muted">It appears in {player.name}'s game next time it syncs. Packs open with cards from whichever collection they're using (DEMO cards while demo mode is on).</p>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <div className="row gap"><button className="btn primary" disabled={busy}>Send gift</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+// ---------------- one player ----------------
+interface SaveData {
+  subjects: Subject[]; units: Unit[]; questions: Question[]; attempts: Attempt[]; sessions: StudySession[];
+  ledger: LedgerEntry[]; ownership: Ownership[]; packs: PackInstance[]; demoMode: boolean;
+}
+
+function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; catalog: Catalog }) {
+  const [player, setPlayer] = useState<PlayerRow | null>(null);
+  const [save, setSave] = useState<SaveData | null | 'none'>(null);
+  const [grants, setGrants] = useState<GrantRow[]>([]);
+  const [err, setErr] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<ReactNode>(null);
+  const [tab, setTab] = useState<'library' | 'cards' | 'activity'>('library');
+  const [inspect, setInspect] = useState<CardDefinition | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const list = await callJson<{ players: PlayerRow[] }>(api, 'GET', '/api/admin/players');
+      setPlayer(list.players.find((p) => p.id === playerId) ?? null);
+      setGrants((await callJson<{ grants: GrantRow[] }>(api, 'GET', `/api/admin/players/${playerId}/grants`)).grants);
+      const res = await call(api, 'GET', `/api/admin/players/${playerId}/save`);
+      if (res.status === 404) { setSave('none'); return; }
+      if (!res.ok) throw new Error(`Could not load the save (${res.status}).`);
+      const b = JSON.parse(await gunzip(new Uint8Array(await res.arrayBuffer())));
+      const st = b.stores ?? {};
+      const settings = (st.settings ?? [])[0];
+      setSave({
+        subjects: st.subjects ?? [], units: st.units ?? [], questions: st.questions ?? [], attempts: st.attempts ?? [], sessions: st.sessions ?? [],
+        ledger: st.ledger ?? [], ownership: st.ownership ?? [], packs: st.packs ?? [], demoMode: settings?.demoMode ?? true,
+      });
+    } catch (e) { setErr((e as Error).message); }
+  }, [api, playerId]);
+  useEffect(() => { load(); }, [load]);
+
+  if (err) return <div className="panel"><p className="form-error">{err}</p><a href={href('admin')}>Back to players</a></div>;
+  if (!player) return <p role="status">Loading…</p>;
+  const close = () => { setDialog(null); load(); };
+  const data = save && save !== 'none' ? save : null;
+  const bal = data ? balanceOf(data.ledger) : null;
+
+  return (
+    <div>
+      <a className="small" href={href('admin')}>← Players</a>
+      <div className="row gap" style={{ justifyContent: 'space-between' }}>
+        <h1>{player.name}</h1>
+        <div className="row gap-sm">
+          <button className="btn primary" onClick={() => setDialog(<GiftDialog api={api} player={player} onClose={close} />)}>Gift</button>
+          <button className="btn" onClick={() => setDialog(<RenameDialog api={api} player={player} onClose={close} />)}>Rename</button>
+          <button className="btn" onClick={() => setDialog(<PinDialog api={api} player={player} onClose={close} />)}>Reset PIN</button>
+        </div>
+      </div>
+      <p className="muted small">Player since {when(player.createdAt)} · last played {when(player.lastSeenAt)} · last saved {when(player.savedAt)}</p>
+      {save === null && <p role="status">Loading their game…</p>}
+      {save === 'none' && <div className="panel"><p>{player.name} hasn't played yet, so there's no saved game.</p></div>}
+      {data && bal && (
+        <>
+          <div className="grid-3 admin-stats">
+            <Stat label="RP to spend" value={bal.balance} sub={`${bal.totalEarned} earned, ${bal.totalSpent} spent`} />
+            <Stat label="Different cards" value={data.ownership.filter((o) => o.quantity > 0 && o.mode === (data.demoMode ? 'demo' : 'production')).length} sub={data.demoMode ? 'DEMO collection' : 'collection'} />
+            <Stat label="Questions answered" value={data.attempts.length} sub={`${pct(data.attempts.filter((a) => a.result === 'correct' || a.result === 'self_known').length, data.attempts.length)} correct`} />
+            <Stat label="Study sessions" value={data.sessions.length} sub={`${data.sessions.filter((s) => s.status !== 'active').length} finished`} />
+          </div>
+          <div className="row gap-sm" role="tablist" style={{ margin: '12px 0' }}>
+            {(['library', 'activity', 'cards'] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={`btn ${tab === t ? 'primary' : ''}`} onClick={() => setTab(t)}>{t === 'library' ? 'Study library' : t === 'activity' ? 'Activity & RP' : 'Cards'}</button>)}
+          </div>
+          {tab === 'library' && <LibraryView data={data} />}
+          {tab === 'activity' && <ActivityView data={data} />}
+          {tab === 'cards' && <OwnedCards data={data} catalog={catalog} onOpen={setInspect} />}
+        </>
+      )}
+      <section className="panel">
+        <h2>Gifts</h2>
+        {grants.length === 0 ? <p className="muted">None yet.</p> : (
+          <ul className="plain-list">
+            {grants.map((g) => (
+              <li key={g.id} className="row gap">
+                <span>{g.kind === 'rp' ? `${g.amount} RP` : `${g.amount} × ${packDefinitions.find((p) => p.packDefId === g.packDefId)?.label ?? g.packDefId}`}{g.note && <em> “{g.note}”</em>}</span>
+                <span className="small muted">{when(g.createdAt)} · {g.appliedAt ? `received ${when(g.appliedAt)}` : 'waiting'}</span>
+                {!g.appliedAt && <button className="btn ghost small" onClick={async () => { await callJson(api, 'DELETE', `/api/admin/grants/${g.id}`); load(); }}>Cancel</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {inspect && <CardInspect card={inspect} catalog={catalog} onClose={() => setInspect(null)} />}
+      {dialog}
+    </div>
+  );
+}
+
+function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
+  return <div className="panel panel-tight"><div className="small muted">{label}</div><div className="stat-num">{value}</div>{sub && <div className="small muted">{sub}</div>}</div>;
+}
+
+function RenameDialog({ api, player, onClose }: { api: Api; player: PlayerRow; onClose: () => void }) {
+  const [name, setName] = useState(player.name);
+  const { busy, err, run } = useSubmit(onClose);
+  return (
+    <Modal title={`Rename ${player.name}`} onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/name`, { json: { name } })); }}>
+        <div><label htmlFor="rn">First name</label><input id="rn" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} required /></div>
+        <p className="small muted">They'll sign in with the new name. Their PIN stays the same.</p>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <div className="row gap"><button className="btn primary" disabled={busy || !name.trim()}>Save</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+function QuestionLine({ q, stats }: { q: Question; stats?: { n: number; ok: number } }) {
+  return (
+    <li className="q-line">
+      <div><span className="chip">{q.mode}</span>{q.status && q.status !== 'approved' && <span className="chip warn">{q.status}</span>} {q.prompt}</div>
+      <div className="small muted">Answer: {q.answer}{q.choices?.length ? ` · choices: ${q.choices.join(' / ')}` : ''}{stats ? ` · answered ${stats.n}×, ${pct(stats.ok, stats.n)} correct` : ' · not answered yet'}</div>
+    </li>
+  );
+}
+
+function LibraryView({ data }: { data: SaveData }) {
+  const latest = useMemo(() => {
+    const superseded = new Set(data.questions.map((q) => q.supersedes).filter(Boolean));
+    return data.questions.filter((q) => !superseded.has(q.id) && q.status !== 'archived');
+  }, [data]);
+  const stats = useMemo(() => {
+    const m = new Map<string, { n: number; ok: number }>();
+    for (const a of data.attempts) { const s = m.get(a.questionId) ?? { n: 0, ok: 0 }; s.n++; if (a.result === 'correct' || a.result === 'self_known') s.ok++; m.set(a.questionId, s); }
+    return m;
+  }, [data]);
+  if (!data.subjects.length) return <div className="panel"><p>No study material yet.</p></div>;
+  return (
+    <div>
+      {data.subjects.map((s) => (
+        <section key={s.id} className="panel">
+          <h2>{s.name}{s.demo && <span className="chip demo"> sample</span>}{s.archived && <span className="chip"> archived</span>}</h2>
+          {data.units.filter((u) => u.subjectId === s.id).map((u) => {
+            const qs = latest.filter((q) => q.unitId === u.id);
+            return (
+              <details key={u.id} className="admin-unit">
+                <summary><strong>{u.name}</strong> <span className="muted small">· {qs.length} question(s){u.examDate ? ` · exam ${u.examDate}` : ''}</span></summary>
+                {qs.length ? <ul className="plain-list">{qs.map((q) => <QuestionLine key={q.id} q={q} stats={stats.get(q.id)} />)}</ul> : <p className="muted small">No questions in this unit.</p>}
+              </details>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function ActivityView({ data }: { data: SaveData }) {
+  const sessions = [...data.sessions].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, 30);
+  const ledger = [...data.ledger].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 40);
+  return (
+    <div className="grid-2">
+      <section className="panel">
+        <h2>Recent study sessions</h2>
+        {sessions.length === 0 ? <p className="muted">None yet.</p> : (
+          <ul className="plain-list">
+            {sessions.map((s) => {
+              const at = data.attempts.filter((a) => a.sessionId === s.id);
+              const ok = at.filter((a) => a.result === 'correct' || a.result === 'self_known').length;
+              return <li key={s.id}><strong>{s.activity}</strong> · {when(s.startedAt)} · {at.length} answered, {pct(ok, at.length)} correct <span className="small muted">({s.status})</span></li>;
+            })}
+          </ul>
+        )}
+      </section>
+      <section className="panel">
+        <h2>Research Points history</h2>
+        {ledger.length === 0 ? <p className="muted">None yet.</p> : (
+          <ul className="plain-list">
+            {ledger.map((e) => <li key={e.id} className="row gap" style={{ justifyContent: 'space-between' }}><span>{e.label}</span><span className={e.delta < 0 ? 'neg' : 'pos'}>{e.delta > 0 ? '+' : ''}{e.delta}</span></li>)}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function OwnedCards({ data, catalog, onOpen }: { data: SaveData; catalog: Catalog; onOpen: (c: CardDefinition) => void }) {
+  const mode = data.demoMode ? 'demo' : 'production';
+  const owned = data.ownership.filter((o) => o.mode === mode && o.quantity > 0);
+  const unopened = data.packs.filter((p) => p.status !== 'opened').length;
+  return (
+    <section className="panel">
+      <p className="muted small">{owned.length} different card(s){data.demoMode ? ' in the DEMO collection' : ''}. {unopened} unopened pack(s).</p>
+      <ul className="admin-card-grid">
+        {owned.map((o) => { const c = catalog.cards.get(o.cardId); return c ? <li key={o.id}><button className="card-button" onClick={() => onOpen(c)} aria-label={`Inspect ${c.name}`}><CardFront card={c} catalog={catalog} /></button><p className="small">{c.name}{o.quantity > 1 ? ` × ${o.quantity}` : ''}</p></li> : null; })}
+      </ul>
+    </section>
+  );
+}
+
+// ---------------- catalog ----------------
+function CatalogView({ catalog }: { catalog: Catalog }) {
+  const [setId, setSetId] = useState<string>('all');
+  const [view, setView] = useState<'cards' | 'creatures'>('cards');
+  const [inspect, setInspect] = useState<CardDefinition | null>(null);
+  const cards = [...catalog.cards.values()].filter((c) => setId === 'all' || c.setId === setId).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber);
+  const creatures = [...catalog.creatures.values()].sort((a, b) => a.creatureId.localeCompare(b.creatureId));
+  return (
+    <div>
+      <h1>Cards & creatures</h1>
+      <p className="muted">Everything in the game, whether or not anyone owns it. Cards are "planned" until their art is approved; until then players collect them as DEMO cards.</p>
+      <div className="row gap" style={{ marginBottom: 12 }}>
+        <button className={`btn ${view === 'cards' ? 'primary' : ''}`} onClick={() => setView('cards')}>Cards ({catalog.cards.size})</button>
+        <button className={`btn ${view === 'creatures' ? 'primary' : ''}`} onClick={() => setView('creatures')}>Creatures ({catalog.creatures.size})</button>
+        {view === 'cards' && <select aria-label="Set" value={setId} onChange={(e) => setSetId(e.target.value)} style={{ width: 'auto' }}><option value="all">All sets</option>{[...catalog.sets.values()].map((s) => <option key={s.setId} value={s.setId}>{s.title}</option>)}</select>}
+      </div>
+      {view === 'cards' ? (
+        <ul className="admin-card-grid">
+          {cards.map((c) => <li key={c.cardId}><button className="card-button" onClick={() => setInspect(c)} aria-label={`Inspect ${c.name}`}><CardFront card={c} catalog={catalog} /></button><p className="small">{c.cardId} · {c.rarity} · {c.availability}</p></li>)}
+        </ul>
+      ) : (
+        <div className="table-wrap panel panel-tight">
+          <table className="data-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Species</th><th>Power</th><th>Cards</th></tr></thead>
+            <tbody>
+              {creatures.map((cr) => <tr key={cr.creatureId}><td className="small">{cr.creatureId}</td><td><strong>{cr.name}</strong></td><td>{cr.typeId}</td><td>{cr.species ?? '—'}</td><td className="small">{cr.power ?? '—'}</td><td>{[...catalog.cards.values()].filter((c) => c.creatureId === cr.creatureId).length}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {inspect && <CardInspect card={inspect} catalog={catalog} onClose={() => setInspect(null)} />}
+    </div>
+  );
+}
+
+function SampleQuizzes() {
+  const d = demoStudy as unknown as { subjects: Subject[]; units: Unit[]; questions: Question[] };
+  return (
+    <div>
+      <h1>Sample quizzes</h1>
+      <p className="muted">These made-up sample questions come with the game so new players have something to try. Each player's own subjects, units and questions are on their page under <strong>Players</strong>.</p>
+      {d.subjects.map((s) => (
+        <section key={s.id} className="panel">
+          <h2>{s.name}</h2>
+          {d.units.filter((u) => u.subjectId === s.id).map((u) => (
+            <details key={u.id} className="admin-unit" open>
+              <summary><strong>{u.name}</strong></summary>
+              <ul className="plain-list">{d.questions.filter((q) => q.unitId === u.id).map((q) => <QuestionLine key={q.id} q={q} />)}</ul>
+            </details>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,220 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { client, testEnv } from './helpers/d1';
+import { callJson, call, detectServer, gzip, gunzip } from '../src/adapters/sync/api';
+import { SyncEngine, memoryKV } from '../src/adapters/sync/sync';
+import { openPokerDb, type DB } from '../src/adapters/storage/db';
+import * as repo from '../src/adapters/storage/repo';
+import { buildCatalog } from '../src/domain/catalog/loader';
+import { baseBundle } from '../src/domain/catalog/shipped';
+import { mulberry32 } from '../src/domain/economy/packs';
+import { LIMITS } from '../worker/index';
+
+const catalog = buildCatalog([baseBundle()]).catalog;
+let dbn = 0;
+const newDb = async () => { const db = await openPokerDb(`srv${++dbn}`); await repo.seedDemo(db); return db; };
+
+async function adminWithPlayer(env = testEnv(), name = 'Maya', pin = '2468') {
+  const admin = client(env, '198.51.100.1');
+  await callJson(admin, 'POST', '/api/admin/login', { json: { password: 'correct horse battery' } });
+  const { player } = await callJson<{ player: { id: string } }>(admin, 'POST', '/api/admin/players', { json: { name, pin } });
+  return { env, admin, playerId: player.id };
+}
+async function signedIn(env: ReturnType<typeof testEnv>, name = 'Maya', pin = '2468', ip?: string) {
+  const c = client(env, ip);
+  await callJson(c, 'POST', '/api/login', { json: { name, pin } });
+  return c;
+}
+/** Earn RP through real study on demo questions. */
+async function study(db: DB, when: Date, ids = ['demo-q-02', 'demo-q-03', 'demo-q-04', 'demo-q-05', 'demo-q-06']) {
+  const s = await repo.createSession(db, { activity: 'quiz', selection: { kind: 'custom', questionIds: ids }, length: ids.length, feedback: 'immediate', questionIds: ids }, when);
+  for (const id of ids) await repo.recordAttempt(db, { sessionId: s.id, questionId: id, response: 'x', result: 'correct', gradingOrigin: 'deterministic', assisted: false }, when);
+  await repo.endSession(db, s.id, when);
+}
+
+describe('server: accounts', () => {
+  it('reports itself and nobody is signed in at first', async () => {
+    const env = testEnv();
+    expect(await detectServer(client(env))).toEqual({ kind: 'server', player: null });
+  });
+
+  it('admin password: wrong is refused, right works, repeated failures lock out', async () => {
+    const env = testEnv();
+    const c = client(env, '192.0.2.50');
+    await expect(callJson(c, 'POST', '/api/admin/login', { json: { password: 'nope' } })).rejects.toMatchObject({ status: 401 });
+    expect((await callJson<{ admin: boolean }>(c, 'GET', '/api/admin/me')).admin).toBe(false);
+    await expect(callJson(c, 'GET', '/api/admin/players')).rejects.toMatchObject({ status: 401 });
+    await callJson(c, 'POST', '/api/admin/login', { json: { password: 'correct horse battery' } });
+    expect((await callJson<{ admin: boolean }>(c, 'GET', '/api/admin/me')).admin).toBe(true);
+    const other = client(env, '192.0.2.99');
+    for (let i = 0; i < LIMITS.adminFailuresPerWindow; i++) await expect(callJson(other, 'POST', '/api/admin/login', { json: { password: 'x' } })).rejects.toMatchObject({ status: 401 });
+    await expect(callJson(other, 'POST', '/api/admin/login', { json: { password: 'correct horse battery' } })).rejects.toMatchObject({ status: 429 });
+  });
+
+  it('refuses state changes without the app header (cross-site requests)', async () => {
+    const env = testEnv();
+    const c = client(env);
+    const res = await c.fetch('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: 'correct horse battery' }) });
+    expect(res.status).toBe(403);
+  });
+
+  it('players: created by the admin, names unique (case-insensitive), PIN rules', async () => {
+    const { admin } = await adminWithPlayer();
+    await expect(callJson(admin, 'POST', '/api/admin/players', { json: { name: 'maya', pin: '1111' } })).rejects.toMatchObject({ status: 409 });
+    await expect(callJson(admin, 'POST', '/api/admin/players', { json: { name: 'Leo', pin: '12' } })).rejects.toMatchObject({ status: 400 });
+    await expect(callJson(admin, 'POST', '/api/admin/players', { json: { name: '<script>', pin: '1234' } })).rejects.toMatchObject({ status: 400 });
+    await callJson(admin, 'POST', '/api/admin/players', { json: { name: "Zoë O'Neil", pin: '12345678' } });
+    const list = await callJson<{ players: { name: string }[] }>(admin, 'GET', '/api/admin/players');
+    expect(list.players.map((p) => p.name)).toEqual(['Maya', "Zoë O'Neil"]);
+  });
+
+  it('player sign-in: name is case-insensitive, wrong PIN refused, 5 wrong PINs lock for a while', async () => {
+    const { env } = await adminWithPlayer();
+    const c = await signedIn(env, '  MAYA ', '2468');
+    expect((await detectServer(c))).toMatchObject({ kind: 'server', player: { name: 'Maya' } });
+    const bad = client(env, '203.0.113.200');
+    await expect(callJson(bad, 'POST', '/api/login', { json: { name: 'Nobody', pin: '2468' } })).rejects.toMatchObject({ status: 401 });
+    for (let i = 0; i < LIMITS.pinFailuresBeforeLock; i++) await expect(callJson(bad, 'POST', '/api/login', { json: { name: 'Maya', pin: '0000' } })).rejects.toMatchObject({ status: 401 });
+    await expect(callJson(bad, 'POST', '/api/login', { json: { name: 'Maya', pin: '2468' } })).rejects.toMatchObject({ status: 429 });
+  });
+
+  it('admin PIN reset unlocks the player and signs out their devices', async () => {
+    const { env, admin, playerId } = await adminWithPlayer();
+    const c = await signedIn(env);
+    await callJson(admin, 'POST', `/api/admin/players/${playerId}/pin`, { json: { pin: '9999' } });
+    expect(await detectServer(c)).toEqual({ kind: 'server', player: null });
+    await expect(signedIn(env, 'Maya', '2468')).rejects.toMatchObject({ status: 401 });
+    await signedIn(env, 'Maya', '9999');
+  });
+
+  it('sign-out ends the session', async () => {
+    const { env } = await adminWithPlayer();
+    const c = await signedIn(env);
+    await callJson(c, 'POST', '/api/logout');
+    await expect(callJson(c, 'GET', '/api/files')).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('refuses to run without the PIN pepper secret', async () => {
+    const env = testEnv({ PIN_PEPPER: undefined });
+    await expect(callJson(client(env), 'POST', '/api/login', { json: { name: 'Maya', pin: '1234' } })).rejects.toMatchObject({ status: 503 });
+  });
+});
+
+describe('server: saves', () => {
+  it('stores a save, refuses a stale base revision, and splits large saves into chunks', async () => {
+    const { env, admin, playerId } = await adminWithPlayer();
+    const c = await signedIn(env);
+    const big = new Uint8Array(2_500_000).map((_, i) => i % 251);
+    const put = (base: number, body: Uint8Array) => call(c, 'PUT', '/api/save', { body: body as BodyInit, headers: { 'x-pm-base-rev': String(base) } });
+    expect((await put(0, big)).status).toBe(200);
+    expect((await put(0, new Uint8Array([1]))).status).toBe(409);
+    const got = await call(c, 'GET', '/api/save');
+    expect(got.headers.get('x-pm-rev')).toBe('1');
+    expect(new Uint8Array(await got.arrayBuffer())).toEqual(big);
+    expect((await put(1, new Uint8Array([7, 7]))).status).toBe(200);
+    const adminCopy = await call(admin, 'GET', `/api/admin/players/${playerId}/save`);
+    expect(new Uint8Array(await adminCopy.arrayBuffer())).toEqual(new Uint8Array([7, 7]));
+    // other players cannot read it
+    await callJson(admin, 'POST', '/api/admin/players', { json: { name: 'Leo', pin: '1357' } });
+    const leo = await signedIn(env, 'Leo', '1357');
+    expect((await call(leo, 'GET', '/api/save')).status).toBe(404);
+  });
+
+  it('deleting a player removes their saves, files and sign-ins', async () => {
+    const { env, admin, playerId } = await adminWithPlayer();
+    const c = await signedIn(env);
+    await call(c, 'PUT', '/api/save', { body: new Uint8Array([1]) as BodyInit, headers: { 'x-pm-base-rev': '0' } });
+    await call(c, 'PUT', '/api/files/blob-1', { body: new Uint8Array([1, 2]) as BodyInit });
+    await callJson(admin, 'DELETE', `/api/admin/players/${playerId}`);
+    expect(await detectServer(c)).toEqual({ kind: 'server', player: null });
+    for (const t of ['saves', 'save_chunks', 'files', 'file_chunks', 'auth_sessions WHERE kind = \'player\'']) {
+      expect(((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())!.n)).toBe(0);
+    }
+  });
+});
+
+describe('sync between devices', () => {
+  it('a save made on one device appears on another', async () => {
+    const { env } = await adminWithPlayer();
+    const a = await newDb(); const b = await newDb();
+    const ea = new SyncEngine({ api: await signedIn(env), db: a, playerId: 'p', kv: memoryKV() });
+    const eb = new SyncEngine({ api: await signedIn(env), db: b, playerId: 'p', kv: memoryKV() });
+    await study(a, new Date('2026-03-01T10:00:00Z'));
+    await ea.syncAll();
+    expect(ea.state.rev).toBe(1);
+    expect(await eb.syncAll()).toBe(true);
+    expect((await repo.balance(b)).balance).toBe((await repo.balance(a)).balance);
+    expect((await repo.balance(b)).balance).toBeGreaterThan(0);
+    // Nothing changed: a second sync uploads nothing.
+    await eb.syncAll();
+    expect(eb.state.rev).toBe(1);
+  });
+
+  it('both devices change at once: nothing is lost and no reward is counted twice', async () => {
+    const { env } = await adminWithPlayer();
+    const a = await newDb(); const b = await newDb();
+    const ea = new SyncEngine({ api: await signedIn(env), db: a, playerId: 'p', kv: memoryKV() });
+    const eb = new SyncEngine({ api: await signedIn(env), db: b, playerId: 'p', kv: memoryKV() });
+    await ea.syncAll(); await eb.syncAll();
+    await study(a, new Date('2026-03-01T10:00:00Z'), ['demo-q-02', 'demo-q-03', 'demo-q-04', 'demo-q-05', 'demo-q-06']);
+    await study(b, new Date('2026-03-01T11:00:00Z'), ['demo-q-08', 'demo-q-09', 'demo-q-10', 'demo-q-13', 'demo-q-02']);
+    await ea.push();
+    await eb.push(); // conflict -> takes A's, adds B's, uploads
+    await ea.syncAll();
+    const la = (await repo.ledgerEntries(a)).map((e) => e.key).sort();
+    const lb = (await repo.ledgerEntries(b)).map((e) => e.key).sort();
+    expect(la).toEqual(lb);
+    expect(new Set(la).size).toBe(la.length);
+    expect(await a.count('attempts')).toBe(10);
+  });
+
+  it('study files go up once and come down on the other device; deleted ones are removed', async () => {
+    const { env } = await adminWithPlayer();
+    const a = await newDb(); const b = await newDb();
+    const ca = await signedIn(env);
+    const ea = new SyncEngine({ api: ca, db: a, playerId: 'p', kv: memoryKV() });
+    const eb = new SyncEngine({ api: await signedIn(env), db: b, playerId: 'p', kv: memoryKV() });
+    await a.put('blobs', { id: 'blob-x', blob: new Blob([new Uint8Array([9, 8, 7])], { type: 'image/png' }), kind: 'original', name: 'page.png' });
+    await a.put('sources', { id: 'src-x', unitId: 'u', checksum: 'c', originalBlobIds: ['blob-x'] });
+    await ea.syncAll();
+    await eb.syncAll();
+    const got = (await b.get('blobs', 'blob-x')) as { blob: Blob; name: string };
+    expect(got.name).toBe('page.png');
+    expect(new Uint8Array(await got.blob.arrayBuffer())).toEqual(new Uint8Array([9, 8, 7]));
+    await a.delete('blobs', 'blob-x');
+    await a.delete('sources', 'src-x');
+    await study(a, new Date('2026-03-02T10:00:00Z'));
+    await ea.syncAll();
+    expect((await callJson<{ files: unknown[] }>(ca, 'GET', '/api/files')).files).toEqual([]);
+  });
+
+  it('admin gifts (RP and packs) arrive once, even if sync runs again', async () => {
+    const { env, admin, playerId } = await adminWithPlayer();
+    const db = await newDb();
+    const eng = new SyncEngine({ api: await signedIn(env), db, playerId: 'p', kv: memoryKV(), getCatalog: () => catalog, rand: mulberry32(3) });
+    await callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'rp', amount: 50, note: 'Great week' } });
+    await callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'pack', amount: 2, packDefId: 'FM-BOOSTER-3' } });
+    await expect(callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'rp', amount: 0 } })).rejects.toMatchObject({ status: 400 });
+    expect(await eng.syncAll()).toBe(true);
+    await eng.syncAll();
+    expect((await repo.balance(db)).balance).toBe(50);
+    const packs = (await db.getAll('packs')) as repo.PackInstance[];
+    expect(packs).toHaveLength(2);
+    expect(packs.every((p) => p.cost === 0 && p.mode === 'demo')).toBe(true);
+    const g = await callJson<{ grants: { appliedAt: string | null }[] }>(admin, 'GET', `/api/admin/players/${playerId}/grants`);
+    expect(g.grants.every((x) => x.appliedAt)).toBe(true);
+    const list = await callJson<{ players: { summary: { balance: number; unopenedPacks: number } }[] }>(admin, 'GET', '/api/admin/players');
+    expect(list.players[0].summary).toMatchObject({ balance: 50, unopenedPacks: 2 });
+  });
+
+  it('gzip helpers round-trip', async () => {
+    expect(await gunzip(await gzip('héllo ✓'))).toBe('héllo ✓');
+  });
+
+  it('a static host (no API) is detected as local-only', async () => {
+    const api = { base: '', fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) };
+    expect(await detectServer(api)).toEqual({ kind: 'local' });
+    const down = { base: '', fetch: async () => { throw new TypeError('network'); } };
+    expect(await detectServer(down)).toEqual({ kind: 'offline' });
+  });
+});

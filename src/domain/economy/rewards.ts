@@ -9,7 +9,7 @@ export interface LedgerEntry {
   /** Unique idempotency key: the same key can never be recorded twice. */
   key: string;
   delta: number;
-  reason: 'flashcard_review' | 'quiz_attempt' | 'independent_correct' | 'recovery_bonus' | 'session_complete' | 'pack_redeem' | 'card_purchase' | 'duplicate_exchange' | 'grade_correction';
+  reason: 'flashcard_review' | 'quiz_attempt' | 'independent_correct' | 'recovery_bonus' | 'session_complete' | 'pack_redeem' | 'card_purchase' | 'duplicate_exchange' | 'grade_correction' | 'admin_gift';
   label: string;
   rulesVersion: string;
   attemptId?: string;

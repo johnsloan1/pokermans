@@ -1,0 +1,25 @@
+// Cloudflare deployment for PokerMans: the built site (dist/) plus the API in worker/index.ts.
+// Secrets are set with `npx wrangler secret put NAME`, never written here: ADMIN_PASSWORD, PIN_PEPPER.
+{
+  "name": "pokermans",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pokermans",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "routes": [
+    { "pattern": "flashcards.pondsworth.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "observability": { "enabled": false }
+}
