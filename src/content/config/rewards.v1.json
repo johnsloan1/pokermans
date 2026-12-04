@@ -1,0 +1,20 @@
+{
+  "rulesVersion": "rewards-1",
+  "currency": { "label": "Research Points", "short": "RP" },
+  "events": {
+    "flashcardReview": 1,
+    "quizAttempt": 1,
+    "independentCorrect": 1,
+    "recoveryBonus": 2,
+    "sessionComplete": 5
+  },
+  "session": {
+    "minDistinctAttempts": 5,
+    "minFreshAttempts": 3,
+    "_note": "minFreshAttempts: attempts that were the first in their review cycle. Stops replaying the same five easy items for repeated session bonuses."
+  },
+  "shop": {
+    "directPrice": { "standard": 20, "holo": 30, "illustration_rare": 45, "_default": 30 },
+    "exchangeValue": { "standard": 4, "holo": 8, "illustration_rare": 12, "_default": 4 }
+  }
+}

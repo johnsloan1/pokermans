@@ -1,0 +1,219 @@
+import { useEffect, useRef, useState } from 'react';
+import { useApp } from '../../app/store';
+import { navigate, href } from '../../app/router';
+import * as repo from '../../adapters/storage/repo';
+import { getPage } from '../../adapters/storage/queries';
+import { currentQuestionId, isFinished, progressOf } from '../../domain/study/session';
+import { grade, QUIZ_MODES } from '../../domain/study/grading';
+import type { Attempt, AttemptResult, Question, StudySession } from '../../domain/study/types';
+import type { LedgerEntry } from '../../domain/economy/rewards';
+import type { SourcePage } from '../../domain/sources/types';
+import { Modal } from '../../components/cards/CardInspect';
+import { chickapuLine } from '../../components/Host';
+import { useSound } from '../../components/ui';
+
+type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
+
+export function SessionPage({ sessionId }: { sessionId: string }) {
+  const { db, refresh, settings, toast } = useApp();
+  const sound = useSound();
+  const [session, setSession] = useState<StudySession | null | undefined>();
+  const [q, setQ] = useState<Question | null | undefined>(undefined); // undefined = loading, null = missing
+  const [phase, setPhase] = useState<Phase>('answer');
+  const [response, setResponse] = useState('');
+  const [hint, setHint] = useState(false);
+  const [last, setLast] = useState<{ attempt: Attempt; granted: LedgerEntry[]; correct: boolean | null } | null>(null);
+  const [source, setSource] = useState<SourcePage | null>(null);
+  const [busy, setBusy] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Load (and reload after refresh): the session cursor is persisted, so this resumes exactly.
+  useEffect(() => { db.get('sessions', sessionId).then((s) => setSession((s as StudySession) ?? null)); }, [db, sessionId]);
+  const qid = session ? currentQuestionId(session) : null;
+  useEffect(() => {
+    if (!qid) { setQ(undefined); return; }
+    setQ(undefined);
+    db.get('questions', qid).then((x) => {
+      setQ((x as Question) ?? null);
+      setPhase('answer'); setResponse(''); setHint(false); setLast(null);
+      requestAnimationFrame(() => headingRef.current?.focus());
+    });
+  }, [db, qid, session?.cursor]); // cursor too: a re-queued item can repeat the same id
+  useEffect(() => {
+    // A removed/archived question is skipped silently rather than blocking the session.
+    if (session && qid && q === null) { const next = { ...session, cursor: session.cursor + 1 }; db.put('sessions', next).then(() => setSession(next)); }
+  }, [q, qid, session, db]);
+
+  if (session === undefined) return null;
+  if (session === null) return <div className="panel"><p>Session not found.</p><a href={href('study')}>Start a new one</a></div>;
+  if (session.status !== 'active') { navigate(`results/${session.id}`); return null; }
+
+  const finish = async () => {
+    const r = await repo.endSession(db, session.id);
+    if (r.bonus && !settings.hideRewards) toast(`Session bonus +${r.bonus.delta}`);
+    refresh();
+    navigate(`results/${session.id}`);
+  };
+
+  if (!qid) {
+    return (
+      <div className="study-card panel stack">
+        <h1>That's the set!</h1>
+        <button className="btn primary big" onClick={finish}>See results</button>
+      </div>
+    );
+  }
+  if (!q) return null;
+  const question = q;
+
+  const isFlash = session.activity === 'flashcards' || !QUIZ_MODES.has(q.mode);
+  const prog = progressOf(session);
+
+  async function record(result: AttemptResult, origin: Attempt['gradingOrigin'], requeue: boolean, correct: boolean | null) {
+    setBusy(true);
+    try {
+      const out = await repo.recordAttempt(db, { sessionId: session!.id, questionId: question.id, response, result, gradingOrigin: origin, assisted: hint, requeue });
+      setLast({ attempt: out.attempt, granted: out.granted, correct });
+      // The stored session has advanced; keep showing this question until "Next".
+      refresh();
+      if (correct) sound('good'); else if (correct === false) sound('soft');
+      return out;
+    } finally { setBusy(false); }
+  }
+
+  const next = () => advanceAfter();
+
+  async function submitQuiz() {
+    const g = grade(question, response);
+    if (g === 'needs_self_check') { setPhase('selfcheck'); return; }
+    const ok = g === 'correct';
+    await record(ok ? 'correct' : 'incorrect', 'deterministic', !ok, ok);
+    if (session!.feedback === 'end') { await advanceAfter(); return; }
+    setPhase('feedback');
+  }
+
+  async function advanceAfter() {
+    const s = (await db.get('sessions', sessionId)) as StudySession;
+    if (isFinished(s)) { await finish(); return; }
+    setSession({ ...s });
+  }
+
+  async function showSource() {
+    const ref = question.sourceRefs[0];
+    if (ref) setSource((await getPage(db, ref.pageId)) ?? null);
+  }
+
+  const reward = last && !settings.hideRewards && last.granted.length > 0
+    ? <span className="reward-tick">+{last.granted.reduce((s, g) => s + g.delta, 0)} {last.granted.map((g) => g.label).join(', ')}</span> : null;
+
+  return (
+    <div className="study-card">
+      <div className="row spread">
+        <span className="small muted">{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}</span>
+        <div className="row gap">
+          <button className="btn ghost" onClick={() => navigate('')}>Pause</button>
+          <button className="btn" onClick={finish}>End session</button>
+        </div>
+      </div>
+      {prog.total !== null && <div className="progress-line" aria-hidden="true"><div style={{ width: `${(prog.done / Math.max(prog.total, 1)) * 100}%` }} /></div>}
+
+      <section className="panel stack" aria-live="polite">
+        <h1 className="prompt" tabIndex={-1} ref={headingRef}>{q.prompt}</h1>
+        {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
+
+        {/* ---------- Flashcard ---------- */}
+        {isFlash && phase === 'answer' && (
+          <div className="stack">
+            <label htmlFor="recall" className="muted small">Optional: type your recall first</label>
+            <textarea id="recall" rows={2} value={response} onChange={(e) => setResponse(e.target.value)} />
+            <div className="row gap">
+              <button className="btn primary big" onClick={() => setPhase('revealed')}>Reveal answer</button>
+              {q.hint && !hint && <button className="btn" onClick={() => setHint(true)}>Hint</button>}
+            </div>
+          </div>
+        )}
+        {isFlash && phase === 'revealed' && (
+          <div className="stack">
+            <div className="answer-box neutral"><strong>Answer:</strong> {q.answer}{q.rationale && <p className="small">{q.rationale}</p>}</div>
+            {!last ? (
+              <>
+                <p>How did you do? (Your own rating.)</p>
+                <div className="row gap">
+                  <button className="btn" disabled={busy} onClick={() => record('self_known', 'self', false, true)}>I knew it</button>
+                  <button className="btn" disabled={busy} onClick={() => record('self_unsure', 'self', true, null)}>Unsure</button>
+                  <button className="btn" disabled={busy} onClick={() => record('self_missed', 'self', true, false)}>Missed it</button>
+                </div>
+              </>
+            ) : (
+              <div className="row gap spread">{reward}<button className="btn primary" onClick={next}>Next</button></div>
+            )}
+          </div>
+        )}
+
+        {/* ---------- Quiz ---------- */}
+        {!isFlash && phase === 'answer' && (
+          <form className="stack" onSubmit={(e) => { e.preventDefault(); if (response.trim()) submitQuiz(); }}>
+            {q.mode === 'mcq' && (
+              <div className="mcq" role="radiogroup" aria-label="Choices">
+                {(q.choices ?? []).map((c, i) => (
+                  <button type="button" key={i} className="btn" role="radio" aria-checked={response === c} aria-pressed={response === c} onClick={() => setResponse(c)}>{String.fromCharCode(65 + i)}. {c}</button>
+                ))}
+              </div>
+            )}
+            {q.mode === 'tf' && (
+              <div className="mcq" role="radiogroup" aria-label="True or false">
+                {['true', 'false'].map((c) => <button type="button" key={c} className="btn" role="radio" aria-checked={response === c} aria-pressed={response === c} onClick={() => setResponse(c)}>{c === 'true' ? 'True' : 'False'}</button>)}
+              </div>
+            )}
+            {(q.mode === 'short' || q.mode === 'cloze') && (
+              <div><label htmlFor="ans">Your answer</label><input id="ans" autoComplete="off" value={response} onChange={(e) => setResponse(e.target.value)} /></div>
+            )}
+            <div className="row gap">
+              <button className="btn primary" disabled={!response.trim() || busy}>Check</button>
+              {q.hint && !hint && <button type="button" className="btn" onClick={() => setHint(true)}>Hint</button>}
+              <button type="button" className="btn" disabled={busy} onClick={async () => { await record('dont_know', 'none', true, false); if (session.feedback === 'end') await advanceAfter(); else setPhase('feedback'); }}>I don't know</button>
+            </div>
+          </form>
+        )}
+        {!isFlash && phase === 'selfcheck' && (
+          <div className="stack">
+            <div className="answer-box neutral"><strong>Expected:</strong> {q.answer}<br /><strong>You wrote:</strong> {response}</div>
+            <p>This answer is too open for automatic marking. Did yours match?</p>
+            <div className="row gap">
+              <button className="btn" onClick={async () => { await record('correct', 'self', false, true); setPhase('feedback'); }}>Yes, close enough</button>
+              <button className="btn" onClick={async () => { await record('incorrect', 'self', true, false); setPhase('feedback'); }}>No</button>
+            </div>
+          </div>
+        )}
+        {!isFlash && phase === 'feedback' && last && (
+          <div className="stack">
+            <div className={`answer-box ${last.correct ? '' : 'wrong'}`}>
+              <strong>{last.correct ? '✓ Correct' : last.attempt.result === 'dont_know' ? 'Here it is' : '✗ Not quite'}</strong>
+              {!last.correct && <p>Correct answer: <strong>{q.answer}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{response}”)</> : null}</p>}
+              {q.rationale && <p className="small">{q.rationale}</p>}
+              {!last.correct && !settings.plainStudy && settings.hostChatter && <p className="small muted">{chickapuLine('incorrect', last.attempt.id.charCodeAt(3))}</p>}
+            </div>
+            {!last.correct && last.attempt.result === 'incorrect' && (
+              <button className="link-btn small" onClick={async () => { const g = await repo.overrideGrade(db, last.attempt.id); setLast({ ...last, correct: true }); refresh(); toast(g.length ? 'Marked correct. Thanks for checking.' : 'Marked correct.'); }}>I was right: mark correct</button>
+            )}
+            <div className="row gap spread">{reward}<button className="btn primary" onClick={next} autoFocus>Next</button></div>
+          </div>
+        )}
+
+        <div className="row gap small" style={{ borderTop: '1px solid #eee5cc', paddingTop: 8 }}>
+          {phase === 'answer' && <button className="btn ghost" disabled={busy} onClick={async () => { await record('skipped', 'none', false, null); await advanceAfter(); }}>Skip</button>}
+          {q.sourceRefs.length > 0 && <button className="btn ghost" onClick={showSource}>Show source</button>}
+          <button className="btn ghost" onClick={async () => { await db.put('questions', { ...q, status: 'flagged' }); toast('Flagged. It stays out of practice until you check it in the Library.'); }}>Flag question</button>
+        </div>
+      </section>
+
+      {source && (
+        <Modal title={`Source: page ${source.index}`} onClose={() => setSource(null)}>
+          <p className="source-excerpt">{q.sourceRefs[0]?.excerpt ? `“${q.sourceRefs[0].excerpt}”` : 'No excerpt saved.'}</p>
+          <details><summary>Full page text</summary><p style={{ whiteSpace: 'pre-wrap' }}>{source.text}</p></details>
+          <a href={href(`source/${source.sourceId}?page=${source.id}&hl=${encodeURIComponent(q.sourceRefs[0]?.excerpt ?? '')}`)}>Open in source viewer (pauses this session)</a>
+        </Modal>
+      )}
+    </div>
+  );
+}

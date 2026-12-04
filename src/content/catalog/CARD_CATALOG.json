@@ -1,0 +1,2948 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "sets": [
+    {
+      "setId": "FM",
+      "title": "First Mistakes",
+      "advertisedCardCount": 63,
+      "status": "planned"
+    }
+  ],
+  "cards": [
+    {
+      "cardId": "FM-001",
+      "setId": "FM",
+      "collectorNumber": 1,
+      "kind": "creature",
+      "creatureId": "PM-C0001",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Chickapu",
+      "typeId": "electric",
+      "species": "Zap-Bird",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Static Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Butt Bolt",
+          "damage": 100,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Also takes 30 damage, every time."
+        }
+      ],
+      "flavor": "He blasts first and regrets it immediately.",
+      "artAssetId": "FM-001-ART",
+      "artScene": "Confident wings spread in sunny meadow, sparks near tail.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-002",
+      "setId": "FM",
+      "collectorNumber": 2,
+      "kind": "creature",
+      "creatureId": "PM-C0002",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Charblunder",
+      "typeId": "fire",
+      "species": "Panic Lizard",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Nervous Spark",
+          "damage": 10,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Panic Inferno",
+          "damage": 120,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Retreats immediately."
+        }
+      ],
+      "flavor": "He has never determined what keeps following him at night.",
+      "artAssetId": "FM-002-ART",
+      "artScene": "Examines own tail beside campfire.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-003",
+      "setId": "FM",
+      "collectorNumber": 3,
+      "kind": "creature",
+      "creatureId": "PM-C0003",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Squirtleak",
+      "typeId": "water",
+      "species": "Leaky Turtle",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Persistent Drip",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hydro Dribble",
+          "damage": 15,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Requires a juice box afterward."
+        }
+      ],
+      "flavor": "Scientists advised more water. He has been drinking continuously since Tuesday.",
+      "artAssetId": "FM-003-ART",
+      "artScene": "Pondside with puddle under shell.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-004",
+      "setId": "FM",
+      "collectorNumber": 4,
+      "kind": "creature",
+      "creatureId": "PM-C0004",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Bulbasore",
+      "typeId": "grass",
+      "species": "Allergic Sprout",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Vine Fumble",
+          "damage": 20,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hay Fever",
+          "damage": 60,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Sneezes for three turns."
+        }
+      ],
+      "flavor": "His natural habitat is wherever tissues are readily available.",
+      "artAssetId": "FM-004-ART",
+      "artScene": "Watery eyes in lush blooming garden.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-005",
+      "setId": "FM",
+      "collectorNumber": 5,
+      "kind": "creature",
+      "creatureId": "PM-C0005",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Jigglypoot",
+      "typeId": "normal",
+      "species": "Musical Gasbag",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "ghost",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Warm-Up Note",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Silent but Deadly",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "All active creatures fall asleep."
+        }
+      ],
+      "flavor": "Critics describe her performances as moving, mostly toward the exit.",
+      "artAssetId": "FM-005-ART",
+      "artScene": "Proud woodland stage performance.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-006",
+      "setId": "FM",
+      "collectorNumber": 6,
+      "kind": "creature",
+      "creatureId": "PM-C0006",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Snorelax",
+      "typeId": "normal",
+      "species": "Sleepless Giant",
+      "stats": {
+        "hp": 150,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Exhausted Flop",
+          "damage": 40,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Seismic Snore",
+          "damage": 150,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Immediately wakes himself."
+        }
+      ],
+      "flavor": "Despite sleeping eighteen hours a day, he has never completed a nap.",
+      "artAssetId": "FM-006-ART",
+      "artScene": "Asleep under tree with tiny pillow.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-007",
+      "setId": "FM",
+      "collectorNumber": 7,
+      "kind": "creature",
+      "creatureId": "PM-C0007",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Psyduh",
+      "typeId": "psychic",
+      "species": "Forgetful Duck",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Confused Stare",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Mental Blank",
+          "damage": 0,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Forgets the attack."
+        }
+      ],
+      "flavor": "He knows exactly what you're thinking. Wait. Never mind.",
+      "artAssetId": "FM-007-ART",
+      "artScene": "Bewildered by pond reflection.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-008",
+      "setId": "FM",
+      "collectorNumber": 8,
+      "kind": "creature",
+      "creatureId": "PM-C0008",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Magiflop",
+      "typeId": "water",
+      "species": "Uncontrolled Fish",
+      "stats": {
+        "hp": 30,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Flop",
+          "damage": 0,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Terminal Splash",
+          "damage": 100,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Hits a random target."
+        }
+      ],
+      "flavor": "His impressive migratory range is almost entirely accidental.",
+      "artAssetId": "FM-008-ART",
+      "artScene": "Flops optimistically in puddle.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-009",
+      "setId": "FM",
+      "collectorNumber": 9,
+      "kind": "creature",
+      "creatureId": "PM-C0009",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Mewtoo",
+      "typeId": "psychic",
+      "species": "Secondhand Psychic",
+      "stats": {
+        "hp": 140,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Psychic Assistance",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Borrowed Force",
+          "damage": 130,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Requires another creature to attack first."
+        }
+      ],
+      "flavor": "He claims responsibility for most naturally occurring movement.",
+      "artAssetId": "FM-009-ART",
+      "artScene": "Floats ominously in futuristic laboratory.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-010",
+      "setId": "FM",
+      "collectorNumber": 10,
+      "kind": "creature",
+      "creatureId": "PM-C0010",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Gengrrr",
+      "typeId": "ghost",
+      "species": "Obvious Phantom",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Unnecessary Growl",
+          "damage": 20,
+          "energy": [
+            "ghost"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Invisible Ambush",
+          "damage": 90,
+          "energy": [
+            "ghost",
+            "ghost"
+          ],
+          "effect": "Announces himself before attacking."
+        }
+      ],
+      "flavor": "Nobody has ever successfully been surprised by one.",
+      "artAssetId": "FM-010-ART",
+      "artScene": "Grins behind gravestone.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-011",
+      "setId": "FM",
+      "collectorNumber": 11,
+      "kind": "creature",
+      "creatureId": "PM-C0011",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Machump",
+      "typeId": "fighting",
+      "species": "Uncoordinated Strongman",
+      "stats": {
+        "hp": 130,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Single Punch",
+          "damage": 40,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Four-Fisted Fury",
+          "damage": 100,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Also inflicts 100 damage on himself."
+        }
+      ],
+      "flavor": "His most dangerous opponent has always been himself.",
+      "artAssetId": "FM-011-ART",
+      "artScene": "Flexing four arms in mountain arena.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-012",
+      "setId": "FM",
+      "collectorNumber": 12,
+      "kind": "creature",
+      "creatureId": "PM-C0012",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Geodud",
+      "typeId": "rock",
+      "species": "Inconvenient Boulder",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Pebble Punch",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Dead Weight",
+          "damage": 100,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Becomes unable to move."
+        }
+      ],
+      "flavor": "His greatest natural predator is a freshly watered lawn.",
+      "artAssetId": "FM-012-ART",
+      "artScene": "Hovers above desert ledge.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-013",
+      "setId": "FM",
+      "collectorNumber": 13,
+      "kind": "creature",
+      "creatureId": "PM-C0013",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Onyxpected",
+      "typeId": "rock",
+      "species": "Misdirected Stone Serpent",
+      "stats": {
+        "hp": 120,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Rock Rattle",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Exit",
+          "damage": 110,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Emerges somewhere unintended."
+        }
+      ],
+      "flavor": "Maps have proven ineffective because he holds them underground.",
+      "artAssetId": "FM-013-ART",
+      "artScene": "Heroic mountain canyon pose.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-014",
+      "setId": "FM",
+      "collectorNumber": 14,
+      "kind": "creature",
+      "creatureId": "PM-C0014",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Eevee'tually",
+      "typeId": "normal",
+      "species": "Indecisive Evolution",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Second Guess",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Pending Evolution",
+          "damage": 0,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Postpones decision."
+        }
+      ],
+      "flavor": "An evolutionary breakthrough is expected any day now.",
+      "artAssetId": "FM-014-ART",
+      "artScene": "Examines colorful evolution stones.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-015",
+      "setId": "FM",
+      "collectorNumber": 15,
+      "kind": "creature",
+      "creatureId": "PM-C0015",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Abra-caduh",
+      "typeId": "psychic",
+      "species": "Lost Teleporter",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "moves": [
+        {
+          "name": "Minor Confusion",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Turn",
+          "damage": 90,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Attacks a different battle."
+        }
+      ],
+      "flavor": "He has visited every continent while attempting to reach the kitchen.",
+      "artAssetId": "FM-015-ART",
+      "artScene": "Meditates inside psychic circle.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-016",
+      "setId": "FM",
+      "collectorNumber": 16,
+      "kind": "creature",
+      "creatureId": "PM-C0016",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Diglettuce",
+      "typeId": "grass",
+      "species": "Accidental Vegetable",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Mud Poke",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Salad Surprise",
+          "damage": 50,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Grows another lettuce."
+        }
+      ],
+      "flavor": "Farmers are divided on whether he is a pest or a cash crop.",
+      "artAssetId": "FM-016-ART",
+      "artScene": "Emerges among garden lettuce.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-017",
+      "setId": "FM",
+      "collectorNumber": 17,
+      "kind": "creature",
+      "creatureId": "PM-C0017",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Meowthwash",
+      "typeId": "normal",
+      "species": "Gargling Linguist",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Polite Hiss",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Multilingual Gargle",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Nobody understands the message."
+        }
+      ],
+      "flavor": "He is fluent in 147 languages and intelligible in none.",
+      "artAssetId": "FM-017-ART",
+      "artScene": "Proud beside dictionaries.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-018",
+      "setId": "FM",
+      "collectorNumber": 18,
+      "kind": "creature",
+      "creatureId": "PM-C0018",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Laprascal",
+      "typeId": "water",
+      "species": "Seasick Transporter",
+      "stats": {
+        "hp": 110,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Gentle Wave",
+          "damage": 20,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ocean Voyage",
+          "damage": 80,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Becomes dizzy."
+        }
+      ],
+      "flavor": "Passengers are advised to stand upwind.",
+      "artAssetId": "FM-018-ART",
+      "artScene": "Ocean crossing with forced smile.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-019",
+      "setId": "FM",
+      "collectorNumber": 19,
+      "kind": "creature",
+      "creatureId": "PM-C0019",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Slowbruh",
+      "typeId": "psychic",
+      "species": "Delayed Prophet",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Eventually Punch",
+          "damage": 30,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 120,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Damage occurs next Tuesday."
+        }
+      ],
+      "flavor": "He has successfully predicted every event shortly after it happened.",
+      "artAssetId": "FM-019-ART",
+      "artScene": "Vacant smile by river.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-020",
+      "setId": "FM",
+      "collectorNumber": 20,
+      "kind": "creature",
+      "creatureId": "PM-C0020",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Butterfreezer",
+      "typeId": "ice",
+      "species": "Frozen Butterfly",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Chilly Breeze",
+          "damage": 20,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Brain Freeze",
+          "damage": 90,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Cannot fly afterward."
+        }
+      ],
+      "flavor": "Migration is traditionally accomplished by walking.",
+      "artAssetId": "FM-020-ART",
+      "artScene": "Above snowy wildflower meadow.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-021",
+      "setId": "FM",
+      "collectorNumber": 21,
+      "kind": "creature",
+      "creatureId": "PM-C0021",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Dragonmight",
+      "typeId": "dragon",
+      "species": "Grounded Dragon",
+      "stats": {
+        "hp": 160,
+        "weakness": {
+          "type": "ice",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Nervous Flap",
+          "damage": 20,
+          "energy": [
+            "dragon"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ground-Level Devastation",
+          "damage": 80,
+          "energy": [
+            "dragon",
+            "dragon"
+          ],
+          "effect": "Refuses to become airborne."
+        }
+      ],
+      "flavor": "He could touch the stars, but prefers to keep all four feet on the ground.",
+      "artAssetId": "FM-021-ART",
+      "artScene": "Heroic hilltop facing distant mountains.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-022",
+      "setId": "FM",
+      "collectorNumber": 22,
+      "kind": "creature",
+      "creatureId": "PM-C0001",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Chickapu",
+      "typeId": "electric",
+      "species": "Zap-Bird",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Static Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Butt Bolt",
+          "damage": 100,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Also takes 30 damage, every time."
+        }
+      ],
+      "flavor": "He blasts first and regrets it immediately.",
+      "artAssetId": "FM-022-ART",
+      "artScene": "Rear lightning erupts; feathers stand on end and eyes widen.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-023",
+      "setId": "FM",
+      "collectorNumber": 23,
+      "kind": "creature",
+      "creatureId": "PM-C0002",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Charblunder",
+      "typeId": "fire",
+      "species": "Panic Lizard",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Nervous Spark",
+          "damage": 10,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Panic Inferno",
+          "damage": 120,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Retreats immediately."
+        }
+      ],
+      "flavor": "He has never determined what keeps following him at night.",
+      "artAssetId": "FM-023-ART",
+      "artScene": "Breathes fire while running away from it.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-024",
+      "setId": "FM",
+      "collectorNumber": 24,
+      "kind": "creature",
+      "creatureId": "PM-C0003",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Squirtleak",
+      "typeId": "water",
+      "species": "Leaky Turtle",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Persistent Drip",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hydro Dribble",
+          "damage": 15,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Requires a juice box afterward."
+        }
+      ],
+      "flavor": "Scientists advised more water. He has been drinking continuously since Tuesday.",
+      "artAssetId": "FM-024-ART",
+      "artScene": "Heroic water attack emerges as trickle.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-025",
+      "setId": "FM",
+      "collectorNumber": 25,
+      "kind": "creature",
+      "creatureId": "PM-C0004",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Bulbasore",
+      "typeId": "grass",
+      "species": "Allergic Sprout",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Vine Fumble",
+          "damage": 20,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hay Fever",
+          "damage": 60,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Sneezes for three turns."
+        }
+      ],
+      "flavor": "His natural habitat is wherever tissues are readily available.",
+      "artAssetId": "FM-025-ART",
+      "artScene": "Pollen explosion triggers huge sneeze.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-026",
+      "setId": "FM",
+      "collectorNumber": 26,
+      "kind": "creature",
+      "creatureId": "PM-C0005",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Jigglypoot",
+      "typeId": "normal",
+      "species": "Musical Gasbag",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "ghost",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Warm-Up Note",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Silent but Deadly",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "All active creatures fall asleep."
+        }
+      ],
+      "flavor": "Critics describe her performances as moving, mostly toward the exit.",
+      "artAssetId": "FM-026-ART",
+      "artScene": "Sparkling notes and gas cloud; audience collapses.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-027",
+      "setId": "FM",
+      "collectorNumber": 27,
+      "kind": "creature",
+      "creatureId": "PM-C0006",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Snorelax",
+      "typeId": "normal",
+      "species": "Sleepless Giant",
+      "stats": {
+        "hp": 150,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Exhausted Flop",
+          "damage": 40,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Seismic Snore",
+          "damage": 150,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Immediately wakes himself."
+        }
+      ],
+      "flavor": "Despite sleeping eighteen hours a day, he has never completed a nap.",
+      "artAssetId": "FM-027-ART",
+      "artScene": "Shockwaves crack ground as eyes snap open.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-028",
+      "setId": "FM",
+      "collectorNumber": 28,
+      "kind": "creature",
+      "creatureId": "PM-C0007",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Psyduh",
+      "typeId": "psychic",
+      "species": "Forgetful Duck",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Confused Stare",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Mental Blank",
+          "damage": 0,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Forgets the attack."
+        }
+      ],
+      "flavor": "He knows exactly what you're thinking. Wait. Never mind.",
+      "artAssetId": "FM-028-ART",
+      "artScene": "Brilliant psychic energy with empty thought bubbles.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-029",
+      "setId": "FM",
+      "collectorNumber": 29,
+      "kind": "creature",
+      "creatureId": "PM-C0008",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Magiflop",
+      "typeId": "water",
+      "species": "Uncontrolled Fish",
+      "stats": {
+        "hp": 30,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Flop",
+          "damage": 0,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Terminal Splash",
+          "damage": 100,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Hits a random target."
+        }
+      ],
+      "flavor": "His impressive migratory range is almost entirely accidental.",
+      "artAssetId": "FM-029-ART",
+      "artScene": "Rockets over lake in horror.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-030",
+      "setId": "FM",
+      "collectorNumber": 30,
+      "kind": "creature",
+      "creatureId": "PM-C0009",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Mewtoo",
+      "typeId": "psychic",
+      "species": "Secondhand Psychic",
+      "stats": {
+        "hp": 140,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Psychic Assistance",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Borrowed Force",
+          "damage": 130,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Requires another creature to attack first."
+        }
+      ],
+      "flavor": "He claims responsibility for most naturally occurring movement.",
+      "artAssetId": "FM-030-ART",
+      "artScene": "Levitation pose above boulder visibly pushed by another creature.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-031",
+      "setId": "FM",
+      "collectorNumber": 31,
+      "kind": "creature",
+      "creatureId": "PM-C0010",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Gengrrr",
+      "typeId": "ghost",
+      "species": "Obvious Phantom",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Unnecessary Growl",
+          "damage": 20,
+          "energy": [
+            "ghost"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Invisible Ambush",
+          "damage": 90,
+          "energy": [
+            "ghost",
+            "ghost"
+          ],
+          "effect": "Announces himself before attacking."
+        }
+      ],
+      "flavor": "Nobody has ever successfully been surprised by one.",
+      "artAssetId": "FM-031-ART",
+      "artScene": "Almost invisible with glowing eyes and obvious vocal sound-wave effects, no lettering.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-032",
+      "setId": "FM",
+      "collectorNumber": 32,
+      "kind": "creature",
+      "creatureId": "PM-C0011",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Machump",
+      "typeId": "fighting",
+      "species": "Uncoordinated Strongman",
+      "stats": {
+        "hp": 130,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Single Punch",
+          "damage": 40,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Four-Fisted Fury",
+          "damage": 100,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Also inflicts 100 damage on himself."
+        }
+      ],
+      "flavor": "His most dangerous opponent has always been himself.",
+      "artAssetId": "FM-032-ART",
+      "artScene": "Four punches, two hit own face, slapstick only.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-033",
+      "setId": "FM",
+      "collectorNumber": 33,
+      "kind": "creature",
+      "creatureId": "PM-C0012",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Geodud",
+      "typeId": "rock",
+      "species": "Inconvenient Boulder",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Pebble Punch",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Dead Weight",
+          "damage": 100,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Becomes unable to move."
+        }
+      ],
+      "flavor": "His greatest natural predator is a freshly watered lawn.",
+      "artAssetId": "FM-033-ART",
+      "artScene": "Ground attack sinks halfway in mud.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-034",
+      "setId": "FM",
+      "collectorNumber": 34,
+      "kind": "creature",
+      "creatureId": "PM-C0013",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Onyxpected",
+      "typeId": "rock",
+      "species": "Misdirected Stone Serpent",
+      "stats": {
+        "hp": 120,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Rock Rattle",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Exit",
+          "damage": 110,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Emerges somewhere unintended."
+        }
+      ],
+      "flavor": "Maps have proven ineffective because he holds them underground.",
+      "artAssetId": "FM-034-ART",
+      "artScene": "Bursts through empty restroom floor.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-035",
+      "setId": "FM",
+      "collectorNumber": 35,
+      "kind": "creature",
+      "creatureId": "PM-C0014",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Eevee'tually",
+      "typeId": "normal",
+      "species": "Indecisive Evolution",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Second Guess",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Pending Evolution",
+          "damage": 0,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Postpones decision."
+        }
+      ],
+      "flavor": "An evolutionary breakthrough is expected any day now.",
+      "artAssetId": "FM-035-ART",
+      "artScene": "Elemental transformations cancel one another.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-036",
+      "setId": "FM",
+      "collectorNumber": 36,
+      "kind": "creature",
+      "creatureId": "PM-C0015",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Abra-caduh",
+      "typeId": "psychic",
+      "species": "Lost Teleporter",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "moves": [
+        {
+          "name": "Minor Confusion",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Turn",
+          "damage": 90,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Attacks a different battle."
+        }
+      ],
+      "flavor": "He has visited every continent while attempting to reach the kitchen.",
+      "artAssetId": "FM-036-ART",
+      "artScene": "Portal deposits him underwater.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-037",
+      "setId": "FM",
+      "collectorNumber": 37,
+      "kind": "creature",
+      "creatureId": "PM-C0016",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Diglettuce",
+      "typeId": "grass",
+      "species": "Accidental Vegetable",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Mud Poke",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Salad Surprise",
+          "damage": 50,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Grows another lettuce."
+        }
+      ],
+      "flavor": "Farmers are divided on whether he is a pest or a cash crop.",
+      "artAssetId": "FM-037-ART",
+      "artScene": "Bursts out in leafy explosion.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-038",
+      "setId": "FM",
+      "collectorNumber": 38,
+      "kind": "creature",
+      "creatureId": "PM-C0017",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Meowthwash",
+      "typeId": "normal",
+      "species": "Gargling Linguist",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Polite Hiss",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Multilingual Gargle",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Nobody understands the message."
+        }
+      ],
+      "flavor": "He is fluent in 147 languages and intelligible in none.",
+      "artAssetId": "FM-038-ART",
+      "artScene": "Gargles in swirling abstract speech effects without lettering.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-039",
+      "setId": "FM",
+      "collectorNumber": 39,
+      "kind": "creature",
+      "creatureId": "PM-C0018",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Laprascal",
+      "typeId": "water",
+      "species": "Seasick Transporter",
+      "stats": {
+        "hp": 110,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Gentle Wave",
+          "damage": 20,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ocean Voyage",
+          "damage": 80,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Becomes dizzy."
+        }
+      ],
+      "flavor": "Passengers are advised to stand upwind.",
+      "artAssetId": "FM-039-ART",
+      "artScene": "Tidal wave makes him green with nausea.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-040",
+      "setId": "FM",
+      "collectorNumber": 40,
+      "kind": "creature",
+      "creatureId": "PM-C0019",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Slowbruh",
+      "typeId": "psychic",
+      "species": "Delayed Prophet",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Eventually Punch",
+          "damage": 30,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 120,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Damage occurs next Tuesday."
+        }
+      ],
+      "flavor": "He has successfully predicted every event shortly after it happened.",
+      "artAssetId": "FM-040-ART",
+      "artScene": "Psychic vision of object already bouncing off him.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-041",
+      "setId": "FM",
+      "collectorNumber": 41,
+      "kind": "creature",
+      "creatureId": "PM-C0020",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Butterfreezer",
+      "typeId": "ice",
+      "species": "Frozen Butterfly",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Chilly Breeze",
+          "damage": 20,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Brain Freeze",
+          "damage": 90,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Cannot fly afterward."
+        }
+      ],
+      "flavor": "Migration is traditionally accomplished by walking.",
+      "artAssetId": "FM-041-ART",
+      "artScene": "Spectacular blizzard freezes wings into slab.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-042",
+      "setId": "FM",
+      "collectorNumber": 42,
+      "kind": "creature",
+      "creatureId": "PM-C0021",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Dragonmight",
+      "typeId": "dragon",
+      "species": "Grounded Dragon",
+      "stats": {
+        "hp": 160,
+        "weakness": {
+          "type": "ice",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Nervous Flap",
+          "damage": 20,
+          "energy": [
+            "dragon"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ground-Level Devastation",
+          "damage": 80,
+          "energy": [
+            "dragon",
+            "dragon"
+          ],
+          "effect": "Refuses to become airborne."
+        }
+      ],
+      "flavor": "He could touch the stars, but prefers to keep all four feet on the ground.",
+      "artAssetId": "FM-042-ART",
+      "artScene": "Huge energy storm while hovering six inches above ground.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-043",
+      "setId": "FM",
+      "collectorNumber": 43,
+      "kind": "creature",
+      "creatureId": "PM-C0001",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Chickapu",
+      "typeId": "electric",
+      "species": "Zap-Bird",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Static Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Butt Bolt",
+          "damage": 100,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Also takes 30 damage, every time."
+        }
+      ],
+      "flavor": "He blasts first and regrets it immediately.",
+      "artAssetId": "FM-043-ART",
+      "artScene": "Proud amid scorch marks, smoke rising from head.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-044",
+      "setId": "FM",
+      "collectorNumber": 44,
+      "kind": "creature",
+      "creatureId": "PM-C0002",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Charblunder",
+      "typeId": "fire",
+      "species": "Panic Lizard",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Nervous Spark",
+          "damage": 10,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Panic Inferno",
+          "damage": 120,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Retreats immediately."
+        }
+      ],
+      "flavor": "He has never determined what keeps following him at night.",
+      "artAssetId": "FM-044-ART",
+      "artScene": "Oven mitts and fire extinguisher beside smoke detector.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-045",
+      "setId": "FM",
+      "collectorNumber": 45,
+      "kind": "creature",
+      "creatureId": "PM-C0003",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Squirtleak",
+      "typeId": "water",
+      "species": "Leaky Turtle",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Persistent Drip",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hydro Dribble",
+          "damage": 15,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Requires a juice box afterward."
+        }
+      ],
+      "flavor": "Scientists advised more water. He has been drinking continuously since Tuesday.",
+      "artAssetId": "FM-045-ART",
+      "artScene": "Plumber attempts shell repair; giant drinking straw.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-046",
+      "setId": "FM",
+      "collectorNumber": 46,
+      "kind": "creature",
+      "creatureId": "PM-C0004",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Bulbasore",
+      "typeId": "grass",
+      "species": "Allergic Sprout",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Vine Fumble",
+          "damage": 20,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hay Fever",
+          "damage": 60,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Sneezes for three turns."
+        }
+      ],
+      "flavor": "His natural habitat is wherever tissues are readily available.",
+      "artAssetId": "FM-046-ART",
+      "artScene": "Miserable in greenhouse full of tissues and flowers.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-047",
+      "setId": "FM",
+      "collectorNumber": 47,
+      "kind": "creature",
+      "creatureId": "PM-C0005",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Jigglypoot",
+      "typeId": "normal",
+      "species": "Musical Gasbag",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "ghost",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Warm-Up Note",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Silent but Deadly",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "All active creatures fall asleep."
+        }
+      ],
+      "flavor": "Critics describe her performances as moving, mostly toward the exit.",
+      "artAssetId": "FM-047-ART",
+      "artScene": "Bows before unconscious concert hall.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-048",
+      "setId": "FM",
+      "collectorNumber": 48,
+      "kind": "creature",
+      "creatureId": "PM-C0006",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Snorelax",
+      "typeId": "normal",
+      "species": "Sleepless Giant",
+      "stats": {
+        "hp": 150,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Exhausted Flop",
+          "damage": 40,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Seismic Snore",
+          "damage": 150,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Immediately wakes himself."
+        }
+      ],
+      "flavor": "Despite sleeping eighteen hours a day, he has never completed a nap.",
+      "artAssetId": "FM-048-ART",
+      "artScene": "Earplugs, headphones, blankets and white-noise machine.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-049",
+      "setId": "FM",
+      "collectorNumber": 49,
+      "kind": "creature",
+      "creatureId": "PM-C0007",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Psyduh",
+      "typeId": "psychic",
+      "species": "Forgetful Duck",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Confused Stare",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Mental Blank",
+          "damage": 0,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Forgets the attack."
+        }
+      ],
+      "flavor": "He knows exactly what you're thinking. Wait. Never mind.",
+      "artAssetId": "FM-049-ART",
+      "artScene": "Detective office full of blank sticky notes.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-050",
+      "setId": "FM",
+      "collectorNumber": 50,
+      "kind": "creature",
+      "creatureId": "PM-C0008",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Magiflop",
+      "typeId": "water",
+      "species": "Uncontrolled Fish",
+      "stats": {
+        "hp": 30,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Flop",
+          "damage": 0,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Terminal Splash",
+          "damage": 100,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Hits a random target."
+        }
+      ],
+      "flavor": "His impressive migratory range is almost entirely accidental.",
+      "artAssetId": "FM-050-ART",
+      "artScene": "Lands in rooftop pool beside startled vacationers.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-051",
+      "setId": "FM",
+      "collectorNumber": 51,
+      "kind": "creature",
+      "creatureId": "PM-C0009",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Mewtoo",
+      "typeId": "psychic",
+      "species": "Secondhand Psychic",
+      "stats": {
+        "hp": 140,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Psychic Assistance",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Borrowed Force",
+          "damage": 130,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Requires another creature to attack first."
+        }
+      ],
+      "flavor": "He claims responsibility for most naturally occurring movement.",
+      "artAssetId": "FM-051-ART",
+      "artScene": "Triumphantly takes credit for moving escalator.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-052",
+      "setId": "FM",
+      "collectorNumber": 52,
+      "kind": "creature",
+      "creatureId": "PM-C0010",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Gengrrr",
+      "typeId": "ghost",
+      "species": "Obvious Phantom",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Unnecessary Growl",
+          "damage": 20,
+          "energy": [
+            "ghost"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Invisible Ambush",
+          "damage": 90,
+          "energy": [
+            "ghost",
+            "ghost"
+          ],
+          "effect": "Announces himself before attacking."
+        }
+      ],
+      "flavor": "Nobody has ever successfully been surprised by one.",
+      "artAssetId": "FM-052-ART",
+      "artScene": "Haunted house, pointing toward own hiding place.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-053",
+      "setId": "FM",
+      "collectorNumber": 53,
+      "kind": "creature",
+      "creatureId": "PM-C0011",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Machump",
+      "typeId": "fighting",
+      "species": "Uncoordinated Strongman",
+      "stats": {
+        "hp": 130,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Single Punch",
+          "damage": 40,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Four-Fisted Fury",
+          "damage": 100,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Also inflicts 100 damage on himself."
+        }
+      ],
+      "flavor": "His most dangerous opponent has always been himself.",
+      "artAssetId": "FM-053-ART",
+      "artScene": "Tries breakfast, tooth brushing, weights and shoelaces together.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-054",
+      "setId": "FM",
+      "collectorNumber": 54,
+      "kind": "creature",
+      "creatureId": "PM-C0012",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Geodud",
+      "typeId": "rock",
+      "species": "Inconvenient Boulder",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Pebble Punch",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Dead Weight",
+          "damage": 100,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Becomes unable to move."
+        }
+      ],
+      "flavor": "His greatest natural predator is a freshly watered lawn.",
+      "artAssetId": "FM-054-ART",
+      "artScene": "Trapped in wet concrete, workers bewildered.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-055",
+      "setId": "FM",
+      "collectorNumber": 55,
+      "kind": "creature",
+      "creatureId": "PM-C0013",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Onyxpected",
+      "typeId": "rock",
+      "species": "Misdirected Stone Serpent",
+      "stats": {
+        "hp": 120,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Rock Rattle",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Exit",
+          "damage": 110,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Emerges somewhere unintended."
+        }
+      ],
+      "flavor": "Maps have proven ineffective because he holds them underground.",
+      "artAssetId": "FM-055-ART",
+      "artScene": "Accidentally tunnels into formal wedding reception.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-056",
+      "setId": "FM",
+      "collectorNumber": 56,
+      "kind": "creature",
+      "creatureId": "PM-C0014",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Eevee'tually",
+      "typeId": "normal",
+      "species": "Indecisive Evolution",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Second Guess",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Pending Evolution",
+          "damage": 0,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Postpones decision."
+        }
+      ],
+      "flavor": "An evolutionary breakthrough is expected any day now.",
+      "artAssetId": "FM-056-ART",
+      "artScene": "Helpless before enormous restaurant menu.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-057",
+      "setId": "FM",
+      "collectorNumber": 57,
+      "kind": "creature",
+      "creatureId": "PM-C0015",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Abra-caduh",
+      "typeId": "psychic",
+      "species": "Lost Teleporter",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "moves": [
+        {
+          "name": "Minor Confusion",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Turn",
+          "damage": 90,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Attacks a different battle."
+        }
+      ],
+      "flavor": "He has visited every continent while attempting to reach the kitchen.",
+      "artAssetId": "FM-057-ART",
+      "artScene": "Appears on moon with beach towel and sunglasses.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-058",
+      "setId": "FM",
+      "collectorNumber": 58,
+      "kind": "creature",
+      "creatureId": "PM-C0016",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Diglettuce",
+      "typeId": "grass",
+      "species": "Accidental Vegetable",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Mud Poke",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Salad Surprise",
+          "damage": 50,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Grows another lettuce."
+        }
+      ],
+      "flavor": "Farmers are divided on whether he is a pest or a cash crop.",
+      "artAssetId": "FM-058-ART",
+      "artScene": "Hidden in produce display as shopper examines leaves.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-059",
+      "setId": "FM",
+      "collectorNumber": 59,
+      "kind": "creature",
+      "creatureId": "PM-C0017",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Meowthwash",
+      "typeId": "normal",
+      "species": "Gargling Linguist",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Polite Hiss",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Multilingual Gargle",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Nobody understands the message."
+        }
+      ],
+      "flavor": "He is fluent in 147 languages and intelligible in none.",
+      "artAssetId": "FM-059-ART",
+      "artScene": "Bewildered international diplomats listen to gargling.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-060",
+      "setId": "FM",
+      "collectorNumber": 60,
+      "kind": "creature",
+      "creatureId": "PM-C0018",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Laprascal",
+      "typeId": "water",
+      "species": "Seasick Transporter",
+      "stats": {
+        "hp": 110,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Gentle Wave",
+          "damage": 20,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ocean Voyage",
+          "damage": 80,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Becomes dizzy."
+        }
+      ],
+      "flavor": "Passengers are advised to stand upwind.",
+      "artAssetId": "FM-060-ART",
+      "artScene": "Beachside pharmacy seeking motion-sickness relief.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-061",
+      "setId": "FM",
+      "collectorNumber": 61,
+      "kind": "creature",
+      "creatureId": "PM-C0019",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Slowbruh",
+      "typeId": "psychic",
+      "species": "Delayed Prophet",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Eventually Punch",
+          "damage": 30,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 120,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Damage occurs next Tuesday."
+        }
+      ],
+      "flavor": "He has successfully predicted every event shortly after it happened.",
+      "artAssetId": "FM-061-ART",
+      "artScene": "Celebrates predicting yesterday's weather with today's newspaper.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-062",
+      "setId": "FM",
+      "collectorNumber": 62,
+      "kind": "creature",
+      "creatureId": "PM-C0020",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Butterfreezer",
+      "typeId": "ice",
+      "species": "Frozen Butterfly",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Chilly Breeze",
+          "damage": 20,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Brain Freeze",
+          "damage": 90,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Cannot fly afterward."
+        }
+      ],
+      "flavor": "Migration is traditionally accomplished by walking.",
+      "artAssetId": "FM-062-ART",
+      "artScene": "Thaws wings beside campfire with tiny hair dryer.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "FM-063",
+      "setId": "FM",
+      "collectorNumber": 63,
+      "kind": "creature",
+      "creatureId": "PM-C0021",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Dragonmight",
+      "typeId": "dragon",
+      "species": "Grounded Dragon",
+      "stats": {
+        "hp": 160,
+        "weakness": {
+          "type": "ice",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Nervous Flap",
+          "damage": 20,
+          "energy": [
+            "dragon"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ground-Level Devastation",
+          "damage": 80,
+          "energy": [
+            "dragon",
+            "dragon"
+          ],
+          "effect": "Refuses to become airborne."
+        }
+      ],
+      "flavor": "He could touch the stars, but prefers to keep all four feet on the ground.",
+      "artAssetId": "FM-063-ART",
+      "artScene": "Safety harness, helmet and pads for stepladder.",
+      "availability": "planned"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+# Never commit student material or backups
+private/
+*.pokermans-backup.json
+# Replaced art versions (kept locally, not shipped)
+art-archive/
+tsconfig.tsbuildinfo

@@ -1,0 +1,77 @@
+import { useApp, useData } from '../../app/store';
+import { href } from '../../app/router';
+import { loadStudy, loadPacks, activeSessions } from '../../adapters/storage/queries';
+import { HostLine, linesFor, Portrait } from '../../components/Host';
+import { isDue } from '../../domain/study/scheduler';
+
+export function Home() {
+  const { settings, updateSettings, balance, currency } = useApp();
+  const data = useData(async (db) => ({ study: await loadStudy(db), packs: await loadPacks(db), active: await activeSessions(db) }));
+  if (!data) return null;
+  const { study, packs, active } = data;
+  const now = new Date();
+  const own = study.questions.filter((q) => q.origin.kind !== 'demo' && q.status !== 'archived');
+  const approved = study.questions.filter((q) => q.status === 'approved');
+  const due = approved.filter((q) => isDue(study.states.get(q.id), now));
+  const missed = approved.filter((q) => study.states.get(q.id)?.cycleOutcome === 'miss');
+  const drafts = study.questions.filter((q) => q.status === 'draft' || q.status === 'flagged');
+  const unopened = packs.filter((p) => p.status !== 'opened');
+  const today = now.toISOString().slice(0, 10);
+  const showSuggest = (due.length > 0 || missed.length > 0) && settings.suggestionsDismissedOn !== today;
+
+  return (
+    <div>
+      <h1>Headquarters</h1>
+      <HostLine humanId="HUMAN-ASH" screen={own.length ? 'home' : 'home_empty'} />
+
+      {!settings.introDismissed && settings.hostChatter && (
+        <section className="panel" aria-labelledby="intro-h">
+          <div className="row spread"><h2 id="intro-h">Optional quick intro</h2><button className="btn ghost" onClick={() => updateSettings({ introDismissed: true })}>Dismiss</button></div>
+          <div className="row gap-lg" style={{ alignItems: 'flex-start' }}>
+            <Portrait humanId="HUMAN-ASH" size={56} />
+            <div style={{ flex: 1 }}>{linesFor('HUMAN-ASH', 'onboarding').map((l, i) => <p key={i}>{l}</p>)}</div>
+          </div>
+        </section>
+      )}
+
+      <div className="grid-2">
+        <section className="panel stack">
+          <h2>Study something</h2>
+          <a className="btn primary big" href={href('import')}>⇪ Scan or import pages</a>
+          <a className="btn big" href={href('study')}>✎ Choose what to study</a>
+          {active.length > 0 && (
+            <div>
+              <h3>Continue where you left off</h3>
+              <ul className="plain">
+                {active.slice(0, 3).map((s) => (
+                  <li key={s.id}><a href={href(`session/${s.id}`)}>{s.activity} · {s.cursor} done{s.length ? ` of ${s.questionIds.length}` : ''}</a> <span className="muted small">started {new Date(s.startedAt).toLocaleString()}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {drafts.length > 0 && <p className="notice info">{drafts.length} generated draft question(s) waiting for your review in the <a href={href('library')}>Library</a>.</p>}
+          <p className="muted small">{approved.length} approved question(s) in your library{study.questions.some((q) => q.origin.kind === 'demo') ? ', including clearly labelled demo samples' : ''}.</p>
+        </section>
+
+        <section className="panel stack">
+          <h2>Collection</h2>
+          {!settings.hideRewards && <p><span className="stat">{balance.balance}</span> <span className="stat-label">{currency.label} to spend · {balance.totalEarned} earned in total</span></p>}
+          {unopened.length > 0 ? <a className="btn" href={href(`pack/${unopened[0].id}`)}>◈ Open a pack ({unopened.length} unopened)</a> : <a className="btn" href={href('shop')}>◈ Visit the shop</a>}
+          <a className="btn" href={href('binder')}>❏ Binder</a>
+          <a className="btn" href={href('pokerdex')}>◉ PokerDex</a>
+        </section>
+      </div>
+
+      {showSuggest && (
+        <section className="panel" aria-labelledby="sug-h">
+          <div className="row spread"><h2 id="sug-h">Optional suggestion</h2><button className="btn ghost" onClick={() => updateSettings({ suggestionsDismissedOn: today })}>Not today</button></div>
+          <p>{due.length > 0 && <>{due.length} question(s) are ready for review. </>}{missed.length > 0 && <>{missed.length} missed question(s) could use another look. </>}Totally optional.</p>
+          <div className="row gap">
+            {due.length > 0 && <a className="btn" href={href('study?kind=due&activity=review')}>Review due items</a>}
+            {missed.length > 0 && <a className="btn" href={href('study?kind=missed&activity=quiz')}>Retry missed</a>}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

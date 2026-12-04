@@ -1,0 +1,116 @@
+export type QuestionMode = 'flashcard' | 'mcq' | 'tf' | 'short' | 'cloze';
+export type QuestionStatus = 'draft' | 'approved' | 'flagged' | 'archived';
+
+export interface SourceRef {
+  sourceId: string;
+  pageId: string;
+  excerpt?: string;
+}
+
+export interface NumericRule {
+  kind: 'numeric';
+  value: number;
+  tolerance: number;
+  unit?: string;
+}
+
+export interface Question {
+  id: string;
+  unitId: string;
+  conceptIds: string[];
+  mode: QuestionMode;
+  prompt: string;
+  answer: string;
+  accepted?: string[];
+  answerRule?: NumericRule;
+  choices?: string[];
+  rationale?: string;
+  hint?: string;
+  difficulty?: 1 | 2 | 3;
+  sourceRefs: SourceRef[];
+  status: QuestionStatus;
+  revision: number;
+  origin: { kind: 'manual' | 'demo' | 'import' | 'mock-ai' | 'ai'; provider?: string; promptVersion?: string; jobId?: string; confidence?: number };
+  /** Older revision this one replaces (history is kept). */
+  supersedes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Subject { id: string; name: string; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
+export interface Unit { id: string; subjectId: string; name: string; examDate?: string; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
+export interface Concept { id: string; unitId: string; title: string; objectives?: string[]; evidenceRefs?: SourceRef[]; createdAt: string }
+
+export type Activity = 'flashcards' | 'quiz' | 'review';
+export type Rating = 'known' | 'unsure' | 'missed';
+export type AttemptResult = 'correct' | 'incorrect' | 'skipped' | 'self_known' | 'self_unsure' | 'self_missed' | 'dont_know';
+
+export interface Attempt {
+  id: string;
+  sessionId: string;
+  questionId: string;
+  questionRevision: number;
+  promptSnapshot: string;
+  response: string;
+  result: AttemptResult;
+  gradingOrigin: 'deterministic' | 'self' | 'learner_override' | 'none';
+  assisted: boolean;
+  /** Review cycle the attempt belongs to (reward key component). */
+  cycle: number;
+  /** True if this was the first graded attempt in its cycle. */
+  firstInCycle: boolean;
+  overriddenFrom?: AttemptResult;
+  ts: string;
+}
+
+export interface ReviewState {
+  questionId: string;
+  conceptIds: string[];
+  cycle: number;
+  /** Has this cycle already had a graded or rated attempt? */
+  cycleAttempted: boolean;
+  /** Result of the first graded attempt in the current cycle. */
+  cycleOutcome?: 'success' | 'miss' | 'unsure';
+  /** Did the previous cycle end in a miss? (recovery bonus eligibility) */
+  prevCycleMissed: boolean;
+  step: number; // index into intervals; -1 = none yet
+  due: string | null;
+  lastReview: string | null;
+  evidence: {
+    gradedCorrect: number;
+    gradedIncorrect: number;
+    selfKnown: number;
+    selfUnsure: number;
+    selfMissed: number;
+    assisted: number;
+    skipped: number;
+    successCycles: number;
+  };
+  algorithmVersion: string;
+}
+
+export type MasteryStatus = 'not_started' | 'learning' | 'practicing' | 'retained';
+
+export interface SessionSelection {
+  kind: 'units' | 'subject' | 'all' | 'due' | 'missed' | 'new' | 'custom';
+  unitIds?: string[];
+  subjectId?: string;
+  questionIds?: string[];
+}
+
+export interface StudySession {
+  id: string;
+  activity: Activity;
+  selection: SessionSelection;
+  /** null = open-ended */
+  length: number | null;
+  feedback: 'immediate' | 'end';
+  questionIds: string[];
+  cursor: number;
+  /** Items re-queued within the session (missed/unsure), practice only. */
+  requeue: string[];
+  status: 'active' | 'ended' | 'completed';
+  rewardsRulesVersion: string;
+  startedAt: string;
+  endedAt?: string;
+}

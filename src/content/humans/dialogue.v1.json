@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "_note": "Editable dialogue pools. Keys: humanId -> screen -> lines. {rp} is replaced with the currency short label. Lines must never mock the learner.",
+  "lines": {
+    "HUMAN-ASH": {
+      "home": [
+        "Welcome to PokerMans League HQ. I've prepared for this moment my whole life. Mostly by talking about it.",
+        "Study anything you like, whenever you like. I'll be here, posing confidently.",
+        "Today could be the day. Or tomorrow. Honestly, both are great days.",
+        "I once trained for six hours straight. Then I realised I'd been holding the map upside down."
+      ],
+      "home_empty": [
+        "The library's empty! Import some notes or type a few questions and we'll get going. Or poke around first. No rush.",
+        "There's a demo deck if you want to kick the tyres. It's not your schoolwork, just something to try."
+      ],
+      "onboarding": [
+        "Quick tour? You study your own material, you earn Research Points, you spend them on extremely questionable cards. That's it. That's the tour.",
+        "Nothing here is locked, timed or mandatory. If anyone tells you otherwise, it was probably me, and I was wrong."
+      ],
+      "suggestions": [
+        "If you feel like it, a few cards are ready for review. Totally optional.",
+        "Some missed questions are ready for another go, whenever you want."
+      ]
+    },
+    "HUMAN-OATS": {
+      "library": ["Ah, the archive. Every source is filed, labelled and only slightly coffee-stained."],
+      "import": ["Hand me your pages. I'll read them very carefully, or the computer will. Probably the computer."],
+      "pokerdex": ["Every creature has a gift and a flaw. Usually the flaw is louder."]
+    },
+    "HUMAN-MUSTARD": {
+      "quiz": ["Questions ready. Answer, skip or stop whenever you like. I won't keep score in a mean way.", "A wrong answer is just the question explaining itself."]
+    },
+    "HUMAN-MAYO": {
+      "packs": ["Welcome to the shop. All prices are clearly labelled, as regulations I personally invented require.", "No pressure, no countdowns, no limited-time anything. Just cards and my badges."],
+      "exchange": ["Spare copies may be exchanged. Your last copy stays with you unless you insist in writing. Well, clicking."]
+    },
+    "HUMAN-PICKLES": {
+      "tutor": ["Let's look at the source together. It's usually more helpful than guessing."],
+      "corrections": ["If the grading looks wrong, say so. Answer keys can be wrong too."]
+    },
+    "HUMAN-BAGEL": {
+      "collection": ["Your binder. Every sleeve curated, every duplicate counted.", "Lore is free to read. Owning the card is just a bonus."]
+    },
+    "HUMAN-PEPPER": {
+      "boss_battle": ["LADIES AND GENTLEMEN... boss battles are coming in a later update! Please hold your applause."]
+    },
+    "HUMAN-BROCCOLI": {
+      "problem_solving": ["Field work isn't built yet. I'm out here anyway, just in case."]
+    }
+  },
+  "chickapu": {
+    "incorrect": [
+      "That one was tricky. Chickapu tried thinking about it and blew a fuse.",
+      "Chickapu shocked himself in solidarity."
+    ],
+    "correct": ["Chickapu is visibly impressed. Also slightly singed."],
+    "session_end": ["Chickapu salutes you, then sparks. As usual."]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "bundleId": "synthetic-SX-test",
+  "schemaVersion": 1,
+  "catalogVersion": "test",
+  "_note": "SYNTHETIC TEST DATA. Proves a second set and a 22nd creature load with no code changes.",
+  "creatures": [
+    {
+      "creatureId": "PM-C0022",
+      "name": "Testolotl",
+      "typeId": "water",
+      "species": "Placeholder Amphibian",
+      "lore": "Exists only to prove the loader works.",
+      "defaultStats": { "hp": 50, "weakness": null, "resistance": null, "retreatCost": 1 },
+      "defaultMoves": [{ "name": "Unit Test", "damage": 10, "energy": ["water"], "effect": "" }]
+    }
+  ],
+  "sets": [{ "setId": "SX", "title": "Synthetic Expansion", "advertisedCardCount": 3, "status": "released" }],
+  "assets": [
+    { "asset_id": "SX-001-ART", "role": "card_art", "path": "assets/cards/SX/SX-001.webp", "aspect": "5:3", "target_width": "1800", "target_height": "1080", "creature_id": "PM-C0022", "card_id": "SX-001", "status": "planned", "revision": "0", "reference_version": "", "notes": "" }
+  ],
+  "cards": [
+    { "cardId": "SX-001", "setId": "SX", "collectorNumber": 1, "kind": "creature", "creatureId": "PM-C0022", "format": "standard", "rarity": "common", "classification": "Basic", "name": "Testolotl", "typeId": "water", "species": "Placeholder Amphibian", "stats": { "hp": 50, "weakness": null, "resistance": null, "retreatCost": 1 }, "moves": [{ "name": "Unit Test", "damage": 10, "energy": ["water"], "effect": "" }], "flavor": "Passes, eventually.", "artAssetId": "SX-001-ART", "availability": "released" },
+    { "cardId": "SX-002", "setId": "SX", "collectorNumber": 2, "kind": "creature", "creatureId": "PM-C0001", "format": "holo", "rarity": "rare", "classification": "Basic", "name": "Chickapu", "typeId": "electric", "stats": { "hp": 70 }, "moves": [], "flavor": "Reprinted, still singed.", "artAssetId": null, "availability": "released" },
+    { "cardId": "SX-003", "setId": "SX", "collectorNumber": 3, "kind": "trainer", "creatureId": null, "format": "standard", "rarity": "uncommon", "name": "Professor Oatmeal's Extremely Long Research Grant Application", "typeId": null, "moves": [{ "name": "Peer Review", "effect": "Shuffle your hand into your deck and draw a number of cards equal to the number of mismatched socks the professor is currently wearing, which is always at least two." }], "availability": "released" }
+  ]
+}

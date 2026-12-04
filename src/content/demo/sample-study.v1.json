@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "_note": "DEMO ONLY. Original sample notes written for testing the app. Not the learner's school material.",
+  "subjects": [
+    { "id": "demo-subj-bio", "name": "Demo: Biology" },
+    { "id": "demo-subj-hist", "name": "Demo: History" }
+  ],
+  "units": [
+    { "id": "demo-unit-cells", "subjectId": "demo-subj-bio", "name": "Cells and Organelles (demo)" },
+    { "id": "demo-unit-indrev", "subjectId": "demo-subj-hist", "name": "The Industrial Revolution (demo)" }
+  ],
+  "sources": [
+    {
+      "id": "demo-src-cells",
+      "unitId": "demo-unit-cells",
+      "title": "Demo notes: Cells",
+      "kind": "text",
+      "pages": [
+        { "id": "demo-src-cells-p1", "index": 1, "text": "The cell is the basic unit of life. Prokaryotic cells, such as bacteria, have no nucleus; their DNA sits in a region called the nucleoid. Eukaryotic cells, such as plant and animal cells, keep their DNA inside a membrane-bound nucleus." },
+        { "id": "demo-src-cells-p2", "index": 2, "text": "Mitochondria carry out cellular respiration, releasing energy stored in glucose as ATP. Chloroplasts, found in plant cells and algae, carry out photosynthesis. Ribosomes build proteins. The cell membrane controls what enters and leaves the cell. Plant cells also have a cell wall made of cellulose." }
+      ]
+    },
+    {
+      "id": "demo-src-indrev",
+      "unitId": "demo-unit-indrev",
+      "title": "Demo notes: Industrial Revolution",
+      "kind": "text",
+      "pages": [
+        { "id": "demo-src-indrev-p1", "index": 1, "text": "The Industrial Revolution began in Britain in the second half of the eighteenth century. Britain had large coal deposits, colonial markets, and a growing population that supplied workers for factories." },
+        { "id": "demo-src-indrev-p2", "index": 2, "text": "James Watt improved the steam engine in the 1760s and 1770s by adding a separate condenser, making it far more efficient. The textile industry was among the first to be mechanised, with inventions such as the spinning jenny. Rapid urbanisation followed as people moved to cities for factory work." }
+      ]
+    }
+  ],
+  "concepts": [
+    { "id": "demo-con-prok", "unitId": "demo-unit-cells", "title": "Prokaryotic vs eukaryotic cells" },
+    { "id": "demo-con-mito", "unitId": "demo-unit-cells", "title": "Mitochondria and respiration" },
+    { "id": "demo-con-chloro", "unitId": "demo-unit-cells", "title": "Chloroplasts and photosynthesis" },
+    { "id": "demo-con-ribo", "unitId": "demo-unit-cells", "title": "Ribosomes" },
+    { "id": "demo-con-membrane", "unitId": "demo-unit-cells", "title": "Cell membrane and cell wall" },
+    { "id": "demo-con-origin", "unitId": "demo-unit-indrev", "title": "Why Britain industrialised first" },
+    { "id": "demo-con-steam", "unitId": "demo-unit-indrev", "title": "Watt's steam engine" },
+    { "id": "demo-con-textile", "unitId": "demo-unit-indrev", "title": "Textile mechanisation" },
+    { "id": "demo-con-urban", "unitId": "demo-unit-indrev", "title": "Urbanisation" }
+  ],
+  "questions": [
+    { "id": "demo-q-01", "unitId": "demo-unit-cells", "conceptIds": ["demo-con-prok"], "mode": "flashcard", "prompt": "Where is the DNA of a prokaryotic cell found?", "answer": "In the nucleoid region (there is no nucleus)", "rationale": "Prokaryotes lack a membrane-bound nucleus; their DNA sits in the nucleoid.", "sourceRefs": [{ "sourceId": "demo-src-cells", "pageId": "demo-src-cells-p1", "excerpt": "their DNA sits in a region called the nucleoid" }] },
+    { "id": "demo-q-02", "unitId": "demo-unit-cells", "conceptIds": ["demo-con-mito"], "mode": "mcq", "prompt": "Which organelle releases energy from glucose as ATP?", "answer": "Mitochondrion", "choices": ["Ribosome", "Mitochondrion", "Chloroplast", "Cell wall"], "rationale": "Mitochondria carry out cellular respiration.", "sourceRefs": [{ "sourceId": "demo-src-cells", "pageId": "demo-src-cells-p2", "excerpt": "Mitochondria carry out cellular respiration" }] },
+    { "id": "demo-q-03", "unitId": "demo-unit-cells", "conceptIds": ["demo-con-chloro"], "mode": "tf", "prompt": "True or false: animal cells contain chloroplasts.", "answer": "false", "rationale": "Chloroplasts are found in plant cells and algae, not animal cells.", "sourceRefs": [{ "sourceId": "demo-src-cells", "pageId": "demo-src-cells-p2", "excerpt": "Chloroplasts, found in plant cells and algae" }] },
+    { "id": "demo-q-04", "unitId": "demo-unit-cells", "conceptIds": ["demo-con-ribo"], "mode": "short", "prompt": "Which organelle builds proteins?", "answer": "ribosome", "accepted": ["ribosomes", "the ribosome", "the ribosomes"], "rationale": "Ribosomes assemble proteins.", "sourceRefs": [{ "sourceId": "demo-src-cells", "pageId": "demo-src-cells-p2", "excerpt": "Ribosomes build proteins." }] },
+    { "id": "demo-q-05", "unitId": "demo-unit-cells", "conceptIds": ["demo-con-membrane"], "mode": "cloze", "prompt": "A plant cell wall is made of ____.", "answer": "cellulose", "rationale": "Plant cell walls are built from cellulose.", "sourceRefs": [{ "sourceId": "demo-src-cells", "pageId": "demo-src-cells-p2", "excerpt": "a cell wall made of cellulose" }] },
+    { "id": "demo-q-06", "unitId": "demo-unit-cells", "conceptIds": ["demo-con-prok"], "mode": "mcq", "prompt": "Which of these is a prokaryote?", "answer": "A bacterium", "choices": ["A plant cell", "An animal cell", "A bacterium", "A fungal cell"], "rationale": "Bacteria are prokaryotes; plants, animals and fungi are eukaryotes.", "sourceRefs": [{ "sourceId": "demo-src-cells", "pageId": "demo-src-cells-p1", "excerpt": "Prokaryotic cells, such as bacteria" }] },
+    { "id": "demo-q-07", "unitId": "demo-unit-cells", "conceptIds": ["demo-con-membrane"], "mode": "flashcard", "prompt": "What does the cell membrane do?", "answer": "Controls what enters and leaves the cell", "rationale": "The membrane is selectively permeable.", "sourceRefs": [{ "sourceId": "demo-src-cells", "pageId": "demo-src-cells-p2", "excerpt": "The cell membrane controls what enters and leaves the cell." }] },
+    { "id": "demo-q-08", "unitId": "demo-unit-indrev", "conceptIds": ["demo-con-origin"], "mode": "mcq", "prompt": "In which country did the Industrial Revolution begin?", "answer": "Britain", "choices": ["France", "Britain", "Germany", "The United States"], "rationale": "It began in Britain in the late eighteenth century.", "sourceRefs": [{ "sourceId": "demo-src-indrev", "pageId": "demo-src-indrev-p1", "excerpt": "The Industrial Revolution began in Britain" }] },
+    { "id": "demo-q-09", "unitId": "demo-unit-indrev", "conceptIds": ["demo-con-steam"], "mode": "short", "prompt": "What did James Watt add to the steam engine to make it more efficient?", "answer": "a separate condenser", "accepted": ["separate condenser", "condenser", "a condenser"], "rationale": "The separate condenser avoided reheating the cylinder each cycle.", "sourceRefs": [{ "sourceId": "demo-src-indrev", "pageId": "demo-src-indrev-p2", "excerpt": "by adding a separate condenser" }] },
+    { "id": "demo-q-10", "unitId": "demo-unit-indrev", "conceptIds": ["demo-con-textile"], "mode": "tf", "prompt": "True or false: the textile industry was among the first to be mechanised.", "answer": "true", "rationale": "Textiles mechanised early, e.g. the spinning jenny.", "sourceRefs": [{ "sourceId": "demo-src-indrev", "pageId": "demo-src-indrev-p2", "excerpt": "The textile industry was among the first to be mechanised" }] },
+    { "id": "demo-q-11", "unitId": "demo-unit-indrev", "conceptIds": ["demo-con-urban"], "mode": "flashcard", "prompt": "Why did cities grow rapidly during the Industrial Revolution?", "answer": "People moved to cities for factory work (urbanisation)", "rationale": "Factory jobs drew workers from the countryside.", "sourceRefs": [{ "sourceId": "demo-src-indrev", "pageId": "demo-src-indrev-p2", "excerpt": "people moved to cities for factory work" }] },
+    { "id": "demo-q-12", "unitId": "demo-unit-indrev", "conceptIds": ["demo-con-origin"], "mode": "flashcard", "prompt": "Name two advantages that helped Britain industrialise first.", "answer": "Any two of: large coal deposits, colonial markets, a growing population of workers", "rationale": "The demo notes list coal, colonial markets and population growth.", "sourceRefs": [{ "sourceId": "demo-src-indrev", "pageId": "demo-src-indrev-p1", "excerpt": "Britain had large coal deposits, colonial markets, and a growing population" }] },
+    { "id": "demo-q-13", "unitId": "demo-unit-indrev", "conceptIds": ["demo-con-textile"], "mode": "cloze", "prompt": "The spinning ____ was an early textile invention.", "answer": "jenny", "rationale": "The spinning jenny multiplied a spinner's output.", "sourceRefs": [{ "sourceId": "demo-src-indrev", "pageId": "demo-src-indrev-p2", "excerpt": "inventions such as the spinning jenny" }] }
+  ]
+}

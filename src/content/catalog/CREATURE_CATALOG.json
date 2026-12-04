@@ -1,0 +1,1176 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "creatures": [
+    {
+      "creatureId": "PM-C0001",
+      "name": "Chickapu",
+      "inspirationInternal": "Pikachu",
+      "typeId": "electric",
+      "species": "Zap-Bird",
+      "personality": "Brave, optimistic, overconfident",
+      "design": "Round yellow bird-rodent; rounded fluffy cream-interior ears; three swept head feathers; short wings; orange three-toed feet; cream fluffy chest; giant rounded feathered tail with orange zigzags; amber-brown eyes; coral cheeks; tiny beak/mouth to resolve with original concept; no pointed ears or rigid lightning tail",
+      "palette": [
+        "sunshine yellow",
+        "golden orange",
+        "cream",
+        "coral",
+        "dark brown"
+      ],
+      "power": "Fires lightning from rear",
+      "drawback": "Always shocks himself; no electrical resistance",
+      "lore": "He blasts first and regrets it immediately.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0001-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Static Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Butt Bolt",
+          "damage": 100,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Also takes 30 damage, every time."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Confident wings spread in sunny meadow, sparks near tail.",
+        "holo": "Rear lightning erupts; feathers stand on end and eyes widen.",
+        "illustration_rare": "Proud amid scorch marks, smoke rising from head."
+      }
+    },
+    {
+      "creatureId": "PM-C0002",
+      "name": "Charblunder",
+      "inspirationInternal": "Charmander",
+      "typeId": "fire",
+      "species": "Panic Lizard",
+      "personality": "Ambitious, nervous, easily frightened",
+      "design": "Plump orange salamander-dragon; oversized snout; tiny round horns; short arms; large three-toed feet; cream belly with red freckles; curved flame-tipped tail; green eyes",
+      "palette": [
+        "burnt orange",
+        "scarlet",
+        "pale yellow",
+        "olive"
+      ],
+      "power": "Breathes huge fireballs",
+      "drawback": "Afraid of fire including own tail",
+      "lore": "He has never determined what keeps following him at night.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0002-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Nervous Spark",
+          "damage": 10,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Panic Inferno",
+          "damage": 120,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Retreats immediately."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Examines own tail beside campfire.",
+        "holo": "Breathes fire while running away from it.",
+        "illustration_rare": "Oven mitts and fire extinguisher beside smoke detector."
+      }
+    },
+    {
+      "creatureId": "PM-C0003",
+      "name": "Squirtleak",
+      "inspirationInternal": "Squirtle",
+      "typeId": "water",
+      "species": "Leaky Turtle",
+      "personality": "Relaxed, cheerful, thirsty",
+      "design": "Round turquoise turtle; buck-toothed smile; dark blue eyes; cracked sea-green shell with adhesive bandage; pale yellow belly; curled tail; webbed feet",
+      "palette": [
+        "turquoise",
+        "sea green",
+        "sandy yellow",
+        "navy"
+      ],
+      "power": "High-pressure water jets",
+      "drawback": "Water leaks out before attack",
+      "lore": "Scientists advised more water. He has been drinking continuously since Tuesday.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0003-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Persistent Drip",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hydro Dribble",
+          "damage": 15,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Requires a juice box afterward."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Pondside with puddle under shell.",
+        "holo": "Heroic water attack emerges as trickle.",
+        "illustration_rare": "Plumber attempts shell repair; giant drinking straw."
+      }
+    },
+    {
+      "creatureId": "PM-C0004",
+      "name": "Bulbasore",
+      "inspirationInternal": "Bulbasaur",
+      "typeId": "grass",
+      "species": "Allergic Sprout",
+      "personality": "Gentle, friendly, uncomfortable",
+      "design": "Squat mint amphibian; four blunt-toed legs; dark green irregular spots; watery eyes; pink irritated nose; half-open flower bulb, yellow pollen",
+      "palette": [
+        "mint",
+        "forest green",
+        "pale yellow",
+        "dusty pink",
+        "coral"
+      ],
+      "power": "Grows powerful medicinal plants",
+      "drawback": "Allergic to every plant he grows",
+      "lore": "His natural habitat is wherever tissues are readily available.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0004-MASTER",
+      "defaultStats": {
+        "hp": 80,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Vine Fumble",
+          "damage": 20,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hay Fever",
+          "damage": 60,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Sneezes for three turns."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Watery eyes in lush blooming garden.",
+        "holo": "Pollen explosion triggers huge sneeze.",
+        "illustration_rare": "Miserable in greenhouse full of tissues and flowers."
+      }
+    },
+    {
+      "creatureId": "PM-C0005",
+      "name": "Jigglypoot",
+      "inspirationInternal": "Jigglypuff",
+      "typeId": "normal",
+      "species": "Musical Gasbag",
+      "personality": "Theatrical, charming, proud",
+      "design": "Bubblegum-pink balloon body; small triangular lavender-interior ears; blue eyes with lashes; curly head tuft; tiny arms and feet; puffed cheeks; star back marking",
+      "palette": [
+        "pink",
+        "lilac",
+        "sky blue",
+        "raspberry"
+      ],
+      "power": "Musical flatulence induces sleep",
+      "drawback": "Convinced she is a serious singer",
+      "lore": "Critics describe her performances as moving, mostly toward the exit.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0005-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "ghost",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Warm-Up Note",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Silent but Deadly",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "All active creatures fall asleep."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Proud woodland stage performance.",
+        "holo": "Sparkling notes and gas cloud; audience collapses.",
+        "illustration_rare": "Bows before unconscious concert hall."
+      }
+    },
+    {
+      "creatureId": "PM-C0006",
+      "name": "Snorelax",
+      "inspirationInternal": "Snorlax",
+      "typeId": "normal",
+      "species": "Sleepless Giant",
+      "personality": "Peaceful, exhausted, frustrated",
+      "design": "Enormous round dark teal bear; cream belly; round ears; thick short limbs; ivory claws; heavy lids and eye bags; one fang",
+      "palette": [
+        "dark teal",
+        "cream",
+        "charcoal",
+        "dusty lavender"
+      ],
+      "power": "Snores cause seismic waves",
+      "drawback": "Every snore wakes him",
+      "lore": "Despite sleeping eighteen hours a day, he has never completed a nap.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0006-MASTER",
+      "defaultStats": {
+        "hp": 150,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 4
+      },
+      "defaultMoves": [
+        {
+          "name": "Exhausted Flop",
+          "damage": 40,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Seismic Snore",
+          "damage": 150,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Immediately wakes himself."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Asleep under tree with tiny pillow.",
+        "holo": "Shockwaves crack ground as eyes snap open.",
+        "illustration_rare": "Earplugs, headphones, blankets and white-noise machine."
+      }
+    },
+    {
+      "creatureId": "PM-C0007",
+      "name": "Psyduh",
+      "inspirationInternal": "Psyduck",
+      "typeId": "psychic",
+      "species": "Forgetful Duck",
+      "personality": "Confused, absentminded, well-meaning",
+      "design": "Pear-shaped mustard duck; cream broad bill; three floppy black feathers; unfocused eyes; orange webbed feet; wings against temples; pale belly patch",
+      "palette": [
+        "mustard",
+        "ivory",
+        "orange",
+        "charcoal"
+      ],
+      "power": "Reads thoughts",
+      "drawback": "Immediately forgets them",
+      "lore": "He knows exactly what you're thinking. Wait. Never mind.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0007-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Confused Stare",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Mental Blank",
+          "damage": 0,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Forgets the attack."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Bewildered by pond reflection.",
+        "holo": "Brilliant psychic energy with empty thought bubbles.",
+        "illustration_rare": "Detective office full of blank sticky notes."
+      }
+    },
+    {
+      "creatureId": "PM-C0008",
+      "name": "Magiflop",
+      "inspirationInternal": "Magikarp",
+      "typeId": "water",
+      "species": "Uncontrolled Fish",
+      "personality": "Determined, energetic, uncoordinated",
+      "design": "Orange oval fish; puckered lips; crooked crown-like cream dorsal fin; pale whiskers; inadequate fins; mismatched eyes; white orange-edged tail",
+      "palette": [
+        "orange",
+        "cream",
+        "gold",
+        "light blue"
+      ],
+      "power": "Launches hundreds of feet upward",
+      "drawback": "No steering or landing control",
+      "lore": "His impressive migratory range is almost entirely accidental.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0008-MASTER",
+      "defaultStats": {
+        "hp": 30,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Flop",
+          "damage": 0,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Terminal Splash",
+          "damage": 100,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Hits a random target."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Flops optimistically in puddle.",
+        "holo": "Rockets over lake in horror.",
+        "illustration_rare": "Lands in rooftop pool beside startled vacationers."
+      }
+    },
+    {
+      "creatureId": "PM-C0009",
+      "name": "Mewtoo",
+      "inspirationInternal": "Mewtwo",
+      "typeId": "psychic",
+      "species": "Secondhand Psychic",
+      "personality": "Arrogant, intellectual, dramatic",
+      "design": "Tall lavender feline-alien; rounded purple tail tip; angular head with two swept projections; narrow violet eyes; three round fingers; dark purple chest marks; hunched posture",
+      "palette": [
+        "lavender",
+        "violet",
+        "silver",
+        "magenta"
+      ],
+      "power": "Extraordinary telekinesis",
+      "drawback": "Only moves objects already being moved by someone else",
+      "lore": "He claims responsibility for most naturally occurring movement.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0009-MASTER",
+      "defaultStats": {
+        "hp": 140,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Psychic Assistance",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Borrowed Force",
+          "damage": 130,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Requires another creature to attack first."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Floats ominously in futuristic laboratory.",
+        "holo": "Levitation pose above boulder visibly pushed by another creature.",
+        "illustration_rare": "Triumphantly takes credit for moving escalator."
+      }
+    },
+    {
+      "creatureId": "PM-C0010",
+      "name": "Gengrrr",
+      "inspirationInternal": "Gengar",
+      "typeId": "ghost",
+      "species": "Obvious Phantom",
+      "personality": "Mischievous, loud, eager to scare",
+      "design": "Squat round purple ghost; uneven jagged spike crown; crimson eyes; toothy grin; pointed hands; legs taper to wisps in flight; dark lower markings",
+      "palette": [
+        "violet",
+        "lavender",
+        "crimson",
+        "off-white"
+      ],
+      "power": "Perfect invisibility",
+      "drawback": "Compulsively announces location",
+      "lore": "Nobody has ever successfully been surprised by one.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0010-MASTER",
+      "defaultStats": {
+        "hp": 90,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Unnecessary Growl",
+          "damage": 20,
+          "energy": [
+            "ghost"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Invisible Ambush",
+          "damage": 90,
+          "energy": [
+            "ghost",
+            "ghost"
+          ],
+          "effect": "Announces himself before attacking."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Grins behind gravestone.",
+        "holo": "Almost invisible with glowing eyes and obvious vocal sound-wave effects, no lettering.",
+        "illustration_rare": "Haunted house, pointing toward own hiding place."
+      }
+    },
+    {
+      "creatureId": "PM-C0011",
+      "name": "Machump",
+      "inspirationInternal": "Machamp",
+      "typeId": "fighting",
+      "species": "Uncoordinated Strongman",
+      "personality": "Competitive, enthusiastic, dim",
+      "design": "Muscular blue-gray humanoid; four oversized arms; small head with three ridges; square jaw; tiny eyes; red athletic shorts; gold belt; broad feet",
+      "palette": [
+        "slate blue",
+        "steel gray",
+        "red",
+        "gold"
+      ],
+      "power": "Four incredibly strong arms",
+      "drawback": "Cannot coordinate them simultaneously",
+      "lore": "His most dangerous opponent has always been himself.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0011-MASTER",
+      "defaultStats": {
+        "hp": 130,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Single Punch",
+          "damage": 40,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Four-Fisted Fury",
+          "damage": 100,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Also inflicts 100 damage on himself."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Flexing four arms in mountain arena.",
+        "holo": "Four punches, two hit own face, slapstick only.",
+        "illustration_rare": "Tries breakfast, tooth brushing, weights and shoelaces together."
+      }
+    },
+    {
+      "creatureId": "PM-C0012",
+      "name": "Geodud",
+      "inspirationInternal": "Geodude",
+      "typeId": "rock",
+      "species": "Inconvenient Boulder",
+      "personality": "Stubborn, proud, annoyed",
+      "design": "Floating rough granite sphere; two stone arms; rocky brows; recessed eyes; angular nose; mineral veins; chipped corners; no legs",
+      "palette": [
+        "granite gray",
+        "charcoal",
+        "tan",
+        "rust"
+      ],
+      "power": "Indestructible rocky body",
+      "drawback": "Sinks in soft ground",
+      "lore": "His greatest natural predator is a freshly watered lawn.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0012-MASTER",
+      "defaultStats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Pebble Punch",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Dead Weight",
+          "damage": 100,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Becomes unable to move."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Hovers above desert ledge.",
+        "holo": "Ground attack sinks halfway in mud.",
+        "illustration_rare": "Trapped in wet concrete, workers bewildered."
+      }
+    },
+    {
+      "creatureId": "PM-C0013",
+      "name": "Onyxpected",
+      "inspirationInternal": "Onix",
+      "typeId": "rock",
+      "species": "Misdirected Stone Serpent",
+      "personality": "Confident, adventurous, lost",
+      "design": "Huge irregular segmented rock serpent; smaller tail segments; angular head; short blunt horn; amber eyes; moss and mineral crystals",
+      "palette": [
+        "charcoal",
+        "slate",
+        "moss",
+        "amber"
+      ],
+      "power": "Tunnels under mountains",
+      "drawback": "No navigational ability",
+      "lore": "Maps have proven ineffective because he holds them underground.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0013-MASTER",
+      "defaultStats": {
+        "hp": 120,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 4
+      },
+      "defaultMoves": [
+        {
+          "name": "Rock Rattle",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Exit",
+          "damage": 110,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Emerges somewhere unintended."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Heroic mountain canyon pose.",
+        "holo": "Bursts through empty restroom floor.",
+        "illustration_rare": "Accidentally tunnels into formal wedding reception."
+      }
+    },
+    {
+      "creatureId": "PM-C0014",
+      "name": "Eevee'tually",
+      "inspirationInternal": "Eevee",
+      "typeId": "normal",
+      "species": "Indecisive Evolution",
+      "personality": "Curious, thoughtful, indecisive",
+      "design": "Small cinnamon fox; oversized dark-interior ears; brown eyes; thick cream ruff; fluffy cream-tipped tail; mismatched colored paw markings",
+      "palette": [
+        "cinnamon",
+        "caramel",
+        "cream",
+        "rainbow accents"
+      ],
+      "power": "Can evolve into almost any elemental form",
+      "drawback": "Cannot decide which",
+      "lore": "An evolutionary breakthrough is expected any day now.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0014-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Second Guess",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Pending Evolution",
+          "damage": 0,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Postpones decision."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Examines colorful evolution stones.",
+        "holo": "Elemental transformations cancel one another.",
+        "illustration_rare": "Helpless before enormous restaurant menu."
+      }
+    },
+    {
+      "creatureId": "PM-C0015",
+      "name": "Abra-caduh",
+      "inspirationInternal": "Abra",
+      "typeId": "psychic",
+      "species": "Lost Teleporter",
+      "personality": "Dreamy, relaxed, surprised",
+      "design": "Small golden fox-like psychic; long triangular dark-interior ears; half-closed eyes; brown shoulder and chest marks; thin tail; three fingers; large feet; cross-legged pose",
+      "palette": [
+        "ochre",
+        "chocolate",
+        "lavender",
+        "cream"
+      ],
+      "power": "Teleports anywhere",
+      "drawback": "Never arrives at intended destination",
+      "lore": "He has visited every continent while attempting to reach the kitchen.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0015-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "defaultMoves": [
+        {
+          "name": "Minor Confusion",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Turn",
+          "damage": 90,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Attacks a different battle."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Meditates inside psychic circle.",
+        "holo": "Portal deposits him underwater.",
+        "illustration_rare": "Appears on moon with beach towel and sunglasses."
+      }
+    },
+    {
+      "creatureId": "PM-C0016",
+      "name": "Diglettuce",
+      "inspirationInternal": "Diglett",
+      "typeId": "grass",
+      "species": "Accidental Vegetable",
+      "personality": "Shy, practical, self-conscious",
+      "design": "Brown cylindrical mole; rounded pink nose; tiny dark eyes; soft fur; concealed lower body; lettuce crown; soil and pebbles at emergence",
+      "palette": [
+        "earth brown",
+        "pink",
+        "lettuce green",
+        "lime"
+      ],
+      "power": "Tunnels through almost anything",
+      "drawback": "Grows more lettuce every emergence",
+      "lore": "Farmers are divided on whether he is a pest or a cash crop.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0016-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Mud Poke",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Salad Surprise",
+          "damage": 50,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Grows another lettuce."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Emerges among garden lettuce.",
+        "holo": "Bursts out in leafy explosion.",
+        "illustration_rare": "Hidden in produce display as shopper examines leaves."
+      }
+    },
+    {
+      "creatureId": "PM-C0017",
+      "name": "Meowthwash",
+      "inspirationInternal": "Meowth",
+      "typeId": "normal",
+      "species": "Gargling Linguist",
+      "personality": "Clever, talkative, sophisticated",
+      "design": "Slim cream cat; pointed chocolate-tipped ears; curled tail; three whiskers each cheek; green almond eyes; oval blue forehead jewel; brown paws; mouthwash bottle",
+      "palette": [
+        "ivory",
+        "chocolate",
+        "mint",
+        "metallic blue"
+      ],
+      "power": "Speaks every language",
+      "drawback": "Only while gargling",
+      "lore": "He is fluent in 147 languages and intelligible in none.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0017-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Polite Hiss",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Multilingual Gargle",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Nobody understands the message."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Proud beside dictionaries.",
+        "holo": "Gargles in swirling abstract speech effects without lettering.",
+        "illustration_rare": "Bewildered international diplomats listen to gargling."
+      }
+    },
+    {
+      "creatureId": "PM-C0018",
+      "name": "Laprascal",
+      "inspirationInternal": "Lapras",
+      "typeId": "water",
+      "species": "Seasick Transporter",
+      "personality": "Helpful, gentle, regretful",
+      "design": "Large blue aquatic plesiosaur; curved neck; broad flippers; rounded head; curled ear fins; cream underside; gray blunt-bumped shell; purple eyes; queasy expression",
+      "palette": [
+        "ocean blue",
+        "cream",
+        "slate",
+        "purple"
+      ],
+      "power": "Carries passengers across oceans",
+      "drawback": "Terribly seasick",
+      "lore": "Passengers are advised to stand upwind.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0018-MASTER",
+      "defaultStats": {
+        "hp": 110,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Gentle Wave",
+          "damage": 20,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ocean Voyage",
+          "damage": 80,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Becomes dizzy."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Ocean crossing with forced smile.",
+        "holo": "Tidal wave makes him green with nausea.",
+        "illustration_rare": "Beachside pharmacy seeking motion-sickness relief."
+      }
+    },
+    {
+      "creatureId": "PM-C0019",
+      "name": "Slowbruh",
+      "inspirationInternal": "Slowbro",
+      "typeId": "psychic",
+      "species": "Delayed Prophet",
+      "personality": "Relaxed, always behind",
+      "design": "Large dusty pink pear-shaped amphibian; cream muzzle and belly; small round ears; heavy lids; two teeth; thick tail occupied by small gray spiral-shelled creature; slouch",
+      "palette": [
+        "dusty pink",
+        "cream",
+        "gray",
+        "purple"
+      ],
+      "power": "Sees five seconds into future",
+      "drawback": "Takes ten seconds to process vision",
+      "lore": "He has successfully predicted every event shortly after it happened.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0019-MASTER",
+      "defaultStats": {
+        "hp": 100,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Eventually Punch",
+          "damage": 30,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 120,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Damage occurs next Tuesday."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Vacant smile by river.",
+        "holo": "Psychic vision of object already bouncing off him.",
+        "illustration_rare": "Celebrates predicting yesterday's weather with today's newspaper."
+      }
+    },
+    {
+      "creatureId": "PM-C0020",
+      "name": "Butterfreezer",
+      "inspirationInternal": "Butterfree",
+      "typeId": "ice",
+      "species": "Frozen Butterfly",
+      "personality": "Elegant, gentle, inconvenienced",
+      "design": "Small purple insect; crimson eyes; delicate antennae; tiny blue feet; oversized pale-blue wings with dark geometric veins and frost edges",
+      "palette": [
+        "lavender",
+        "cyan",
+        "white",
+        "crimson",
+        "navy"
+      ],
+      "power": "Freezing winds from wings",
+      "drawback": "Wings freeze together",
+      "lore": "Migration is traditionally accomplished by walking.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0020-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Chilly Breeze",
+          "damage": 20,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Brain Freeze",
+          "damage": 90,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Cannot fly afterward."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Above snowy wildflower meadow.",
+        "holo": "Spectacular blizzard freezes wings into slab.",
+        "illustration_rare": "Thaws wings beside campfire with tiny hair dryer."
+      }
+    },
+    {
+      "creatureId": "PM-C0021",
+      "name": "Dragonmight",
+      "inspirationInternal": "Dragonite",
+      "typeId": "dragon",
+      "species": "Grounded Dragon",
+      "personality": "Heroic, noble, secretly terrified",
+      "design": "Large golden-orange friendly dragon; round cream belly; thick limbs; tapering tail; curved antenna-like horns; emerald eyes; small teal wings; rounded snout",
+      "palette": [
+        "golden orange",
+        "cream",
+        "emerald",
+        "teal"
+      ],
+      "power": "Supersonic flight and devastating aerial attacks",
+      "drawback": "Terrified of heights",
+      "lore": "He could touch the stars, but prefers to keep all four feet on the ground.",
+      "canonVersion": 0,
+      "status": "proposed",
+      "refAssetId": "PM-C0021-MASTER",
+      "defaultStats": {
+        "hp": 160,
+        "weakness": {
+          "type": "ice",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Nervous Flap",
+          "damage": 20,
+          "energy": [
+            "dragon"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ground-Level Devastation",
+          "damage": 80,
+          "energy": [
+            "dragon",
+            "dragon"
+          ],
+          "effect": "Refuses to become airborne."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Heroic hilltop facing distant mountains.",
+        "holo": "Huge energy storm while hovering six inches above ground.",
+        "illustration_rare": "Safety harness, helmet and pads for stepladder."
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+/*
+ * Card renderer. Proportions follow CARD_DESIGN_STANDARD.md (1260×1760 reference).
+ * 1cqw = 1% of the card's width, so everything scales with the card.
+ */
+.card-front, .card-back {
+  container-type: inline-size;
+  aspect-ratio: 63 / 88;
+  width: 100%;
+  position: relative;
+  /* The card's own box can't use cqw (that would refer to an outer container), so use %: 55/1260 wide, 55/1760 tall. */
+  border-radius: 4.4% / 3.1%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.card-back svg, .card-back img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.cb-word { font: 900 11px system-ui, sans-serif; fill: #f3e9c8; letter-spacing: 0.5px; }
+
+.card-front {
+  --gold-border: #d7ab38;
+  background: var(--gold-border);
+  /* % padding is relative to the parent's width, which equals the card width (width: 100%). */
+  padding: 4%;
+  color: #1b1728;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  text-align: left;
+}
+.card-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 2.4cqw;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--type-color) 55%, #fff) 0%, color-mix(in srgb, var(--type-color) 28%, #fff) 100%);
+  padding: 2.2cqw 2.6cqw 1.6cqw;
+  gap: 1.1cqw;
+}
+.card-header { display: flex; align-items: center; gap: 1.4cqw; min-height: 9cqw; }
+.card-class { font-size: 2.6cqw; font-weight: 700; background: rgba(255, 255, 255, 0.65); border-radius: 1cqw; padding: 0.3cqw 1cqw; white-space: nowrap; }
+.card-name { font-size: 6.4cqw; font-weight: 850; margin: 0; flex: 1; min-width: 0; line-height: 1.05; overflow-wrap: anywhere; }
+.dense-2 .card-name, .card-name:where(:not(:empty)) { hyphens: auto; }
+.card-hp { font-size: 5.4cqw; font-weight: 850; color: #8b1a14; white-space: nowrap; }
+.card-hp small { font-size: 2.4cqw; margin-right: 0.4cqw; }
+.card-art-frame { position: relative; aspect-ratio: 5 / 3; border: 1.2cqw solid #e9cf7a; box-shadow: inset 0 0 0 0.3cqw #8d6a12; background: #ddd; overflow: hidden; flex: none; }
+.art-slot { position: absolute; inset: 0; }
+.art-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art-placeholder { position: absolute; inset: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--type-color, #ccc) 35%, #fff), color-mix(in srgb, var(--type-color, #ccc) 70%, #999)); display: flex; align-items: flex-end; justify-content: flex-start; }
+.art-placeholder svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art-placeholder-label { position: relative; font-size: 2.6cqw; font-weight: 800; color: #1b1728; background: rgba(255, 255, 255, 0.75); margin: 1.5cqw; padding: 0.6cqw 1.4cqw; border-radius: 1cqw; line-height: 1.2; }
+.art-placeholder-label small { font-weight: 600; font-size: 2.1cqw; }
+.card-species { font-size: 2.7cqw; font-style: italic; text-align: center; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent); padding: 0.4cqw 0; }
+.warn-chip { font-style: normal; color: #7a1d12; }
+.card-body { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 1cqw; }
+.card-attacks { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.4cqw; }
+.attack-row { display: grid; grid-template-columns: 13cqw 1fr auto; align-items: center; gap: 1.4cqw; }
+.attack-cost { display: flex; flex-wrap: wrap; gap: 0.5cqw; font-size: 3.6cqw; }
+.attack-main { display: flex; flex-direction: column; min-width: 0; }
+.attack-name { font-size: 4.6cqw; font-weight: 800; line-height: 1.1; }
+.attack-effect { font-size: 2.9cqw; line-height: 1.25; }
+.attack-damage { font-size: 5.4cqw; font-weight: 850; min-width: 6cqw; text-align: right; }
+.card-none { font-size: 3cqw; margin: 0; }
+.card-wrr { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 3cqw; border-top: 0.3cqw solid rgba(0, 0, 0, 0.2); padding-top: 0.8cqw; text-align: center; }
+.card-wrr span { display: flex; align-items: center; justify-content: center; gap: 0.6cqw; flex-wrap: wrap; }
+.card-wrr small { width: 100%; font-size: 2.2cqw; text-transform: lowercase; opacity: 0.8; }
+.card-flavor { font-size: 2.6cqw; font-style: italic; margin: 0; border: 0.3cqw solid rgba(0, 0, 0, 0.15); border-radius: 1cqw; padding: 0.8cqw 1.4cqw; background: rgba(255, 255, 255, 0.45); }
+.card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 2.4cqw; font-weight: 700; gap: 1cqw; }
+.card-format { opacity: 0.75; }
+.rarity-mark { font-weight: 900; }
+.type-icon { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #1b1728; box-shadow: inset 0 0 0 0.08em rgba(0, 0, 0, 0.35); flex: none; }
+.type-icon svg { width: 72%; height: 72%; }
+
+/* Dense text: shrink rather than clip */
+.dense-1 .attack-effect { font-size: 2.6cqw; }
+.dense-1 .card-flavor { font-size: 2.3cqw; }
+.dense-2 .attack-effect { font-size: 2.35cqw; }
+.dense-2 .attack-name { font-size: 4cqw; }
+.dense-2 .card-flavor { font-size: 2.1cqw; }
+.dense-2 .card-name { font-size: 5.2cqw; }
+.dense-3 .attack-effect { font-size: 2.1cqw; line-height: 1.15; }
+.dense-3 .attack-name { font-size: 3.6cqw; }
+.dense-3 .card-flavor { font-size: 1.9cqw; }
+.dense-3 .card-name { font-size: 4.6cqw; }
+.dense-3 .card-art-frame { aspect-ratio: 5 / 2.6; }
+
+/* Foil: overlay on art (and full-art background), controlled by variables */
+.foil {
+  --foil-opacity: 0.45;
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 120, 200, 0.5) 35%, rgba(120, 220, 255, 0.5) 45%, rgba(255, 240, 140, 0.5) 55%, transparent 70%);
+  background-size: 250% 250%;
+  mix-blend-mode: color-dodge;
+  opacity: var(--foil-opacity);
+  animation: foil-sheen 6s ease-in-out infinite alternate;
+}
+@keyframes foil-sheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+:root[data-reduced-motion='true'] .foil { background-position: 50% 50%; }
+.is-foil { --gold-border: #e2bf55; background: linear-gradient(135deg, #e9c867, #f7e7a8 40%, #cfa63a 60%, #f3dc8d); }
+
+/* Full-art / illustration rare */
+.layout-full { background: #2b2540; }
+.full-art-bg { position: absolute; inset: 0; z-index: 0; }
+.layout-full .card-inner { background: transparent; }
+.layout-full .card-header { background: rgba(255, 255, 255, 0.82); border-radius: 1.6cqw; padding: 0.6cqw 1.6cqw; }
+.full-art-spacer { flex: 1 1 26%; }
+.layout-full .card-species { background: rgba(255, 255, 255, 0.82); border-radius: 1cqw; }
+.layout-full .card-body { flex: 0 1 auto; background: rgba(255, 255, 255, 0.86); border-radius: 2cqw; padding: 1.4cqw 1.8cqw; }
+.layout-full .card-footer { background: rgba(255, 255, 255, 0.82); border-radius: 1cqw; padding: 0.4cqw 1.4cqw; }
+.layout-full .art-placeholder-label { position: absolute; top: 22cqw; left: 0; }

@@ -1,0 +1,64 @@
+import { useMemo, useState } from 'react';
+import cast from '../content/humans/HUMAN_CAST.json';
+import dialogue from '../content/humans/dialogue.v1.json';
+import { useApp } from '../app/store';
+import { AssetImage } from './art';
+
+export interface Human { humanId: string; name: string; role: string; screens: string[]; portraitAssetId: string; nameStatus: string; artStatus: string }
+export const HUMANS: Human[] = cast.cast;
+
+const ACCENT: Record<string, string> = {
+  'HUMAN-ASH': '#c8352e', 'HUMAN-OATS': '#c9b58a', 'HUMAN-MUSTARD': '#d9a72b', 'HUMAN-BROCCOLI': '#5f8f3e',
+  'HUMAN-MAYO': '#efe6c8', 'HUMAN-PEPPER': '#e0612b', 'HUMAN-PICKLES': '#2f8c86', 'HUMAN-BAGEL': '#9a6a3d',
+};
+
+export function linesFor(humanId: string, screen: string): string[] {
+  const pools = (dialogue.lines as Record<string, Record<string, string[]>>)[humanId] ?? {};
+  return pools[screen] ?? [];
+}
+
+export function chickapuLine(kind: 'incorrect' | 'correct' | 'session_end', seed: number): string {
+  const pool = (dialogue.chickapu as Record<string, string[]>)[kind] ?? [];
+  return pool[seed % pool.length] ?? '';
+}
+
+/** Neutral labelled portrait placeholder until commissioned art arrives. */
+export function Portrait({ humanId, size = 64 }: { humanId: string; size?: number }) {
+  const { catalog } = useApp();
+  const h = HUMANS.find((x) => x.humanId === humanId);
+  const color = ACCENT[humanId] ?? '#888';
+  const fallback = (
+    <div className="portrait" style={{ width: size, height: size, ['--accent' as string]: color }} role="img" aria-label={`${h?.name ?? humanId} (portrait pending)`} title={`${h?.name}: portrait art pending (${h?.portraitAssetId})`}>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="#f3eee2" />
+        <circle cx="32" cy="25" r="11" fill="rgba(0,0,0,0.18)" />
+        <path d="M12 58c2-12 10-18 20-18s18 6 20 18" fill="var(--accent)" />
+      </svg>
+    </div>
+  );
+  return (
+    <div className="portrait-frame" style={{ width: size, height: size }}>
+      <AssetImage catalog={catalog} assetId={h?.portraitAssetId} alt={h?.name ?? humanId} fallback={fallback} />
+    </div>
+  );
+}
+
+/** A host speaking a line from the editable dialogue pool. Hidden in plain mode or when chatter is off. */
+export function HostLine({ humanId, screen, fallback }: { humanId: string; screen: string; fallback?: string }) {
+  const { settings } = useApp();
+  const lines = linesFor(humanId, screen);
+  const [i, setI] = useState(() => Math.floor(Math.random() * Math.max(lines.length, 1)));
+  const line = useMemo(() => lines[i % Math.max(lines.length, 1)] ?? fallback ?? '', [lines, i, fallback]);
+  const h = HUMANS.find((x) => x.humanId === humanId);
+  if (!settings.hostChatter || !line) return null;
+  return (
+    <aside className="host-line" aria-label={`${h?.name} says`}>
+      <Portrait humanId={humanId} />
+      <div className="bubble">
+        <strong>{h?.name}</strong>
+        <p>{line}</p>
+        {lines.length > 1 && <button className="link-btn small" onClick={() => setI(i + 1)}>Another line</button>}
+      </div>
+    </aside>
+  );
+}

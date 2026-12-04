@@ -1,0 +1,99 @@
+# PokerMans — Decisions log
+
+Newest authority: `docs/spec/POKERMANS_GAME_SPEC.md` (v1.0). Entries are dated; superseded decisions stay with a note.
+
+## 2026-12-04 — Milestone 0
+
+### Environment found
+- macOS, Node 26, npm 11, git. No existing repository: initialised a new one.
+- No AI provider, API key, hosting account or sync backend is configured. None were assumed.
+
+### Stack
+- **React 18 + Vite + TypeScript**, client-only for Milestone 1A/1B. Small, standard, no framework lock-in.
+- **IndexedDB via `idb`** for all learner data (study records, sources incl. original image/PDF blobs, attempts, ledger, packs, ownership, settings). Tested in Node with `fake-indexeddb`.
+- **pdf.js (`pdfjs-dist`)** in the browser for PDF text extraction and page rasterising. Runs on-device; no upload.
+- **Vitest** for unit and storage-integration tests. Card components are tested with `react-dom/server` rendering (no browser needed).
+- Hash routing (`#/library`) implemented in ~40 lines rather than adding a router dependency.
+
+### Module layout (spec §9)
+```
+src/app            shell, routes, app state hook
+src/features/*     screens: home, library, import, study, session, results, shop, packs,
+                   collection, pokerdex, progress, challenges, settings, content
+src/domain/catalog types, registries, validator/loader, manifest, diff
+src/domain/study   grading, scheduler, session queue, mastery
+src/domain/economy reward rules, pack odds/draws, shop prices
+src/components/cards CardFront, CardBack, ArtSlot, TypeIcon, AttackRow, RarityMark,
+                   FoilOverlay, CardInspect, CardGrid, PackReveal
+src/adapters/storage IndexedDB schema + migrations, transactional repo, backup/restore
+src/adapters/ai    AiProvider interface, MockProvider (deterministic, labelled)
+src/adapters/document PDF/image handling, checksums
+src/content        catalogs (unchanged copies), humans, config, demo material
+tests/             unit + integration, fixtures (synthetic only)
+```
+
+### Persistence and deployment tradeoffs
+| Option | Pros | Cons |
+|---|---|---|
+| **Local browser only (chosen for now)** | Zero cost, private by default, works offline, nothing to secure on a server | Data lives in one browser on one device. Phone-captured pages don't appear on the desktop. Clearing site data deletes everything except exported backups. |
+| Home-network server (Node + SQLite on a home machine) | Phone capture + desktop study share data, secrets stay server-side, low cost | Needs a machine left on, LAN HTTPS for the phone camera, basic auth |
+| Private hosted site with login | Works anywhere | Hosting cost, real auth, a minor's data on a third-party host, provider retention review |
+
+Phone camera note: browsers only grant the live camera on HTTPS or localhost. The `<input type="file" capture>` route works over plain LAN HTTP on most phones and is the fallback. **Device sync and any hosting need owner approval and are not built.**
+
+The storage layer is an interface (`Repo`) so a server-backed implementation can replace it later.
+
+### AI provider
+- `AiProvider` interface: `extractPage`, `generateDrafts`, `alternativeWording`, `tutor`. Bounded inputs, schema-validated outputs.
+- `MockProvider` is deterministic and local. It **does not read images** (returns a low-confidence "no OCR performed" result) and generates drafts from text with simple sentence heuristics. It is labelled "Mock — not AI" everywhere it appears.
+- A real provider must run **server-side** (key never in the browser bundle, no `VITE_` secrets). Not built: requires owner choice of provider, cost limits, data-retention review and approval. See README "Still needed for first release".
+- Consent is recorded per provider in settings; non-local providers are blocked until consent is given.
+
+### Schema / IDs
+- Supplied creature IDs (`PM-C0001`…), set `FM` and card IDs (`FM-001`…`FM-063`) are loaded unchanged from the original JSON. Tests assert the full ID list.
+- Catalog content is data: `src/content/catalog/*.json` plus optional expansion bundles in `src/content/catalog/expansions/*.json` (auto-discovered) and learner-imported bundles stored in IndexedDB. No code per creature or set.
+- Registries (types, rarities, formats, kinds, classifications, release states) live in `registries.v1.json`; unknown values render with a labelled fallback.
+- Art: `card.artAssetId` → `ASSET_MANIFEST.csv` row → relative path under `public/art/`. Only rows with status `approved`/`final` load an image; everything else shows a labelled placeholder. Paths are validated (no absolute paths, schemes or `..`).
+- Learner data uses random IDs (`crypto.randomUUID`), UTC ISO timestamps, local-time display.
+
+### Economy decisions (all values in `src/content/config/*.json`)
+- **Review cycle**: each question has a cycle counter. A new cycle starts when the item is first seen or once its scheduled review time has passed. Per-question rewards are keyed `reason:questionId:cycle`, so reloads, retries and replays never double-grant, and repeating an item that isn't due earns nothing (practice still allowed).
+- Only the **first graded attempt in a cycle** can earn the independent-correct point. A miss schedules the item for ~20 hours later ("next day"). The **recovery bonus** goes to the first independent correct answer in a later cycle after a cycle that ended in a miss, so missing on purpose isn't profitable.
+- **Session bonus**: ≥5 distinct valid attempts, selected set finished (or open-ended session ended voluntarily), and ≥3 of them first-in-cycle. Keyed by session ID.
+- Hints mark the attempt as assisted: attempt point yes, independent-correct point no.
+- Learner grade correction upward grants any now-eligible point through the same idempotency key; nothing is ever clawed back.
+- **Demo inventory**: every supplied card is `planned`, so nothing is collectible in production mode. Demo mode (on by default, clearly badged) treats planned cards as collectible and stores ownership in a separate `demo` inventory. RP is shared because it was genuinely earned. Migrating demo cards into the real inventory is an owner decision and not implemented.
+- Packs: draws committed at redemption; ownership granted per revealed card once (`grantedIdx`). Draws with replacement. Rarities with no eligible cards are dropped and the rest renormalised; an empty pool uses its fallback; if any slot has nothing eligible, purchase is refused.
+- Duplicate exchange (milestone 2 in the spec, cheap to add now): only copies above 1 can be exchanged; values 4/8/12 are below direct prices, so no loop.
+
+### Test strategy
+Pure functions for grading, scheduling, rewards, odds, catalog validation and diffs; storage integration tests on `fake-indexeddb` that reopen the database to simulate reloads; catalog expansion test with a synthetic second set + 22nd creature; backup round-trip and invalid-restore tests; server-side render tests for card edge cases. Manual browser check for layout at 360px and desktop.
+
+### Blockers / owner decisions outstanding
+1. AI provider, model, cost cap, data-retention review → required for real source-backed generation (first-release requirement).
+2. Deployment / multi-device sync.
+3. Local OCR for photographed pages is not built (an on-device OCR engine would need large downloads). Photos currently need manual text entry or a real vision provider.
+4. Final art, logo, card back, pack wrappers (placeholders in place).
+5. Whether demo-mode cards migrate into the real inventory once cards are released.
+
+## 2026-12-04 — Artwork pipeline and deployment proposal
+
+### Artwork
+- **Install path:** files go into `public/art/<manifest path>`, and the manifest row's `status`, `path` and `revision` are edited in place.
+  - The game shows art only when the row's status is `approved` or `final`.
+- **One shared code path:** the CLI, the dev-server endpoint and the tests all use `scripts/artInstall.ts`. The matching and checking logic is pure, in `src/domain/catalog/artIntake.ts`, and the browser uses it too.
+- **The dev-server install endpoint is local-only.** It exists only under `vite dev`, answers loopback requests only, and is absent from the built site. A built website cannot change its own files.
+- **Portraits use a supplement manifest** rather than new rows in the supplied CSV, which keeps the supplied file's 136 rows intact.
+- **No image conversion.** Converting PNG to WebP would need a native dependency, so files keep their real type and the path's extension follows the file.
+
+### Deployment (proposal — needs owner approval)
+- **Recommended: GitHub Pages**, built by `.github/workflows/deploy-pages.yml` on each push to `main`.
+  - The site is static: study material, progress and cards stay in each browser's IndexedDB and are never uploaded.
+  - Updating the site means committing to `main`. New art: install it, then commit.
+- **Choices for the owner:**
+  1. **Public repo.** Pages is free, but the source and spec docs (including the internal inspiration notes) are visible to anyone.
+  2. **Private repo.** Pages needs a paid GitHub plan, and the site URL is still public, just unlisted.
+- **Before publishing:**
+  - Install the GitHub CLI and sign in (`brew install gh`, then `gh auth login`, done by the owner).
+  - Create the repo and enable Pages → "GitHub Actions".
+- **Not solved by Pages:** sync between devices (still backup/restore) and a server for a real AI key. A real AI provider needs a small server or serverless function, never a key in the site.

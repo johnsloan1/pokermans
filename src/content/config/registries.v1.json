@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "types": {
+    "electric": { "label": "Electric", "color": "#F3CF55", "glyph": "bolt" },
+    "fire": { "label": "Fire", "color": "#E77D4B", "glyph": "flame" },
+    "water": { "label": "Water", "color": "#74B6E3", "glyph": "drop" },
+    "grass": { "label": "Grass", "color": "#89BC76", "glyph": "leaf" },
+    "psychic": { "label": "Psychic", "color": "#B49AD8", "glyph": "eye" },
+    "fighting": { "label": "Fighting", "color": "#CF8C60", "glyph": "fist" },
+    "rock": { "label": "Rock", "color": "#B8A185", "glyph": "rock" },
+    "ghost": { "label": "Ghost", "color": "#8E79B9", "glyph": "wisp" },
+    "normal": { "label": "Normal", "color": "#E4DCC8", "glyph": "star" },
+    "ice": { "label": "Ice", "color": "#A8DDE6", "glyph": "flake" },
+    "dragon": { "label": "Dragon", "color": "#D1B76B", "glyph": "wing" },
+    "air": { "label": "Air", "color": "#A7D5EA", "glyph": "feather" }
+  },
+  "rarities": {
+    "common": { "label": "Painfully Common", "symbol": "●", "order": 1 },
+    "uncommon": { "label": "Mildly Uncommon", "symbol": "◆", "order": 2 },
+    "rare": { "label": "Surprisingly Rare", "symbol": "★", "order": 3 },
+    "ultra_rare": { "label": "Unnecessarily Rare", "symbol": "★★", "order": 4 },
+    "legendary": { "label": "Questionably Legendary", "symbol": "★★★", "order": 5 },
+    "error": { "label": "Manufacturing Mistake", "symbol": "?", "order": 6 }
+  },
+  "formats": {
+    "standard": { "label": "Standard", "layout": "standard", "foil": false },
+    "holo": { "label": "Holo", "layout": "standard", "foil": true },
+    "illustration_rare": { "label": "Illustration Rare", "layout": "full_art", "foil": true }
+  },
+  "kinds": {
+    "creature": { "label": "Creature", "needsCreature": true },
+    "trainer": { "label": "Trainer", "needsCreature": false },
+    "item": { "label": "Item", "needsCreature": false },
+    "environment": { "label": "Environment", "needsCreature": false }
+  },
+  "classifications": {
+    "Basic": { "label": "Basic" },
+    "Stage 1": { "label": "Stage 1" },
+    "Stage 2": { "label": "Stage 2" }
+  },
+  "releaseStates": {
+    "planned": { "label": "Planned", "collectible": false },
+    "released": { "label": "Released", "collectible": true },
+    "retired": { "label": "Retired", "collectible": false }
+  },
+  "artApprovedStatuses": ["approved", "final"]
+}

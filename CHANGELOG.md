@@ -1,0 +1,71 @@
+# Changelog
+
+## 0.2.0 — 2026-12-04
+
+### Added
+- Artwork pipeline:
+  - Art Studio page (`#/art`): drop images, see them on real cards / back / pack / portraits, install on the dev server
+  - `npm run art` (status / ingest / add / hide)
+  - checks on format, size and shape; unsafe SVGs are refused
+  - previous versions archived
+  - manifest rows edited in place, one line at a time
+  - revision-based cache busting
+- Host portrait slots (`ASSET_MANIFEST.supplement.csv`, 8 rows). The supplied manifest is unchanged.
+- Approved art now appears for portraits, pack fronts (six decorative variants), PokerDex master / expression / power sheets, and the logo.
+- GitHub Pages workflow (inactive until a repository exists).
+- 27 new tests (96 total).
+
+### Fixed
+- Editing the manifest while the dev server runs now reloads the page fully instead of hot-patching (which crashed the app shell).
+
+## 0.1.0 — 2026-12-04
+
+First build: Milestones 0, 1A and 1B (mock).
+
+### Added
+- Project setup: React 18, Vite, TypeScript, IndexedDB (`idb`), Vitest. DB schema v1. Backup format v1 with a v0→v1 migration.
+- Catalog loader:
+  - validates and merges the supplied First Mistakes set and creature catalog, IDs unchanged
+  - registries with safe fallbacks for unknown types, rarities, formats, kinds and statuses
+  - auto-discovers expansion bundles
+  - the synthetic expansion fixture (SX set, PM-C0022) loads in tests with no code changes
+- Card renderer:
+  - standard, full-art, trainer and item formats
+  - foil overlay, rarity marks
+  - long-text density scaling
+  - labelled placeholder art until the manifest marks art approved
+  - card gallery with edge cases
+- Study:
+  - library and question editor with revisions, CSV/JSON import
+  - flashcards, quiz modes, adaptive review
+  - resumable sessions, grade override, flags
+- Scheduler (1/3/7/14/30 days, 20h for misses) and concept mastery.
+- Economy:
+  - idempotent RP ledger with per-cycle reward keys
+  - session bonus
+  - pack shop with committed draws and rarity fallback
+  - persistent pack reveal
+  - direct purchase, duplicate exchange
+- Demo mode: separate DEMO inventory, sample study set, removable.
+- Binder, PokerDex, progress page, challenges placeholder page.
+- Ash Ketchup and the human cast as hosts, with dialogue pools in JSON and labelled portrait placeholders. Chickapu reaction lines.
+- Settings: accessibility options, sound toggle, backup/restore (merge/replace, dry-run validation), delete-all.
+- Content page: bundle import with diff preview, art status report.
+- Import (1B):
+  - PDF/photo/text sources with checksum de-duplication
+  - on-device PDF text
+  - page viewer and rotation
+  - consent gate
+  - idempotent, resumable, cancellable ingestion jobs
+  - AI provider interface plus a **mock** provider (labelled "not AI")
+  - draft validation including the evidence-excerpt check
+  - review and approval screen
+  - mock keyword tutor
+
+### Fixed during the build
+- A cancel request could be overwritten by the job's own progress save.
+- Re-running generation could duplicate drafts. Draft IDs are now stable per source page.
+- Answering a question skipped its feedback screen.
+- Reopened packs replayed the flip animation.
+- On mobile, the page heading was hidden under the top bar after navigation.
+- Mock generator: no longer treats long clauses as terms. A pattern-matcher can still produce odd questions.

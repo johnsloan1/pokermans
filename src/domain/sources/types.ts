@@ -1,0 +1,54 @@
+export type PageStatus = 'ok' | 'needs_text' | 'low_confidence' | 'unreadable';
+export type TextOrigin = 'embedded' | 'manual' | 'pasted' | 'mock' | 'ai' | 'demo' | 'none';
+
+export interface Source {
+  id: string;
+  unitId: string;
+  title: string;
+  kind: 'pdf' | 'images' | 'text' | 'mixed';
+  /** SHA-256 of the original file bytes (or text), for duplicate detection. */
+  checksum: string;
+  originalBlobIds: string[];
+  fileNames: string[];
+  teacher?: string;
+  note?: string;
+  demo?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SourcePage {
+  id: string;
+  sourceId: string;
+  /** Logical 1-based order within the source. Stable once created. */
+  index: number;
+  printedPage?: string;
+  imageBlobId?: string;
+  rotation: 0 | 90 | 180 | 270;
+  text: string;
+  textOrigin: TextOrigin;
+  status: PageStatus;
+  confidence?: number;
+  checksum?: string;
+  revision: number;
+  warnings?: string[];
+}
+
+export type JobStage = 'queued' | 'extracting' | 'generating' | 'review' | 'cancelled' | 'error';
+
+export interface IngestionJob {
+  id: string;
+  idempotencyKey: string;
+  sourceId: string;
+  unitId: string;
+  providerId: string;
+  promptVersion: string;
+  stage: JobStage;
+  pagesExtracted: string[];
+  pagesGenerated: string[];
+  draftIds: string[];
+  errors: string[];
+  cancelRequested?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

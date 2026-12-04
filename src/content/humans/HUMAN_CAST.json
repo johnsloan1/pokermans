@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "cast": [
+    {
+      "humanId": "HUMAN-ASH",
+      "name": "Ash Ketchup",
+      "role": "main_host",
+      "screens": [
+        "home",
+        "onboarding",
+        "suggestions"
+      ],
+      "portraitAssetId": "HUMAN-ASH-PORTRAIT",
+      "nameStatus": "approved",
+      "artStatus": "planned"
+    },
+    {
+      "humanId": "HUMAN-OATS",
+      "name": "Professor Oatmeal",
+      "role": "researcher",
+      "screens": [
+        "library",
+        "import",
+        "pokerdex"
+      ],
+      "portraitAssetId": "HUMAN-OATS-PORTRAIT",
+      "nameStatus": "proposed",
+      "artStatus": "planned"
+    },
+    {
+      "humanId": "HUMAN-MUSTARD",
+      "name": "Misty Mustard",
+      "role": "quiz_guide",
+      "screens": [
+        "quiz",
+        "practice_exam"
+      ],
+      "portraitAssetId": "HUMAN-MUSTARD-PORTRAIT",
+      "nameStatus": "proposed",
+      "artStatus": "planned"
+    },
+    {
+      "humanId": "HUMAN-BROCCOLI",
+      "name": "Brockoli",
+      "role": "field_guide",
+      "screens": [
+        "problem_solving",
+        "expeditions"
+      ],
+      "portraitAssetId": "HUMAN-BROCCOLI-PORTRAIT",
+      "nameStatus": "proposed",
+      "artStatus": "planned"
+    },
+    {
+      "humanId": "HUMAN-MAYO",
+      "name": "Major Mayo",
+      "role": "shopkeeper",
+      "screens": [
+        "packs",
+        "exchange"
+      ],
+      "portraitAssetId": "HUMAN-MAYO-PORTRAIT",
+      "nameStatus": "proposed",
+      "artStatus": "planned"
+    },
+    {
+      "humanId": "HUMAN-PEPPER",
+      "name": "Pepper Jack",
+      "role": "announcer",
+      "screens": [
+        "boss_battle",
+        "gauntlet"
+      ],
+      "portraitAssetId": "HUMAN-PEPPER-PORTRAIT",
+      "nameStatus": "proposed",
+      "artStatus": "planned"
+    },
+    {
+      "humanId": "HUMAN-PICKLES",
+      "name": "Dr. Dill Pickles",
+      "role": "tutor",
+      "screens": [
+        "tutor",
+        "corrections"
+      ],
+      "portraitAssetId": "HUMAN-PICKLES-PORTRAIT",
+      "nameStatus": "proposed",
+      "artStatus": "planned"
+    },
+    {
+      "humanId": "HUMAN-BAGEL",
+      "name": "Bonnie Bagel",
+      "role": "curator",
+      "screens": [
+        "collection",
+        "showcase"
+      ],
+      "portraitAssetId": "HUMAN-BAGEL-PORTRAIT",
+      "nameStatus": "proposed",
+      "artStatus": "planned"
+    }
+  ]
+}

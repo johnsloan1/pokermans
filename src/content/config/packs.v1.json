@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "packDefId": "FM-BOOSTER-3",
+      "version": 1,
+      "label": "First Mistakes Booster",
+      "setIds": ["FM"],
+      "wrapperAssetId": "FM-PACK-001",
+      "wrapperAssetIds": ["FM-PACK-001", "FM-PACK-002", "FM-PACK-003", "FM-PACK-008", "FM-PACK-009", "FM-PACK-021"],
+      "cost": 20,
+      "releaseState": "released",
+      "slots": [
+        { "pool": "base", "count": 2 },
+        { "pool": "special", "count": 1 }
+      ],
+      "pools": {
+        "base": { "weights": { "common": 75, "uncommon": 25 } },
+        "special": { "weights": { "rare": 70, "ultra_rare": 30 }, "fallback": "base" }
+      },
+      "drawRule": "with_replacement"
+    }
+  ]
+}
