@@ -1,4 +1,19 @@
+import { createContext, useContext } from 'react';
 import { typeInfo } from '../../domain/catalog/registries';
+import type { Catalog } from '../../domain/catalog/types';
+import { useAssetSrc } from '../art';
+
+/** Catalog for card-part icons (type, rarity, holo texture). Without it, the drawn fallbacks show. */
+export const CardArtCatalog = createContext<Catalog | null>(null);
+
+/** Approved art URL for an asset id from the card catalog context, else null. */
+export function useCardArt(assetId: string | null, catalog?: Catalog | null): string | null {
+  const ctx = useContext(CardArtCatalog);
+  const cat = catalog ?? ctx;
+  const src = useAssetSrc(cat ?? EMPTY, cat ? assetId : null);
+  return src?.url ?? null;
+}
+const EMPTY = { assets: new Map() } as unknown as Catalog;
 
 // Original simple glyphs, consistent 2px-ish stroke at 24×24.
 const GLYPHS: Record<string, JSX.Element> = {
@@ -18,9 +33,11 @@ const GLYPHS: Record<string, JSX.Element> = {
   neutral: <circle cx="12" cy="12" r="6" fill="currentColor" />,
 };
 
-export function TypeIcon({ typeId, size = '1em', title }: { typeId: string | null | undefined; size?: string; title?: string }) {
+export function TypeIcon({ typeId, size = '1em', title, catalog }: { typeId: string | null | undefined; size?: string; title?: string; catalog?: Catalog | null }) {
   const t = typeId === 'neutral' || typeId === 'colorless' ? { id: 'neutral', label: 'Any energy', color: '#D9D4C7', glyph: 'neutral', known: true } : typeInfo(typeId);
   const label = title ?? t.label;
+  const art = useCardArt(t.known ? `UI-TYPE-${t.id.toUpperCase()}` : null, catalog);
+  if (art) return <img className="type-icon type-art" src={art} style={{ width: size, height: size }} alt={label} title={label} />;
   return (
     <span className="type-icon" style={{ background: t.color, width: size, height: size }} role="img" aria-label={label} title={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{GLYPHS[t.glyph] ?? GLYPHS.unknown}</svg>

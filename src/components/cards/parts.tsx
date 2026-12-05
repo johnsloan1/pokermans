@@ -1,13 +1,14 @@
 import type { CardDefinition, Catalog, Move } from '../../domain/catalog/types';
 import { rarityInfo } from '../../domain/catalog/registries';
 import { AssetImage } from '../art';
-import { TypeIcon } from './TypeIcon';
+import { TypeIcon, useCardArt } from './TypeIcon';
 
 export function RarityMark({ rarity, showLabel = false }: { rarity: string; showLabel?: boolean }) {
   const r = rarityInfo(rarity);
+  const art = useCardArt(r.known ? `UI-RARITY-${r.id.toUpperCase()}` : null);
   return (
     <span className={`rarity-mark rarity-${r.known ? r.id : 'unknown'}`} title={r.label} aria-label={`Rarity: ${r.label}`}>
-      <span aria-hidden="true">{r.symbol}</span>
+      {art ? <img className="rarity-art" src={art} alt="" aria-hidden="true" /> : <span aria-hidden="true">{r.symbol}</span>}
       {showLabel && <span className="rarity-label"> {r.label}</span>}
     </span>
   );
@@ -58,8 +59,10 @@ export function AttackRow({ move }: { move: Move }) {
   );
 }
 
+/** Holo sheen over the art only. Uses the FX-HOLO-RAINBOW texture once approved, else a CSS gradient. */
 export function FoilOverlay() {
-  return <div className="foil" aria-hidden="true" />;
+  const tex = useCardArt('FX-HOLO-RAINBOW');
+  return <div className={`foil ${tex ? 'foil-tex' : ''}`} aria-hidden="true" style={tex ? { ['--foil-tex' as string]: `url("${tex}")` } : undefined} />;
 }
 
 /** Density class so long text shrinks instead of clipping. */

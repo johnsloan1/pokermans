@@ -107,3 +107,13 @@
 .layout-full .card-body { flex: 0 1 auto; background: rgba(255, 255, 255, 0.86); border-radius: 2cqw; padding: 1.4cqw 1.8cqw; }
 .layout-full .card-footer { background: rgba(255, 255, 255, 0.82); border-radius: 1cqw; padding: 0.4cqw 1.4cqw; }
 .layout-full .art-placeholder-label { position: absolute; top: 22cqw; left: 0; }
+
+/* Delivered icon art (type, rarity) and the holo texture; drawn fallbacks otherwise */
+img.type-icon.type-art { background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
+.rarity-art { height: 1.6em; width: auto; vertical-align: middle; }
+.foil.foil-tex {
+  background: var(--foil-tex) center / cover, linear-gradient(115deg, transparent 20%, rgba(255, 120, 200, 0.35) 35%, rgba(120, 220, 255, 0.35) 45%, rgba(255, 240, 140, 0.35) 55%, transparent 70%);
+  background-size: cover, 250% 250%;
+  mix-blend-mode: soft-light;
+  --foil-opacity: 0.6;
+}

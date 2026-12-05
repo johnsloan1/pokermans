@@ -27,7 +27,7 @@ export function PokerDex({ creatureId }: { creatureId?: string }) {
     return (
       <div>
         <Back to="pokerdex" label="PokerDex" />
-        <h1>{c.name} <TypeIcon typeId={c.typeId} size="1.1em" /></h1>
+        <h1>{c.name} <TypeIcon typeId={c.typeId} size="1.1em" catalog={catalog} /></h1>
         <div className="grid-2">
           <div className="panel" style={{ ['--type-color' as string]: typeInfo(c.typeId).color }}>
             <div className="dex-art"><AssetImage catalog={catalog} assetId={c.refAssetId} alt={`${c.name} reference art`} fallback={<PlaceholderArt label={c.name} sub={c.refAssetId ?? 'master art pending'} />} /></div>
@@ -65,7 +65,7 @@ export function PokerDex({ creatureId }: { creatureId?: string }) {
           return (
             <li key={c.creatureId} className="panel panel-tight">
               <a href={href(`pokerdex/${c.creatureId}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
-                <div className="row gap"><TypeIcon typeId={c.typeId} size="1.5em" /><strong>{c.name}</strong></div>
+                <div className="row gap"><TypeIcon typeId={c.typeId} size="1.5em" catalog={catalog} /><strong>{c.name}</strong></div>
                 <div className="small muted">{c.creatureId.replace('PM-C', '#')} · {c.species}</div>
                 <div className="small">{c.drawback}</div>
                 <div className="small muted">{n} card(s) owned</div>

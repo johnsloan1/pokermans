@@ -1,6 +1,6 @@
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
 import { formatInfo, kindInfo, typeInfo, rarityInfo } from '../../domain/catalog/registries';
-import { TypeIcon } from './TypeIcon';
+import { TypeIcon, CardArtCatalog } from './TypeIcon';
 import { ArtSlot, AttackRow, FoilOverlay, RarityMark, textDensity, PlaceholderArt } from './parts';
 
 export interface CardFrontProps {
@@ -28,6 +28,7 @@ export function CardFront({ card, catalog, silhouette = false, className = '' }:
     : <ArtSlot catalog={catalog} assetId={card.artAssetId} label={label} />;
 
   return (
+    <CardArtCatalog.Provider value={catalog}>
     <article
       className={`card-front ${fullArt ? 'layout-full' : 'layout-standard'} ${fmt.foil ? 'is-foil' : ''} ${textDensity(card)} ${className}`}
       style={{ ['--type-color' as string]: t.color }}
@@ -70,5 +71,6 @@ export function CardFront({ card, catalog, silhouette = false, className = '' }:
         </footer>
       </div>
     </article>
+    </CardArtCatalog.Provider>
   );
 }
