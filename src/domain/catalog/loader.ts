@@ -1,6 +1,6 @@
 import type { AssetRow, CardDefinition, CardSet, Catalog, CatalogBundle, Creature, ValidationIssue } from './types';
 import { isSafeAssetPath } from './manifest';
-import { kindInfo } from './registries';
+import { isArtApproved, kindInfo } from './registries';
 
 export const CATALOG_SCHEMA_VERSIONS = [1];
 
@@ -154,7 +154,7 @@ export function buildCatalog(bundles: CatalogBundle[]): { catalog: Catalog; reje
     try { catalog = mergeBundle(catalog, b); }
     catch (e) { rejected.push({ bundleId: b?.bundleId ?? '?', issues: e instanceof CatalogError ? e.issues : [err('bundle', String(e))] }); }
   }
-  return { catalog, rejected };
+  return { catalog: releaseFinishedCards(catalog), rejected };
 }
 
 /** Cards in a set ordered by collector number (never by array index). */
@@ -164,4 +164,17 @@ export function cardsInSet(catalog: Catalog, setId: string): CardDefinition[] {
 
 export function cardsForCreature(catalog: Catalog, creatureId: string): CardDefinition[] {
   return [...catalog.cards.values()].filter((c) => c.creatureId === creatureId).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber);
+}
+
+/**
+ * Owner rule (2026-12-05): a planned card becomes a real prize ("released") as soon
+ * as its card illustration is approved in the manifest. Retired cards stay retired.
+ */
+export function releaseFinishedCards(catalog: Catalog): Catalog {
+  for (const [id, c] of catalog.cards) {
+    if (c.availability !== 'planned' || !c.artAssetId) continue;
+    const a = catalog.assets.get(c.artAssetId);
+    if (a && isArtApproved(a.status)) catalog.cards.set(id, { ...c, availability: 'released' });
+  }
+  return catalog;
 }

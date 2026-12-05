@@ -11,6 +11,8 @@ export interface Settings {
   showUnownedArt: boolean;
   hostChatter: boolean;
   demoMode: boolean;
+  /** Set once real (released) prize cards exist; on first load after that, demo mode is switched off once. */
+  realPrizesSince?: string;
   feedbackDefault: 'immediate' | 'end';
   /** Provider id -> ISO time consent given. Mock provider is local and needs none. */
   aiConsent: Record<string, string>;
@@ -31,7 +33,8 @@ export const DEFAULT_SETTINGS: Settings = {
   hideRewards: false,
   showUnownedArt: true,
   hostChatter: true,
-  demoMode: true,
+  demoMode: false,
+  realPrizesSince: '2026-12-05',
   feedbackDefault: 'immediate',
   aiConsent: {},
   aiProvider: 'mock',

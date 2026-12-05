@@ -200,7 +200,7 @@ describe('sync between devices', () => {
     expect((await repo.balance(db)).balance).toBe(50);
     const packs = (await db.getAll('packs')) as repo.PackInstance[];
     expect(packs).toHaveLength(2);
-    expect(packs.every((p) => p.cost === 0 && p.mode === 'demo')).toBe(true);
+    expect(packs.every((p) => p.cost === 0 && p.mode === 'production')).toBe(true); // demo mode is off by default now that real cards exist
     const g = await callJson<{ grants: { appliedAt: string | null }[] }>(admin, 'GET', `/api/admin/players/${playerId}/grants`);
     expect(g.grants.every((x) => x.appliedAt)).toBe(true);
     const list = await callJson<{ players: { summary: { balance: number; unopenedPacks: number } }[] }>(admin, 'GET', '/api/admin/players');

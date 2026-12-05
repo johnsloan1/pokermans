@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — 2026-12-05
+
+### Changed
+- **Real prize cards.** Owner rule: a card becomes a real prize ("released") as soon as its card illustration is approved in the manifest. The first six are Chickapu's (FM-001, FM-022, FM-043) and Charblunder's (FM-002, FM-023, FM-044). Other cards stay planned until their art arrives. This happens when the catalog loads (`releaseFinishedCards`); the supplied catalog files are unchanged.
+- Demo mode is now off by default, so packs, direct buys and admin gifts give real cards. Players whose settings predate this get a one-time switch (`realPrizesSince`); anyone who turns demo mode back on keeps it. Demo cards collected earlier stay in the separate demo inventory.
+- Shop and Settings text explain which cards are real and how many are finished.
+- Tests updated for the rule, plus new tests for the release and the one-time switch (121 total).
+
 ## 0.4.4 — 2026-12-05
 
 ### Added

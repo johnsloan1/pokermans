@@ -54,8 +54,14 @@ describe('reward rules', () => {
 describe('pack odds and draws', () => {
   const def = packDefinitions[0];
   const base = buildCatalog([baseBundle()]).catalog;
-  it('nothing is collectible in production mode (all cards planned): purchase refused', () => {
-    const o = packOdds(def, eligibleCards(base, def.setIds, 'production'));
+  it('production mode: only released cards (finished art) are collectible; none released means purchase refused', () => {
+    const real = eligibleCards(base, def.setIds, 'production');
+    expect(real.length).toBeGreaterThan(0);
+    expect(real.every((c) => c.availability === 'released')).toBe(true);
+    expect(packOdds(def, real).available).toBe(true);
+    const none = structuredClone(base);
+    for (const [id, c] of none.cards) none.cards.set(id, { ...c, availability: 'planned' });
+    const o = packOdds(def, eligibleCards(none, def.setIds, 'production'));
     expect(o.available).toBe(false);
     expect(o.reason).toBeTruthy();
   });

@@ -62,7 +62,7 @@ The plain dev server has no sign-in, so each browser keeps its own local game. U
 
 ## Last test results (2026-12-04)
 
-- `npm test`: **9 test files, 119 tests passed, 0 failed.**
+- `npm test`: **9 test files, 121 tests passed, 0 failed.**
 - `npm run build`: succeeded.
 - Test files:
   - `catalog.test.ts`: IDs unchanged; validation; the synthetic second expansion loads with no code changes.
@@ -131,7 +131,7 @@ Also checked by hand in the browser, desktop and 360px mobile width:
 - **Photo reading:** the on-device reader only handles printed English and struggles with handwriting, angled shots and glare. Claude reading needs the owner's Anthropic API key (`npx wrangler secret put ANTHROPIC_API_KEY`); until then it shows as not set up. Tested against a fake Anthropic API only: **no real Claude call has been made yet.**
 - No crop or perspective correction. DOCX and PPTX are not supported: export as PDF. HEIC conversion was tested in a Chromium browser (bundled decoder), not yet on a real iPhone (Safari decodes it itself).
 - Sign-in is first name + PIN, set up by the admin. There is no self sign-up, email or password recovery; the admin resets PINs.
-- Undecided: whether DEMO cards carry into the real collection when cards are released. Currently they stay separate.
+- Cards become real prizes once their card art is approved (owner decision, 2026-12-05). Demo mode is off by default; DEMO cards collected earlier stay in their separate inventory.
 - No final art is installed yet; the pipeline is ready (see [docs/ART_WORKFLOW.md](docs/ART_WORKFLOW.md)). Human names other than Ash Ketchup are proposals.
 - The source is in a public GitHub repository. The GitHub Pages copy has been taken down; the live site is the Cloudflare one.
 - Not built (Milestone 2+): adventure, battles, challenges (the page lists them as planned), and the creature-quiz mode.

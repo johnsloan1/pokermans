@@ -109,7 +109,9 @@ describe('packs', () => {
   it('rejects an empty eligible pool (production: nothing released)', async () => {
     await earn(2);
     const b = (await repo.balance(db)).balance;
-    await expect(repo.redeemPack(db, catalog, 'FM-BOOSTER-3', 'production', 'r1', mulberry32(1))).rejects.toThrow(/collectible yet/);
+    const none = structuredClone(catalog);
+    for (const [id, c] of none.cards) none.cards.set(id, { ...c, availability: 'planned' });
+    await expect(repo.redeemPack(db, none, 'FM-BOOSTER-3', 'production', 'r1', mulberry32(1))).rejects.toThrow(/collectible yet/);
     expect((await repo.balance(db)).balance).toBe(b);
     expect(await db.count('packs')).toBe(0);
   });
@@ -146,7 +148,16 @@ describe('packs', () => {
     expect(r.credited).toBe(4);
     expect((await db.get('ownership', 'demo:FM-001') as any).quantity).toBe(1);
     expect((await repo.balance(db)).balance).toBe(b0 - 40 + 4);
-    await expect(repo.buyCard(db, catalog, 'FM-001', 'production', 'buy-3')).rejects.toThrow(/not available/);
+    await expect(repo.buyCard(db, catalog, 'FM-020', 'production', 'buy-3')).rejects.toThrow(/not available/); // no finished art yet
+  });
+});
+
+describe('real prizes switch', () => {
+  it('turns demo mode off once for settings saved before released cards; a later choice sticks', async () => {
+    await db.put('settings', { id: 'settings', schemaVersion: 1, demoMode: true } as any);
+    expect((await repo.getSettings(db)).demoMode).toBe(false);
+    await repo.saveSettings(db, { demoMode: true });
+    expect((await repo.getSettings(db)).demoMode).toBe(true);
   });
 });
 

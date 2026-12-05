@@ -1,3 +1,4 @@
+import { isArtApproved } from '../src/domain/catalog/registries';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { baseBundle } from '../src/domain/catalog/shipped';
@@ -29,7 +30,15 @@ describe('base catalog', () => {
   it('keeps every supplied ID unchanged', () => {
     expect([...catalog.creatures.keys()]).toEqual(original('CREATURE_CATALOG.json').creatures.map((c: any) => c.creatureId));
     expect([...catalog.cards.keys()]).toEqual(original('CARD_CATALOG.json').cards.map((c: any) => c.cardId));
-    expect(catalog.cards.get('FM-001')).toEqual(original('CARD_CATALOG.json').cards[0]);
+    // Only availability changes: FM-001's art is approved, so it is released (owner rule, 2026-12-05).
+    expect(catalog.cards.get('FM-001')).toEqual({ ...original('CARD_CATALOG.json').cards[0], availability: 'released' });
+  });
+  it('releases exactly the cards whose card art is approved', () => {
+    const released = [...catalog.cards.values()].filter((c) => c.availability === 'released').map((c) => c.cardId);
+    const approved = [...catalog.cards.values()].filter((c) => isArtApproved(catalog.assets.get(c.artAssetId!)!.status)).map((c) => c.cardId);
+    expect(released).toEqual(approved);
+    expect(released).toEqual(expect.arrayContaining(['FM-001', 'FM-022', 'FM-043']));
+    expect(catalog.cards.get('FM-020')!.availability).toBe('planned');
   });
   it('resolves every card art asset through the manifest', () => {
     for (const c of catalog.cards.values()) expect(catalog.assets.get(c.artAssetId!), c.cardId).toBeTruthy();

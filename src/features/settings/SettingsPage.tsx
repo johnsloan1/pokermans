@@ -58,7 +58,7 @@ export function SettingsPage() {
       <section className="panel">
         <h2>Rewards &amp; collection</h2>
         <Toggle k="hideRewards" label="Hide points while studying" hint="Points are still earned and saved." />
-        <Toggle k="demoMode" label="Demo cards" hint="All cards are still “planned”. Demo mode lets you collect them into a separate, clearly labelled demo inventory. Turning it off hides demo cards but doesn't delete them." />
+        <Toggle k="demoMode" label="Demo cards" hint="Lets you also collect cards still waiting for their art, into a separate, clearly labelled demo inventory. Real cards (finished art) are collected with it off. Turning it off hides demo cards but doesn't delete them." />
         <p className="small muted">Reminders and notifications: none. The app never contacts you.</p>
       </section>
       <section className="panel">

@@ -280,7 +280,7 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
       const settings = (st.settings ?? [])[0];
       setSave({
         subjects: st.subjects ?? [], units: st.units ?? [], questions: st.questions ?? [], attempts: st.attempts ?? [], sessions: st.sessions ?? [],
-        ledger: st.ledger ?? [], ownership: st.ownership ?? [], packs: st.packs ?? [], demoMode: settings?.demoMode ?? true,
+        ledger: st.ledger ?? [], ownership: st.ownership ?? [], packs: st.packs ?? [], demoMode: settings?.realPrizesSince ? !!settings.demoMode : false, // same one-time switch as repo.getSettings
       });
     } catch (e) { setErr((e as Error).message); }
   }, [api, playerId]);

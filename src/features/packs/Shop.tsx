@@ -15,6 +15,7 @@ import { PackWrapper } from '../../components/cards/PackWrapper';
 
 export function Shop() {
   const { db, catalog, mode, balance, currency, refresh, toast, settings } = useApp();
+  const released = [...catalog.cards.values()].filter((c) => c.availability === 'released').length;
   const data = useData(async (d) => ({ packs: await loadPacks(d), owned: await loadOwnership(d, mode) }), [mode]);
   const [buying, setBuying] = useState<{ def: PackDefinition; requestId: string } | null>(null);
   const [buyCard, setBuyCard] = useState<{ card: CardDefinition; requestId: string } | null>(null);
@@ -27,8 +28,10 @@ export function Shop() {
       <h1>Packs &amp; Shop</h1>
       <HostLine humanId="HUMAN-MAYO" screen="packs" />
       {settings.demoMode
-        ? <p className="notice"><span className="chip demo">DEMO</span> All cards are still <em>planned</em> (art not approved), so demo mode lets you collect them to test the shop. Demo cards are kept in a separate demo inventory. Points are real points you earned.</p>
-        : <p className="notice info">Only released cards can be collected. None are released yet; turn on demo mode in Settings to try the shop with planned cards.</p>}
+        ? <p className="notice"><span className="chip demo">DEMO</span> Demo mode is on: cards still waiting for their art can be collected too, into a separate demo inventory. Turn it off in Settings to collect real cards. Points are real points you earned.</p>
+        : released === 0
+          ? <p className="notice info">No cards are finished yet. Cards become real prizes as soon as their artwork is done.</p>
+          : <p className="notice info">{released} of {catalog.cards.size} cards are finished and can be won. More join as their artwork is done.</p>}
       <p><strong><RpCoin />{balance.balance} {currency.short}</strong> to spend. Points never expire. Nothing here is time-limited.</p>
 
       {unopened.length > 0 && (

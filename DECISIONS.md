@@ -118,3 +118,10 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 - **Cost control:** the cost of each read is worked out from list prices ($4 / $20 per million input/output tokens) and stored. Reads stop once the month's total reaches the owner's limit (default $5). The read that crosses the limit is allowed to finish, so a month can end slightly over. Each player is limited to 40 pages a day. Rough cost: a few cents per page.
 - **Consent:** first Claude use per player shows exactly what is sent; consent is stored in the player's settings (synced) and can be withdrawn in Settings.
 - **Not done:** an AI question writer. Questions are still drafted by the mock generator from the page text.
+
+## 2026-12-05 — Real prize cards
+
+- **Owner decision:** a card becomes a real prize as soon as its card illustration is approved. Each creature's three cards join as their art is delivered. The owner agreed in the art-production session and confirmed publishing here ("Yes, publish").
+- **How:** `releaseFinishedCards` in the catalog loader marks a `planned` card `released` when its `artAssetId` row is approved/final. The supplied `CARD_CATALOG.json` is not edited. Retired cards are untouched.
+- **Demo mode** defaults to off. Saved settings without `realPrizesSince` are switched off once. Demo cards stay in their own inventory and are not migrated.
+- **Effect while few cards are finished:** packs only contain finished cards. The odds table already leaves out rarities with no cards.

@@ -38,7 +38,10 @@ const ownKey = (mode: InventoryMode, cardId: string) => `${mode}:${cardId}`;
 // ---------- settings ----------
 export async function getSettings(db: DB): Promise<Settings> {
   const s = (await db.get('settings', 'settings')) as Settings | undefined;
-  return { ...DEFAULT_SETTINGS, ...(s ?? {}) };
+  // One-time switch to real prizes for players whose settings predate released cards.
+  // A player who turns demo mode back on afterwards keeps it (the marker is saved with it).
+  const migrated = s && !s.realPrizesSince ? { ...s, demoMode: false, realPrizesSince: DEFAULT_SETTINGS.realPrizesSince } : s;
+  return { ...DEFAULT_SETTINGS, ...(migrated ?? {}) };
 }
 export async function saveSettings(db: DB, patch: Partial<Settings>): Promise<Settings> {
   const next = { ...(await getSettings(db)), ...patch, id: 'settings' as const };
