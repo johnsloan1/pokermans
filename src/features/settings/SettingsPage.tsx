@@ -8,7 +8,7 @@ import { PROVIDER_LISTINGS } from '../../adapters/ai/registry';
 import { Confirm } from '../../components/ui';
 
 export function SettingsPage() {
-  const { db, settings, updateSettings, refresh, toast } = useApp();
+  const { db, settings, updateSettings, refresh, toast, account } = useApp();
   const [plan, setPlan] = useState<RestorePlan | null>(null);
   const [restoreMode, setRestoreMode] = useState<'merge' | 'replace'>('merge');
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -64,12 +64,16 @@ export function SettingsPage() {
       <section className="panel">
         <h2>AI provider &amp; privacy</h2>
         <ul className="plain small">{PROVIDER_LISTINGS.map((p) => <li key={p.id}><strong>{p.label}</strong>: {p.implemented ? 'available' : 'not configured'}. {p.note}</li>)}</ul>
-        <p className="small">Your material stays in this browser. No provider that sends data off-device is set up, so nothing can be sent. When one is added, the app will ask for your consent first, show what it sends and let you withdraw consent here.</p>
+        {account
+          ? <p className="small">Your game, including your school material, is saved to your PokerMans account on the PokerMans server, so you can carry on from any device. Only you and the person who runs PokerMans can see it. It isn't sent to any AI service: none is set up. If one is added, the app will ask for your consent first, show what it sends and let you withdraw consent here.</p>
+          : <p className="small">Your material stays in this browser. No provider that sends data off-device is set up, so nothing can be sent. When one is added, the app will ask for your consent first, show what it sends and let you withdraw consent here.</p>}
         {Object.keys(settings.aiConsent).length > 0 && <button className="btn" onClick={() => updateSettings({ aiConsent: {} })}>Withdraw all AI consent</button>}
       </section>
       <section className="panel stack">
         <h2>Backup &amp; restore</h2>
-        <p className="small">Data saved in a browser isn't a backup: clearing site data or losing the device deletes it. Export a file now and then.</p>
+        <p className="small">{account
+          ? 'Your game is saved online, but a file of your own is still handy. Export one now and then.'
+          : "Data saved in a browser isn't a backup: clearing site data or losing the device deletes it. Export a file now and then."}</p>
         <label className="row gap" style={{ fontWeight: 500 }}><input type="checkbox" checked={includeFiles} onChange={(e) => setIncludeFiles(e.target.checked)} /> Include original photos and PDFs (bigger file)</label>
         <p className="notice small">The backup contains your school material and study history. Keep it somewhere private.</p>
         <div className="row gap">
@@ -123,17 +127,19 @@ export function SettingsPage() {
         </Confirm>
       )}
       {confirmWipe && (
-        <Confirm title="Delete all data on this device?" danger confirmLabel="Delete everything" onClose={() => { setConfirmWipe(false); setWipeText(''); }} onConfirm={async () => {
+        <Confirm title={account ? 'Delete all your PokerMans data?' : 'Delete all data on this device?'} danger confirmLabel="Delete everything" onClose={() => { setConfirmWipe(false); setWipeText(''); }} onConfirm={async () => {
           if (wipeText !== 'DELETE') throw new Error('Type DELETE to confirm.');
           const tx = db.transaction(STORE_NAMES, 'readwrite');
           for (const s of STORE_NAMES) await tx.objectStore(s).clear();
           await tx.done;
+          // Signed in: upload the now-empty game so the online copy is deleted too.
+          if (account) await account.syncNow();
           db.close();
-          indexedDB.deleteDatabase(DB_NAME);
+          if (!account) indexedDB.deleteDatabase(DB_NAME);
           location.hash = '';
           location.reload();
         }}>
-          <p>This permanently deletes all subjects, imported photos and PDFs, questions, attempts, points, packs, cards and settings from this browser. It can't be undone. Download a backup first if you might want it.</p>
+          <p>This permanently deletes all subjects, imported photos and PDFs, questions, attempts, points, packs, cards and settings {account ? 'from your account, online and on every device' : 'from this browser'}. It can't be undone. Download a backup first if you might want it.</p>
           <label htmlFor="wipe">Type DELETE to confirm</label>
           <input id="wipe" value={wipeText} onChange={(e) => setWipeText(e.target.value)} autoComplete="off" />
         </Confirm>

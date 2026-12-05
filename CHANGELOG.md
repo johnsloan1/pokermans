@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-04
+
+### Added
+- Player sign-in with first name + PIN, and online saves that follow the player to any device (Cloudflare Worker + D1). Offline play still works and uploads later; edits from two devices are merged.
+- Admin page (`#/admin`, password): players and progress, add/remove, reset PIN, rename, give RP or packs, browse all cards, creatures and sample quizzes.
+- Account box with save status and sign-out (sign-out removes the game from that device).
+- Live at https://flashcards.pondsworth.com.
+- 16 server tests (112 total).
+
+### Changed
+- Privacy, backup, import and delete wording now says where data is kept. Signed in, "Delete all my data" also deletes the online copy.
+- GitHub Pages publishing removed; the workflow now only runs tests and a build.
+
 ## 0.2.0 — 2026-12-04
 
 ### Added

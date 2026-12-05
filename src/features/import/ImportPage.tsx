@@ -25,7 +25,7 @@ interface PageItem {
 let keySeq = 0;
 
 export function ImportPage({ query }: { query: URLSearchParams }) {
-  const { db, refresh, toast } = useApp();
+  const { db, refresh, toast, account } = useApp();
   const study = useData(loadStudy);
   const [pages, setPages] = useState<PageItem[]>([]);
   const [originals, setOriginals] = useState<{ blob: Blob; name: string }[]>([]);
@@ -154,7 +154,9 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
     <div>
       <h1>Scan / Import</h1>
       <HostLine humanId="HUMAN-OATS" screen="import" />
-      <p className="notice info small">Pages are stored privately in this browser. Nothing is uploaded. {SUPPORTED.note}</p>
+      <p className="notice info small">{account
+        ? 'Pages are saved privately to your PokerMans account so you can use them on any device. Only you and the person who runs PokerMans can see them. Nothing goes to an AI service.'
+        : 'Pages are stored privately in this browser. Nothing is uploaded.'} {SUPPORTED.note}</p>
 
       <section className="panel stack" aria-labelledby="add-h">
         <h2 id="add-h">1. Add pages</h2>

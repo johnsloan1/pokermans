@@ -212,7 +212,7 @@ export function UnitPage({ unitId }: { unitId: string }) {
           toast(`Deleted ${r.questions} question(s) and ${r.sources} source(s).`);
           refresh(); navigate('library');
         }}>
-          <p>This permanently deletes this unit's {questions.length} question(s), concepts, review schedule, and {data.sources.length} source(s) including the original photos/PDFs stored on this device.</p>
+          <p>This permanently deletes this unit's {questions.length} question(s), concepts, review schedule, and {data.sources.length} source(s) including the original photos and PDFs.</p>
           <p><strong>Kept:</strong> your earned points, cards, packs and the history of past attempts. Other units are untouched.</p>
           <p className="muted small">Tip: “Archive” hides a unit without deleting anything. Export a backup first if unsure.</p>
         </Confirm>

@@ -97,3 +97,14 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
   - Install the GitHub CLI and sign in (`brew install gh`, then `gh auth login`, done by the owner).
   - Create the repo and enable Pages → "GitHub Actions".
 - **Not solved by Pages:** sync between devices (still backup/restore) and a server for a real AI key. A real AI provider needs a small server or serverless function, never a key in the site.
+
+## 2026-12-04 — Sign-in, online saves and hosting
+
+- **Owner asked for** first-name + PIN sign-in, saves on any device, and a password-protected admin page, on flashcards.pondsworth.com. The owner approved storing players' saves, including school material, in a Cloudflare D1 database on their own account.
+- **Chosen: Cloudflare Worker + static assets + D1** (free plan). pondsworth.com DNS was already on Cloudflare, so the custom domain needed no DNS changes. One Worker serves the site and `/api/*`.
+- **Auth:** PIN hashed with HMAC-SHA256 (secret pepper + per-player salt). Lockouts: 5 wrong PINs per name / 15 min; 30 failures per IP / 15 min; 8 admin failures per IP / 15 min. Sessions are random tokens stored hashed; cookies are HttpOnly, Secure, SameSite=Strict, scoped to `/api`. Every write needs an `x-pokermans` header (CSRF). A 4-digit PIN is weak on its own; the lockouts are what make it acceptable for this use.
+- **Sync:** the whole save (backup format without files, gzipped, 1 MB chunks) with a revision number. A stale upload gets 409; the client takes the server copy and adds its own new records back on top, then uploads again. Files are uploaded separately and only files still referenced are kept.
+- **Admin gifts** are stored server-side and applied by the player's app exactly once (ledger key `gift:<id>`).
+- **Wrangler login** was limited to Workers, D1, routes, SSL and read-only account/zone scopes.
+- **GitHub Pages** copy taken down (it had no sign-in and confused which site is real). The workflow now only tests and builds.
+- **Not done:** automatic deploys from GitHub (needs a Cloudflare API token the owner would create), self sign-up, account recovery beyond admin PIN reset.

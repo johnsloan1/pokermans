@@ -2,7 +2,9 @@
 
 A private, self-paced study game for high school. You study your own material, earn Research Points (RP), and spend them on packs of parody creature cards. Ash Ketchup is the host.
 
-This build covers **Milestone 1A** (offline vertical slice) and **Milestone 1B** (document import with a *mock* generator). There is **no real AI** in this build. See "Known gaps".
+This build covers **Milestone 1A** (offline vertical slice) and **Milestone 1B** (document import with a *mock* generator), plus **player sign-in, online saves and an admin page**. There is **no real AI** in this build. See "Known gaps".
+
+**Live site:** https://flashcards.pondsworth.com (admin page: `/#/admin`). It runs on a Cloudflare Worker with a D1 database; see [Hosting](#hosting-cloudflare).
 
 ## Run it
 
@@ -29,7 +31,8 @@ Open http://127.0.0.1:5173. Demo mode is on at first launch: sample subjects are
 | `npm run test:watch` | Tests in watch mode |
 | `npm run typecheck` | TypeScript check only |
 | `npm run build` | Typecheck and build static files into `dist/` |
-| `npm run preview` | Serve the built `dist/` locally |
+| `npm run preview` | Serve the built `dist/` locally (no sign-in: one local game) |
+| `npx wrangler dev --local --port 8787` | Run the full app with sign-in and admin on a local test database (needs `.dev.vars`, see below) |
 | `npm run catalog:check` | Validate the shipped card catalog and the synthetic expansion fixture |
 | `npm run art -- status` | How much artwork is installed, per role |
 | `npm run art -- ingest <folder>` | Preview which slot each image in a folder goes to; add `--apply --move` to install ([art workflow](docs/ART_WORKFLOW.md)) |
@@ -44,11 +47,22 @@ Then open `http://<your-computer's-LAN-IP>:5173` on the phone. This exposes the 
 
 Over plain HTTP the import page uses the phone's file picker, which still offers "Take Photo". Live camera preview needs HTTPS.
 
-All data stays in that browser's IndexedDB, so the phone and the computer have separate data. Use **Settings → Backup** to move data between them.
+The plain dev server has no sign-in, so each browser keeps its own local game. Use **Settings → Backup** to move data between them, or use the live site, where saves follow the player.
+
+## Hosting (Cloudflare)
+
+- `worker/index.ts` serves the built site and the `/api/*` routes. `migrations/` holds the D1 tables. Config is in `wrangler.jsonc`.
+- **Players** sign in with a first name and a 4–8 digit PIN. PINs are stored only as salted HMAC hashes. 5 wrong PINs lock that name for 15 minutes; there are per-IP limits too.
+- **Saves** are the backup format (gzipped) plus each original photo/PDF, stored per player in D1. The game works offline and uploads a couple of seconds after each change. Two devices editing at once are merged.
+- **Admin** (`/#/admin`, password only): see players and progress, add/remove players, reset PINs, rename, give RP or packs (applied once on the player's next sync), browse all cards, creatures and sample quizzes.
+- **Secrets** live only in Cloudflare, never in the repo or the browser: `PIN_PEPPER` (random) and `ADMIN_PASSWORD` (set by the owner). Change the password with `npx wrangler secret put ADMIN_PASSWORD`.
+- **Deploy:** `npm run build && npx wrangler deploy`. New tables: `npx wrangler d1 migrations apply pokermans --remote`. There is no automatic deploy yet.
+- **Local:** create `.dev.vars` (gitignored) with `ADMIN_PASSWORD`, `PIN_PEPPER` and `INSECURE_COOKIES="1"`, then run `npx wrangler dev --local --port 8787`.
+- Search engines are told not to index the site (`robots.txt` and a `noindex` tag).
 
 ## Last test results (2026-12-04)
 
-- `npm test`: **7 test files, 96 tests passed, 0 failed.**
+- `npm test`: **8 test files, 112 tests passed, 0 failed.**
 - `npm run build`: succeeded.
 - Test files:
   - `catalog.test.ts`: IDs unchanged; validation; the synthetic second expansion loads with no code changes.
@@ -63,6 +77,10 @@ All data stays in that browser's IndexedDB, so the phone and the computer have s
     - manifest edits change one line only
     - install, replace/archive, review status, folder ingest
     - portraits load; pack wrappers are stable
+  - `server.test.ts` (Worker + an in-memory D1):
+    - sign-in, lockouts, CSRF header, unique names, PIN reset, sign-out
+    - chunked saves, conflicts, two-device sync and merging, file sync and deletion
+    - admin gifts applied exactly once; local/offline detection
 
 Also checked by hand in the browser, desktop and 360px mobile width:
 - home, quiz and flashcard sessions (including resume after reload)
@@ -108,12 +126,12 @@ Also checked by hand in the browser, desktop and 360px mobile width:
 - **No real AI.** The "Mock generator (not AI)" pattern-matches sentences. Its questions are rough and some are odd. A real provider needs owner approval (provider, cost cap, data handling) and a server-side key, never one in the browser. The interface is ready (`src/adapters/ai/provider.ts`).
 - **Photos are not read.** There is no on-device OCR. A photographed page needs its text typed or pasted until a vision provider is approved.
 - No crop or perspective correction. HEIC (iPhone default) and DOCX are not supported: export as JPEG or PDF.
-- No hosting, accounts or sync between devices. Data lives in one browser. Clearing site data erases it unless you have a backup.
+- Sign-in is first name + PIN, set up by the admin. There is no self sign-up, email or password recovery; the admin resets PINs.
 - Undecided: whether DEMO cards carry into the real collection when cards are released. Currently they stay separate.
 - No final art is installed yet; the pipeline is ready (see [docs/ART_WORKFLOW.md](docs/ART_WORKFLOW.md)). Human names other than Ash Ketchup are proposals.
-- Published with GitHub Pages from a public repository (see DECISIONS.md → Deployment). Learner data still stays in each browser.
+- The source is in a public GitHub repository. The GitHub Pages copy has been taken down; the live site is the Cloudflare one.
 - Not built (Milestone 2+): adventure, battles, challenges (the page lists them as planned), and the creature-quiz mode.
-- Not tested: real phones (only browser emulation), screen readers, Safari.
+- Not tested: real phones (only browser emulation), screen readers, Safari. Sign-in and sync were tested end to end on a local Worker; on the live site only the sign-in and admin pages were checked by hand.
 
 ## Project docs
 
@@ -125,6 +143,8 @@ Also checked by hand in the browser, desktop and 360px mobile width:
 
 ## Privacy
 
-- Nothing leaves the device. There are no network calls, analytics or telemetry.
+- On the live site, each player's game, including their school material (photos, PDFs, typed text), is stored in the owner's Cloudflare D1 database so it follows them between devices. The owner approved this. Only the player and the admin can see it.
+- On the plain dev server or any static copy, nothing leaves the device.
+- There are no analytics or telemetry, and Worker logging is turned off. Nothing is sent to any AI service.
 - Generation requires a consent step even with the mock.
 - No school material is stored in the repo. The demo study set is made up.

@@ -1,0 +1,21 @@
+# Runs the tests and a build on every push. It does not publish anything:
+# the live site is deployed to Cloudflare with `npx wrangler deploy` (see README → Hosting).
+name: Tests
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
