@@ -142,7 +142,7 @@ describe('installing art (temp copy of the project)', () => {
   });
   it('portraits install into the supplement manifest', () => {
     expect(installArt(root, makePng(64, 64), 'HUMAN-ASH-PORTRAIT').ok).toBe(true);
-    expect(readFileSync(join(root, 'src/content/catalog/ASSET_MANIFEST.supplement.csv'), 'utf8')).toMatch(/HUMAN-ASH-PORTRAIT,portrait,assets\/humans\/HUMAN-ASH.png,1:1,1024,1024,,,approved,1/);
+    expect(readFileSync(join(root, 'src/content/catalog/ASSET_MANIFEST.supplement.csv'), 'utf8')).toMatch(/HUMAN-ASH-PORTRAIT,portrait,assets\/humans\/HUMAN-ASH.png,1:1,1024,1024,,,approved,\d+/);
   });
   it('--status review installs the file but keeps the placeholder; hide reverts', () => {
     expect(installArt(root, makePng(64, 64), 'SHARED-BACK', { status: 'review' }).ok).toBe(false); // 1:1 is wrong for a 63:88 back

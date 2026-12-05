@@ -1,6 +1,6 @@
 asset_id,role,path,aspect,target_width,target_height,creature_id,card_id,status,revision,reference_version,notes
-HUMAN-ASH-PORTRAIT,portrait,assets/humans/HUMAN-ASH.png,1:1,1024,1024,,,planned,0,,"Host portrait for Ash Ketchup. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
-HUMAN-OATS-PORTRAIT,portrait,assets/humans/HUMAN-OATS.png,1:1,1024,1024,,,planned,0,,"Host portrait for Professor Oatmeal. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
+HUMAN-ASH-PORTRAIT,portrait,assets/humans/HUMAN-ASH.png,1:1,1024,1024,,,approved,1,,"Host portrait for Ash Ketchup. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
+HUMAN-OATS-PORTRAIT,portrait,assets/humans/HUMAN-OATS.png,1:1,1024,1024,,,approved,1,,"Host portrait for Professor Oatmeal. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 HUMAN-MUSTARD-PORTRAIT,portrait,assets/humans/HUMAN-MUSTARD.png,1:1,1024,1024,,,planned,0,,"Host portrait for Misty Mustard. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 HUMAN-BROCCOLI-PORTRAIT,portrait,assets/humans/HUMAN-BROCCOLI.png,1:1,1024,1024,,,planned,0,,"Host portrait for Brockoli. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 HUMAN-MAYO-PORTRAIT,portrait,assets/humans/HUMAN-MAYO.png,1:1,1024,1024,,,planned,0,,"Host portrait for Major Mayo. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."

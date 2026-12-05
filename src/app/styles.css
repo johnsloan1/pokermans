@@ -211,7 +211,7 @@ mark { background: #ffe58a; }
 .card-back-ph { width: 100%; height: 100%; }
 .preview-badge { position: absolute; top: 4px; left: 4px; z-index: 5; background: #c8352e; color: #fff; font: 800 10px/1 system-ui, sans-serif; letter-spacing: 0.06em; padding: 3px 5px; border-radius: 4px; pointer-events: none; }
 .portrait-frame { flex: none; border-radius: 50%; overflow: hidden; }
-.portrait-frame > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; border: 3px solid var(--gold, #d7ab38); box-sizing: border-box; }
+.portrait-frame > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; background: radial-gradient(circle at 50% 40%, #fff6dc, #f0dca4); display: block; border-radius: 50%; border: 3px solid var(--gold, #d7ab38); box-sizing: border-box; }
 .portrait-frame > .portrait { width: 100% !important; height: 100% !important; }
 .pack-wrapper > img.pack-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pack-wrapper .pack-ph { display: flex; flex-direction: column; align-items: center; }

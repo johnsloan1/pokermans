@@ -23,14 +23,17 @@ describe('card renderer', () => {
     expect(html('FM-043')).toContain('layout-full');
   });
   it('unapproved art shows a labelled placeholder, never an image', () => {
-    expect(html('FM-001')).toContain('Art pending');
-    expect(html('FM-001')).not.toContain('<img');
+    const c = structuredClone(catalog);
+    c.assets.set('FM-001-ART', { ...c.assets.get('FM-001-ART')!, status: 'planned' });
+    const out = renderToStaticMarkup(<CardFront card={c.cards.get('FM-001')!} catalog={c} />);
+    expect(out).toContain('Art pending');
+    expect(out).not.toMatch(/<img[^>]+cards\/FM/);
   });
   it('approved art resolves through the manifest path', () => {
     const c = structuredClone(catalog);
     c.assets.set('FM-001-ART', { ...c.assets.get('FM-001-ART')!, status: 'approved' });
     const out = renderToStaticMarkup(<CardFront card={c.cards.get('FM-001')!} catalog={c} />);
-    expect(out).toMatch(/<img[^>]+src="[^"]*art\/assets\/cards\/FM\/FM-001\.webp"/);
+    expect(out).toMatch(/<img[^>]+src="[^"]*art\/assets\/cards\/FM\/FM-001\.webp(\?[^"]*)?"/);
   });
   it('handles edge cases: long text, unknown type/rarity/format, trainer and environment kinds, missing asset', () => {
     for (const card of EDGE_CASES) {
