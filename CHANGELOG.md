@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.1 — 2026-12-05
+
+### Changed
+- **Unit tests roll into exams:** a unit joins midterm and final study the day after its own test date (undated units are always included). Until then it's studied for its own test. "Include them anyway" adds untested units for one session.
+- The Study page's midterm/final choice lists which units are included and which are still waiting for their test.
+- The Library's exam table marks unit tests that are done.
+
+### Added
+- **Past unit tests** on the Study page (under "Coming up"), most recent first, each with "Study for it" and "Change date". If a test is moved to a later date, it moves back to "Coming up" and out of exam study until then.
+- Labels don't repeat "test" when a unit is already named "… test", "… exam" or "… quiz".
+- 3 tests (131 total).
+
 ## 0.6.0 — 2026-12-05
 
 ### Added

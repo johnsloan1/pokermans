@@ -4,7 +4,7 @@ import { navigate, href } from '../../app/router';
 import { loadStudy } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { selectPool, orderSession } from '../../domain/study/session';
-import { examUnits, formatDay, upcoming, type ExamKind, type UpcomingItem } from '../../domain/study/exams';
+import { examStudyUnits, formatDay, pastTests, upcoming, type ExamKind, type UpcomingItem } from '../../domain/study/exams';
 import type { Activity, SessionSelection } from '../../domain/study/types';
 import { HostLine } from '../../components/Host';
 import { AssetImage } from '../../components/art';
@@ -18,23 +18,25 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
   const [unitIds, setUnitIds] = useState<string[]>(query.get('unit') ? [query.get('unit')!] : []);
   const [subjectId, setSubjectId] = useState(query.get('subject') ?? '');
   const [exam, setExam] = useState<ExamKind>(query.get('exam') === 'midterm' ? 'midterm' : 'final');
+  const [includeUpcoming, setIncludeUpcoming] = useState(false);
   const [activity, setActivity] = useState<Activity>((query.get('activity') as Activity) || 'flashcards');
   const [length, setLength] = useState<string>('10');
   const [custom, setCustom] = useState(15);
   const [feedback, setFeedback] = useState(settings.feedbackDefault);
   if (!data) return null;
 
-  const sel: SessionSelection = kind === 'exam' ? { kind, subjectId, exam } : { kind, unitIds, subjectId };
+  const sel: SessionSelection = kind === 'exam' ? { kind, subjectId, exam, includeUpcoming } : { kind, unitIds, subjectId };
   const now = new Date();
   const pool = selectPool(sel, activity, { questions: data.questions, units: data.units, subjects: data.subjects, states: data.states, now });
   const soon = upcoming(data.subjects, data.units, now).slice(0, 5);
+  const past = pastTests(data.subjects, data.units, now);
   const prepFor = (it: UpcomingItem) => {
     if (it.kind === 'test') { setKind('units'); setUnitIds([it.unitId!]); }
     else { setKind('exam'); setSubjectId(it.subjectId); setExam(it.kind); }
     setActivity('review');
   };
   const examSubject = data.subjects.find((s) => s.id === subjectId);
-  const examList = kind === 'exam' && examSubject ? examUnits(examSubject, data.units, exam) : [];
+  const examSplit = kind === 'exam' && examSubject ? examStudyUnits(examSubject, data.units, exam, now) : { included: [], notYet: [] };
   const n = length === 'open' ? null : length === 'custom' ? custom : Number(length);
 
   async function start() {
@@ -49,7 +51,7 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
     <div>
       <h1>Study</h1>
       <HostLine humanId="HUMAN-MUSTARD" screen="quiz" />
-      {soon.length > 0 && (
+      {(soon.length > 0 || past.length > 0) && (
         <section className="panel" aria-labelledby="soon-h">
           <h2 id="soon-h">Coming up</h2>
           <ul className="plain upcoming">
@@ -60,6 +62,24 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
               </li>
             ))}
           </ul>
+          {soon.length === 0 && <p className="muted">Nothing coming up.</p>}
+          {past.length > 0 && (
+            <details className="past-tests">
+              <summary>Past unit tests ({past.length})</summary>
+              <p className="muted small">Once a unit's test date passes, the unit counts toward its subject's midterm and final. If a test was moved, change its date and it comes back to "Coming up".</p>
+              <ul className="plain upcoming">
+                {past.map((it) => (
+                  <li key={it.unitId} className="row spread gap">
+                    <span>{it.label} <span className="muted small">· was {formatDay(it.date, now)}</span></span>
+                    <span className="row gap-sm">
+                      <button className="btn small" onClick={() => prepFor(it)}>Study for it</button>
+                      <a className="btn small ghost" href={href(`library/unit/${it.unitId}`)}>Change date</a>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <p className="muted small">Add test dates on a unit, and midterm and final dates on a subject, in the <a href={href('library')}>Library</a>.</p>
         </section>
       )}
@@ -81,7 +101,17 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
                 <label className="row gap-sm"><input type="radio" name="exam" checked={exam === 'midterm'} onChange={() => setExam('midterm')} /> Midterm{examSubject?.midtermDate ? ` (${formatDay(examSubject.midtermDate, now)})` : ''}</label>
                 <label className="row gap-sm"><input type="radio" name="exam" checked={exam === 'final'} onChange={() => setExam('final')} /> Final{examSubject?.finalDate ? ` (${formatDay(examSubject.finalDate, now)})` : ''}</label>
               </div>
-              {examSubject && <p className="muted small">Covers {examList.length ? examList.map((u) => u.name).join(', ') : 'no units yet'}. Change which units count in the <a href={href('library')}>Library</a>.</p>}
+              {examSubject && (
+                <div className="small">
+                  <p className="muted" style={{ margin: 0 }}>Covers {examSplit.included.length ? examSplit.included.map((u) => u.name).join(', ') : 'no tested units yet'}. Change which units count in the <a href={href('library')}>Library</a>.</p>
+                  {examSplit.notYet.length > 0 && (
+                    <>
+                      <p className="muted" style={{ margin: '4px 0 0' }}>Not tested yet, so not included: {examSplit.notYet.map((u) => `${u.name} (test ${formatDay(u.examDate!, now)})`).join(', ')}. They join after their test date.</p>
+                      <label className="row gap-sm"><input type="checkbox" checked={includeUpcoming} onChange={(e) => setIncludeUpcoming(e.target.checked)} /> Include them anyway</label>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
           {kind === 'subject' && (

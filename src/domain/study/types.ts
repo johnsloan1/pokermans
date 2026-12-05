@@ -97,6 +97,8 @@ export interface SessionSelection {
   subjectId?: string;
   /** kind 'exam': which of the subject's exams. */
   exam?: 'midterm' | 'final';
+  /** kind 'exam': also include units whose own test hasn't happened yet. */
+  includeUpcoming?: boolean;
   questionIds?: string[];
 }
 

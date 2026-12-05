@@ -291,3 +291,4 @@ mark { background: #ffe58a; }
 .upcoming li { padding: 6px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 .upcoming li:last-child { border-bottom: none; }
 .q-where { display: block; margin-top: 2px; }
+.past-tests { margin-top: 8px; } .past-tests summary { cursor: pointer; font-weight: 600; }

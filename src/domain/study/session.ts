@@ -1,7 +1,7 @@
 import type { Activity, Question, ReviewState, SessionSelection, StudySession, Subject, Unit } from './types';
 import { QUIZ_MODES } from './grading';
 import { isDue } from './scheduler';
-import { examUnits, interleaveBySubject } from './exams';
+import { examStudyUnits, interleaveBySubject } from './exams';
 
 export interface PoolInput {
   questions: Question[];
@@ -25,7 +25,7 @@ export function selectPool(sel: SessionSelection, activity: Activity, input: Poo
     }
     case 'exam': {
       const subj = input.subjects?.find((x) => x.id === sel.subjectId);
-      const s = new Set(subj ? examUnits(subj, input.units, sel.exam ?? 'final').map((u) => u.id) : []);
+      const s = new Set(subj ? examStudyUnits(subj, input.units, sel.exam ?? 'final', input.now, sel.includeUpcoming).included.map((u) => u.id) : []);
       qs = qs.filter((q) => s.has(q.unitId)); break;
     }
     case 'due': qs = qs.filter((q) => isDue(input.states.get(q.id), input.now)); break;

@@ -9,7 +9,7 @@ import { Back, Confirm } from '../../components/ui';
 import { QuestionEditor, parseQuestionFile, type QuestionDraft } from './QuestionEditor';
 import { parseCsv } from '../../domain/catalog/manifest';
 import type { Concept, Question, Subject, Unit } from '../../domain/study/types';
-import { isOnExam, type ExamKind } from '../../domain/study/exams';
+import { isOnExam, testPassed, type ExamKind } from '../../domain/study/exams';
 import { conceptMastery, MASTERY_LABEL } from '../../domain/study/scheduler';
 import { mockProvider } from '../../adapters/ai/mock';
 import { pagesOf } from '../../adapters/ingest';
@@ -95,7 +95,7 @@ function ExamDates({ subject, units }: { subject: Subject; units: Unit[] }) {
           <tbody>
             {units.map((u) => (
               <tr key={u.id}>
-                <td>{u.name}{u.examDate ? <span className="muted"> · test {new Date(u.examDate + 'T12:00').toLocaleDateString()}</span> : null}</td>
+                <td>{u.name}{u.examDate ? <span className="muted"> · test {new Date(u.examDate + 'T12:00').toLocaleDateString()}{testPassed(u, new Date()) ? ' (done)' : ''}</span> : null}</td>
                 <td><input type="checkbox" aria-label={`${u.name} on the midterm`} checked={isOnExam(subject, u, 'midterm')} onChange={(e) => toggle(u, 'midterm', e.target.checked)} /></td>
                 <td><input type="checkbox" aria-label={`${u.name} on the final`} checked={isOnExam(subject, u, 'final')} onChange={(e) => toggle(u, 'final', e.target.checked)} /></td>
               </tr>
@@ -103,7 +103,7 @@ function ExamDates({ subject, units }: { subject: Subject; units: Unit[] }) {
           </tbody>
         </table>
       )}
-      <p className="muted small">The final covers every unit unless you untick it. The midterm covers units tested on or before the midterm date, and units with no test date.</p>
+      <p className="muted small">The final covers every unit unless you untick it. The midterm covers units tested on or before the midterm date, and units with no test date. A unit joins midterm and final study once its own test date has passed; before that, study it for its test.</p>
       <div className="row gap">
         <a className="btn small" href={href(`study?kind=exam&subject=${subject.id}&exam=midterm&activity=review`)} aria-disabled={!count('midterm')}>Study for the midterm ({count('midterm')} unit{count('midterm') === 1 ? '' : 's'})</a>
         <a className="btn small" href={href(`study?kind=exam&subject=${subject.id}&exam=final&activity=review`)} aria-disabled={!count('final')}>Study for the final ({count('final')} unit{count('final') === 1 ? '' : 's'})</a>
