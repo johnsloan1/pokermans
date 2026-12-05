@@ -10,6 +10,8 @@
 - An app manifest (`manifest.webmanifest`, icons 192/512) and a service worker (`sw.js`) that only shows alerts and caches nothing.
 - Migration `0005_push_and_scheduled_gifts.sql` (gift send time and alert time; a table of alert subscriptions). New optional secret `VAPID_KEY`; without it, alerts are simply off.
 
+- Art: card art for Bulbasore (FM-004, FM-025), Napocalypse (FM-006) and Magiflop (FM-008, FM-029), which releases those five cards into packs and the shop (12 released cards in all). Also turnaround sheets for Napocalypse (PM-C0006-MASTER) and Magiflop (PM-C0008-MASTER), shown on the PokerDex once a player owns all of that creature's cards.
+
 ### Changed
 - Gifts now come from the game, not "from the admin": RP shows as "A gift" in the points history, and a gifted card arrives as a "Gift card" pack.
 
