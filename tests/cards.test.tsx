@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CardFront } from '../src/components/cards/CardFront';
 import { CardBack } from '../src/components/cards/CardBack';
+import { CardGrid } from '../src/components/cards/CardGrid';
+import { HiddenCard } from '../src/components/cards/HiddenCard';
+import { dexProgress } from '../src/domain/catalog/dex';
 import { buildCatalog, mergeBundle } from '../src/domain/catalog/loader';
 import { baseBundle } from '../src/domain/catalog/shipped';
 import { EDGE_CASES } from '../src/features/collection/CardGallery';
@@ -50,5 +53,44 @@ describe('card renderer', () => {
   it('the card back is identical for every card', () => {
     expect(renderToStaticMarkup(<CardBack catalog={catalog} />)).toBe(renderToStaticMarkup(<CardBack catalog={catalog} />));
     expect(renderToStaticMarkup(<CardBack catalog={catalog} />)).toContain('/art/assets/shared/card_back.jpg'); // the approved, installed back
+  });
+});
+
+describe('cards you have not found yet', () => {
+  const card = catalog.cards.get('FM-001')!;
+  const secrets = (out: string) => {
+    expect(out).toContain('Chickapu');
+    for (const leak of ['Butt Bolt', 'Also takes 30 damage', 'cards/FM', 'Common', 'Standard', 'layout-']) expect(out).not.toContain(leak);
+    expect(out).not.toMatch(/rarity-mark|type-icon/);
+  };
+  it('the shop shows only the name on the card back', () => {
+    secrets(renderToStaticMarkup(<HiddenCard card={card} catalog={catalog} />));
+  });
+  it('the binder and PokerDex show only the name on a plain silhouette, the same for every card', () => {
+    const a = renderToStaticMarkup(<HiddenCard card={card} catalog={catalog} look="silhouette" />);
+    secrets(a);
+    const b = renderToStaticMarkup(<HiddenCard card={catalog.cards.get('FM-043')!} catalog={catalog} look="silhouette" />);
+    expect(a.replace(/Chickapu/g, '')).toBe(b.replaceAll(catalog.cards.get('FM-043')!.name, ''));
+  });
+  it('a binder grid never draws or opens a card you do not own', () => {
+    const out = renderToStaticMarkup(<CardGrid items={[{ card, owned: false }, { card: catalog.cards.get('FM-022')!, owned: true, quantity: 2 }]} catalog={catalog} onOpen={() => {}} />);
+    const hidden = out.split('</li>')[0];
+    expect(hidden).not.toMatch(/Butt Bolt|cards\/FM|card-front|rarity-mark/);
+    expect(out.match(/card-button/g)).toHaveLength(1);
+    expect(out).toContain('not found yet');
+  });
+});
+
+describe('PokerDex progress', () => {
+  const cards = [...catalog.cards.values()].filter((c) => c.creatureId === card0().creatureId);
+  function card0() { return catalog.cards.get('FM-001')!; }
+  it('locked with no cards, unlocked with one, complete with all of them', () => {
+    expect(cards.length).toBeGreaterThan(1);
+    const own = (ids: string[]) => new Map(ids.map((id) => [id, { quantity: 1 }]));
+    expect(dexProgress(cards, own([]))).toMatchObject({ unlocked: false, complete: false, owned: 0 });
+    expect(dexProgress(cards, own([cards[0].cardId]))).toMatchObject({ unlocked: true, complete: false, owned: 1 });
+    expect(dexProgress(cards, own(cards.map((c) => c.cardId)))).toMatchObject({ unlocked: true, complete: true });
+    expect(dexProgress(cards, new Map([[cards[0].cardId, { quantity: 0 }]])).unlocked).toBe(false);
+    expect(dexProgress([], own([])).complete).toBe(false);
   });
 });

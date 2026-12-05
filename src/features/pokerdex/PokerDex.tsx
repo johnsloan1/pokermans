@@ -8,14 +8,21 @@ import { typeInfo } from '../../domain/catalog/registries';
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
 import { TypeIcon } from '../../components/cards/TypeIcon';
 import { PlaceholderArt } from '../../components/cards/parts';
-import { CardGrid } from '../../components/cards/CardGrid';
+import { CardFront } from '../../components/cards/CardFront';
+import { HiddenCard } from '../../components/cards/HiddenCard';
+import { dexProgress } from '../../domain/catalog/dex';
 import { CardInspect } from '../../components/cards/CardInspect';
 import { HostLine } from '../../components/Host';
 import { Back } from '../../components/ui';
 
-/** Lore is never locked by ownership. `inspirationInternal` is internal and not shown. */
+/**
+ * Entries unlock as you collect. Locked (no card of it yet): only the name and type
+ * icon. Unlocked: its facts and lore, and its cards (ones you don't have stay face
+ * down). Concept art and reference sheets: only once you have every one of its cards.
+ * `inspirationInternal` is internal and never shown.
+ */
 export function PokerDex({ creatureId }: { creatureId?: string }) {
-  const { catalog, mode, settings } = useApp();
+  const { catalog, mode } = useApp();
   const owned = useData((d) => loadOwnership(d, mode), [mode]);
   const [open, setOpen] = useState<CardDefinition | null>(null);
   const creatures = [...catalog.creatures.values()].sort((a, b) => a.creatureId.localeCompare(b.creatureId));
@@ -24,16 +31,33 @@ export function PokerDex({ creatureId }: { creatureId?: string }) {
     const c = catalog.creatures.get(creatureId);
     if (!c) return <div className="panel"><Back to="pokerdex" label="PokerDex" /><p>Unknown creature.</p></div>;
     const cards = cardsForCreature(catalog, c.creatureId);
+    if (!owned) return null;
+    const prog = dexProgress(cards, owned);
+    if (!prog.unlocked) {
+      return (
+        <div>
+          <Back to="pokerdex" label="PokerDex" />
+          <h1>{c.name} <TypeIcon typeId={c.typeId} size="1.1em" catalog={catalog} /></h1>
+          <p className="panel">Not discovered yet. Collect any {c.name} card, from a pack, the shop or a prize, to unlock this entry.</p>
+        </div>
+      );
+    }
     return (
       <div>
         <Back to="pokerdex" label="PokerDex" />
         <h1>{c.name} <TypeIcon typeId={c.typeId} size="1.1em" catalog={catalog} /></h1>
         <div className="grid-2">
           <div className="panel" style={{ ['--type-color' as string]: typeInfo(c.typeId).color }}>
-            <div className="dex-art"><AssetImage catalog={catalog} assetId={c.refAssetId} alt={`${c.name} reference art`} fallback={<PlaceholderArt label={c.name} sub={c.refAssetId ?? 'master art pending'} />} /></div>
-            {[...catalog.assets.values()].filter((a) => a.creature_id === c.creatureId && (a.role === 'expressions' || a.role === 'power_sequence')).map((a) => (
-              <DexSheet key={a.asset_id} catalog={catalog} assetId={a.asset_id} label={`${c.name}: ${a.role === 'expressions' ? 'expressions' : 'power sequence'}`} />
-            ))}
+            {prog.complete ? (
+              <>
+                <div className="dex-art"><AssetImage catalog={catalog} assetId={c.refAssetId} alt={`${c.name} reference art`} fallback={<PlaceholderArt label={c.name} sub={c.refAssetId ?? 'master art pending'} />} /></div>
+                {[...catalog.assets.values()].filter((a) => a.creature_id === c.creatureId && (a.role === 'expressions' || a.role === 'power_sequence')).map((a) => (
+                  <DexSheet key={a.asset_id} catalog={catalog} assetId={a.asset_id} label={`${c.name}: ${a.role === 'expressions' ? 'expressions' : 'power sequence'}`} />
+                ))}
+              </>
+            ) : (
+              <div className="dex-locked-art"><p><strong>Concept art locked</strong></p><p className="small">Collect all {prog.total} {c.name} cards to reveal it. You have {prog.owned} of {prog.total}.</p></div>
+            )}
           </div>
           <div className="panel">
             <dl className="facts">
@@ -49,7 +73,12 @@ export function PokerDex({ creatureId }: { creatureId?: string }) {
           </div>
         </div>
         <h2>Cards featuring {c.name}</h2>
-        {owned && <CardGrid items={cards.map((card) => ({ card, quantity: owned.get(card.cardId)?.quantity, owned: !!owned.get(card.cardId)?.quantity }))} catalog={catalog} onOpen={setOpen} hideUnownedArt={!settings.showUnownedArt} />}
+        <ul className="card-grid">
+          {cards.map((card) => {
+            const q = owned.get(card.cardId)?.quantity ?? 0;
+            return <li key={card.cardId}>{q ? <button className="card-button" onClick={() => setOpen(card)} aria-label={`Inspect ${card.name}`}><CardFront card={card} catalog={catalog} /></button> : <HiddenCard card={card} catalog={catalog} look="silhouette" />}<div className="card-caption"><span>{card.cardId}</span>{q ? (q > 1 ? <span className="qty">×{q}</span> : null) : <span className="muted">not found yet</span>}</div></li>;
+          })}
+        </ul>
         {open && <CardInspect card={open} catalog={catalog} owned={owned?.get(open.cardId)?.quantity ?? 0} onClose={() => setOpen(null)} />}
       </div>
     );
@@ -61,14 +90,18 @@ export function PokerDex({ creatureId }: { creatureId?: string }) {
       <HostLine humanId="HUMAN-OATS" screen="pokerdex" />
       <ul className="grid-3" style={{ listStyle: 'none', padding: 0 }}>
         {creatures.map((c) => {
-          const n = cardsForCreature(catalog, c.creatureId).filter((k) => owned?.get(k.cardId)?.quantity).length;
+          const prog = owned ? dexProgress(cardsForCreature(catalog, c.creatureId), owned) : null;
           return (
-            <li key={c.creatureId} className="panel panel-tight">
+            <li key={c.creatureId} className={`panel panel-tight ${prog?.unlocked ? '' : 'dex-locked'}`}>
               <a href={href(`pokerdex/${c.creatureId}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
                 <div className="row gap"><TypeIcon typeId={c.typeId} size="1.5em" catalog={catalog} /><strong>{c.name}</strong></div>
-                <div className="small muted">{c.creatureId.replace('PM-C', '#')} · {c.species}</div>
-                <div className="small">{c.drawback}</div>
-                <div className="small muted">{n} card(s) owned</div>
+                {prog?.unlocked ? (
+                  <>
+                    <div className="small muted">{c.creatureId.replace('PM-C', '#')} · {c.species}</div>
+                    <div className="small">{c.drawback}</div>
+                    <div className="small muted">{prog.owned} of {prog.total} cards{prog.complete ? ' · complete' : ''}</div>
+                  </>
+                ) : <div className="small muted">Not discovered yet</div>}
               </a>
             </li>
           );

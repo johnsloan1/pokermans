@@ -9,7 +9,10 @@
 - **Short-answer questions are optional.** Quiz and Adaptive review leave out questions where you type a short answer; a checkbox on the Study page ("Also ask the N short-answer questions") adds them back. Flashcards and Multiple choice still use them (nothing is typed there), and "retry missed" keeps exactly the questions you missed.
 - **Flashcards: rating is the last step.** After "I knew it", "Unsure" or "Missed it" the next card comes up straight away; the extra "Next" button is gone. Points still count (shown in the sidebar total).
 - The on-device generator says "What is osmosis?" rather than "What are osmosis?".
-- **Shop: "Pick a specific card"** shows cards you don't have face down, with only the character's name, rarity and kind (standard, holo, illustration rare). A card is revealed once it's yours, from a purchase, a pack or a gift.
+- **Nothing of a card shows until it's yours** (from a purchase, a pack or a prize).
+  - Shop, "Pick a specific card": cards you don't have are face down with only the character's name. No rarity, kind or text, also in the purchase confirmation.
+  - Binder: cards you don't have show only the name on a plain silhouette (the same shape for every card) and can't be opened. Rarity, format and species filters and the rarity sort only look at cards you own, so they can't hint at a missing card. The "Silhouettes for missing" checkbox and the renderer-test-gallery link are gone.
+- **PokerDex entries unlock as you collect.** Until you have any card of a creature, its entry shows only its name and type icon. One card unlocks its facts, lore and cards; cards you don't have stay hidden silhouettes. The concept art and reference sheets appear only once you have all of its cards (it shows "You have 2 of 3").
 
 ### Docs
 - Full-art (illustration rare) text-safe zones, measured on the live card layout, added to `docs/spec/CARD_DESIGN_STANDARD.md` and `docs/ART_WORKFLOW.md`, and logged for the art pipeline in the production log. The subject belongs in the 17–60% band; the top 16% and bottom 38% hold card text. New full-art illustrations only; existing ones unchanged for now.

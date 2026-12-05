@@ -306,5 +306,10 @@ mark { background: #ffe58a; }
 /* Shop: cards not owned yet stay face down */
 .hidden-card { position: relative; }
 .hidden-card-label { position: absolute; left: 6%; right: 6%; bottom: 8%; display: grid; gap: 2px; text-align: center; padding: 8px 6px; border-radius: 10px; background: rgba(20, 16, 40, 0.78); color: #fff; }
-.hidden-card-label .rarity-mark { color: #fff; }
-.hidden-card-label .muted-light { opacity: 0.8; }
+.mystery-card { aspect-ratio: 63 / 88; border-radius: 4.5% / 3.2%; background: linear-gradient(160deg, #3b3560, #1d1934); border: 3px solid #4a4470; display: grid; place-items: center; }
+.mystery-card svg { width: 62%; fill: rgba(255, 255, 255, 0.14); }
+.mystery-card text { fill: rgba(255, 255, 255, 0.55); }
+
+/* PokerDex: locked entries */
+.dex-locked { opacity: 0.75; }
+.dex-locked-art { min-height: 220px; display: grid; place-content: center; text-align: center; border: 2px dashed #d8cfb0; border-radius: 12px; padding: 16px; }

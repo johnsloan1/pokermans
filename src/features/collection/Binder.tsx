@@ -12,7 +12,7 @@ import { HostLine } from '../../components/Host';
 import { Confirm } from '../../components/ui';
 
 export function Binder() {
-  const { db, catalog, mode, settings, updateSettings, refresh, toast, currency } = useApp();
+  const { db, catalog, mode, refresh, toast, currency } = useApp();
   const owned = useData((d) => loadOwnership(d, mode), [mode]);
   const [set, setSet] = useState('all');
   const [type, setType] = useState('all');
@@ -26,11 +26,15 @@ export function Binder() {
 
   const all = useMemo(() => [...catalog.cards.values()], [catalog]);
   if (!owned) return null;
+  // Cards you haven't found stay secret: rarity, format and species filters and the
+  // rarity sort only see cards you own, so they can't hint at what a missing card is.
+  const has = (c: CardDefinition) => !!owned.get(c.cardId)?.quantity;
+  const rank = (c: CardDefinition) => (has(c) ? rarityInfo(c.rarity).order : -1);
   const items = all
-    .filter((c) => (set === 'all' || c.setId === set) && (type === 'all' || c.typeId === type) && (rarity === 'all' || c.rarity === rarity) && (format === 'all' || c.format === format))
-    .filter((c) => !q || `${c.name} ${c.cardId} ${c.species ?? ''}`.toLowerCase().includes(q.toLowerCase()))
+    .filter((c) => (set === 'all' || c.setId === set) && (type === 'all' || c.typeId === type) && (rarity === 'all' || (has(c) && c.rarity === rarity)) && (format === 'all' || (has(c) && c.format === format)))
+    .filter((c) => !q || `${c.name} ${c.cardId} ${has(c) ? c.species ?? '' : ''}`.toLowerCase().includes(q.toLowerCase()))
     .filter((c) => { const o = owned.get(c.cardId); return show === 'all' || (show === 'owned' ? !!o?.quantity : show === 'missing' ? !o?.quantity : !!o?.favorite); })
-    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'rarity' ? rarityInfo(b.rarity).order - rarityInfo(a.rarity).order || a.cardId.localeCompare(b.cardId) : a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber)
+    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'rarity' ? rank(b) - rank(a) || a.cardId.localeCompare(b.cardId) : a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber)
     .map((card) => { const o = owned.get(card.cardId); return { card, quantity: o?.quantity, favorite: o?.favorite, owned: !!o?.quantity }; });
 
   const sets = [...catalog.sets.values()];
@@ -60,10 +64,9 @@ export function Binder() {
         <div><label htmlFor="bf-rar">Rarity</label><select id="bf-rar" value={rarity} onChange={(e) => setRarity(e.target.value)}><option value="all">All rarities</option>{Object.keys(registries.rarities).map((r) => <option key={r} value={r}>{rarityInfo(r).label}</option>)}</select></div>
         <div><label htmlFor="bf-fmt">Format</label><select id="bf-fmt" value={format} onChange={(e) => setFormat(e.target.value)}><option value="all">All formats</option>{Object.keys(registries.formats).map((f) => <option key={f} value={f}>{formatInfo(f).label}</option>)}</select></div>
         <div><label htmlFor="bf-sort">Sort</label><select id="bf-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="number">Set number</option><option value="name">Name</option><option value="rarity">Rarity</option></select></div>
-        <label className="row gap" style={{ fontWeight: 500 }}><input type="checkbox" checked={!settings.showUnownedArt} onChange={(e) => updateSettings({ showUnownedArt: !e.target.checked })} /> Silhouettes for missing</label>
       </section>
-      <p className="muted small">{items.length} card(s). <a href={href('gallery')}>Renderer test gallery</a></p>
-      <CardGrid items={items} catalog={catalog} onOpen={setOpen} hideUnownedArt={!settings.showUnownedArt} />
+      <p className="muted small">{items.length} card(s). Cards you haven't found yet show only their name until a pack, prize or the shop gives them to you.</p>
+      <CardGrid items={items} catalog={catalog} onOpen={setOpen} />
 
       {open && (
         <CardInspect card={open} catalog={catalog} owned={openOwn?.quantity ?? 0} onClose={() => setOpen(null)} actions={
