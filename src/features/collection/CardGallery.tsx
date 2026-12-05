@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useApp } from '../../app/store';
 import type { CardDefinition } from '../../domain/catalog/types';
 import { CardFront } from '../../components/cards/CardFront';
-import { CardBack } from '../../components/cards/CardBack';
+import { CardBack, CARD_BACK_ASSET_ID } from '../../components/cards/CardBack';
+import { isArtApproved } from '../../domain/catalog/registries';
 import { CardInspect } from '../../components/cards/CardInspect';
 import { Back } from '../../components/ui';
 
@@ -29,7 +30,7 @@ export function CardGallery() {
       <h2>Catalog samples</h2>
       <ul className="row gap-lg" style={{ listStyle: 'none', padding: 0, alignItems: 'flex-start' }}>
         {samples.map((c) => <li key={c.cardId} style={{ width }}><button className="card-button" onClick={() => setOpen(c)} aria-label={`Inspect ${c.name}`}><CardFront card={c} catalog={catalog} /></button><p className="small">{c.cardId} · {c.format}</p></li>)}
-        <li style={{ width }}><CardBack catalog={catalog} /><p className="small">Universal back (placeholder)</p></li>
+        <li style={{ width }}><CardBack catalog={catalog} /><p className="small">Universal back{isArtApproved(catalog.assets.get(CARD_BACK_ASSET_ID)?.status ?? "") ? "" : " (placeholder)"}</p></li>
       </ul>
       <h2>Edge cases (synthetic)</h2>
       <ul className="row gap-lg" style={{ listStyle: 'none', padding: 0, alignItems: 'flex-start' }}>

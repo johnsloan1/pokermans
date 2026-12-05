@@ -67,12 +67,15 @@ Matching never guesses between candidates. Recognised names:
 | `expressions`, `power_sequence` | PokerDex creature page, only once installed | 3:2 |
 | `portrait` | host speech panels | 1:1 |
 | `logo` (`SHARED-LOGO`) | app header (replaces the text wordmark) | flexible |
-| `icon` (`SHARED-QUESTIONABALL`) | not used in the UI yet | 1:1 |
+| `icon` (`SHARED-QUESTIONABALL`) | beside the question counter in study sessions; the browser tab icon and iPhone home-screen icon are made from it (`public/icons/`, regenerate by hand if the ball changes) | 1:1 |
+| `environment` (`ENV-*`) | full-window background behind the page, under a cream wash: Trainer HQ on Headquarters; Research Lab on library, import, sources, PokerDex; Training Grounds on study, sessions, results, progress, challenges. Hidden in high-contrast mode and, with Plain study on, on study screens | 16:9 |
 
 Cards keep live text, stats and frames: art is never baked with text (CARD_DESIGN_STANDARD). Foil is a CSS overlay.
 
 ## Notes
 
+- **Opaque art ships as JPEG.** Backgrounds and the card back are delivered as multi-megabyte PNGs; they are converted to high-quality JPEG (about 0.6–0.75 MB) before installing so pages load fast on phones. The installer follows the real format and updates the manifest path. The original PNGs stay in the Dropbox `Installed` folder. Art with transparency (logo, QuestionaBall, sprites) stays PNG.
+- **Environment backgrounds** (`ENV-*`) are not in the supplied manifest either; they are in the supplement file.
 - **Host portraits** are not in the supplied manifest. The build added them in `src/content/catalog/ASSET_MANIFEST.supplement.csv` (same columns), so the supplied file keeps its 136 rows and IDs.
 - `PM-C0001-CONCEPT` / `docs/reference/chickapu_canonical_concept.png` is **reference only**. The pipeline refuses to install it as game art.
 - For a new expansion, put asset rows in the bundle's `assets` array (same column names as the CSV).

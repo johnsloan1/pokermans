@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 — 2026-12-05
+
+### Added
+- Approved art from the art session: the PokerMans logo (header), the universal card back, the QuestionaBall icon, and three environment backgrounds (Trainer HQ, Research Lab, Training Grounds).
+- Screens now sit in an environment by area, under a light wash so text stays readable. Hidden in high-contrast mode, and on study screens with Plain study on.
+- The QuestionaBall appears in study sessions and is the browser tab and iPhone home-screen icon.
+
+### Changed
+- Backgrounds and the card back are served as JPEG (the PNG masters were 2.8–3.4 MB each). Manifest rows for the backgrounds are in `ASSET_MANIFEST.supplement.csv` (147 asset rows in total).
+
 ## 0.4.0 — 2026-12-04
 
 ### Added

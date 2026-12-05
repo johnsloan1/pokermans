@@ -51,6 +51,12 @@ h3 { font-size: 1.05rem; }
 .nav .prominent[aria-current='page'] { background: #f1cd62; color: var(--brand); }
 .nav-ico { width: 1.4em; text-align: center; }
 .balance-pill { margin: 16px 6px 0; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); font-size: 0.9rem; }
+/* Environment art behind the page (see Scene in App.tsx). The cream wash keeps text on it readable. */
+.scene { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; pointer-events: none; }
+.scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(246, 241, 228, 0.55), rgba(246, 241, 228, 0.8) 55%); }
+:root[data-contrast='high'] .scene { display: none; }
+.shell { position: relative; z-index: 0; }
+.qball { width: 1.5em; height: 1.5em; vertical-align: -0.4em; margin-right: 0.35em; display: inline-block; }
 main { padding: 20px clamp(12px, 3vw, 36px) 96px; max-width: 1200px; width: 100%; outline: none; }
 .topbar { display: none; }
 .mobile-tabs { display: none; }

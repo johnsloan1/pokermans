@@ -125,9 +125,9 @@ PM-C0021-POWER,power_sequence,assets/creatures/PM-C0021/power_sequence_v1.png,3:
 FM-021-ART,card_art,assets/cards/FM/FM-021.webp,5:3,1800,1080,PM-C0021,FM-021,planned,0,,Heroic hilltop facing distant mountains.
 FM-042-ART,card_art,assets/cards/FM/FM-042.webp,5:3,1800,1080,PM-C0021,FM-042,planned,0,,Huge energy storm while hovering six inches above ground.
 FM-063-ART,card_art,assets/cards/FM/FM-063.webp,63:88,1260,1760,PM-C0021,FM-063,planned,0,,"Safety harness, helmet and pads for stepladder."
-SHARED-BACK,card_back,assets/shared/card_back.png,63:88,1260,1760,,,planned,0,,
-SHARED-LOGO,logo,assets/shared/pokermans_logo.svg,flexible,,,,,planned,0,,
-SHARED-QUESTIONABALL,icon,assets/shared/questionaball.svg,1:1,,,,,planned,0,,
+SHARED-BACK,card_back,assets/shared/card_back.jpg,63:88,1260,1760,,,approved,1,,
+SHARED-LOGO,logo,assets/shared/pokermans_logo.png,flexible,,,,,approved,1,,
+SHARED-QUESTIONABALL,icon,assets/shared/questionaball.png,1:1,,,,,approved,1,,
 FM-PACK-001,pack_art,assets/packs/FM/FM-PACK-001.webp,2:3,1200,1800,PM-C0001,,planned,0,,
 FM-PACK-002,pack_art,assets/packs/FM/FM-PACK-002.webp,2:3,1200,1800,PM-C0002,,planned,0,,
 FM-PACK-003,pack_art,assets/packs/FM/FM-PACK-003.webp,2:3,1200,1800,PM-C0003,,planned,0,,

@@ -46,6 +46,6 @@ describe('card renderer', () => {
   });
   it('the card back is identical for every card', () => {
     expect(renderToStaticMarkup(<CardBack catalog={catalog} />)).toBe(renderToStaticMarkup(<CardBack catalog={catalog} />));
-    expect(renderToStaticMarkup(<CardBack catalog={catalog} />)).toContain('PokerMans');
+    expect(renderToStaticMarkup(<CardBack catalog={catalog} />)).toContain('/art/assets/shared/card_back.jpg'); // the approved, installed back
   });
 });

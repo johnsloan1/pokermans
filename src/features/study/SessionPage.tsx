@@ -11,11 +11,12 @@ import type { SourcePage } from '../../domain/sources/types';
 import { Modal } from '../../components/cards/CardInspect';
 import { chickapuLine } from '../../components/Host';
 import { useSound } from '../../components/ui';
+import { AssetImage } from '../../components/art';
 
 type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
 
 export function SessionPage({ sessionId }: { sessionId: string }) {
-  const { db, refresh, settings, toast } = useApp();
+  const { db, refresh, settings, toast, catalog } = useApp();
   const sound = useSound();
   const [session, setSession] = useState<StudySession | null | undefined>();
   const [q, setQ] = useState<Question | null | undefined>(undefined); // undefined = loading, null = missing
@@ -109,7 +110,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   return (
     <div className="study-card">
       <div className="row spread">
-        <span className="small muted">{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}</span>
+        <span className="small muted"><AssetImage catalog={catalog} assetId="SHARED-QUESTIONABALL" alt="" className="qball" eager fallback={null} />{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}</span>
         <div className="row gap">
           <button className="btn ghost" onClick={() => navigate('')}>Pause</button>
           <button className="btn" onClick={finish}>End session</button>

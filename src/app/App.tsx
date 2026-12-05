@@ -19,12 +19,28 @@ import { SettingsPage } from '../features/settings/SettingsPage';
 import { ContentPage } from '../features/settings/ContentPage';
 import { CardGallery } from '../features/collection/CardGallery';
 import { ArtStudio } from '../features/settings/ArtStudio';
-import { AssetImage } from '../components/art';
+import { AssetImage, useAssetSrc } from '../components/art';
+import type { Catalog } from '../domain/catalog/types';
 
 /** Approved logo art if installed, else the text wordmark. */
 function Logo() {
   const { catalog } = useApp();
   return <AssetImage catalog={catalog} assetId="SHARED-LOGO" alt="PokerMans" className="logo-img" eager fallback={<>Poker<span>Mans</span></>} />;
+}
+
+/** Which environment background each area of the game sits in. */
+const SCENES: Record<string, string> = {
+  '': 'ENV-TRAINER-HQ',
+  library: 'ENV-RESEARCH-LAB', source: 'ENV-RESEARCH-LAB', review: 'ENV-RESEARCH-LAB', import: 'ENV-RESEARCH-LAB', pokerdex: 'ENV-RESEARCH-LAB', content: 'ENV-RESEARCH-LAB',
+  study: 'ENV-TRAINING-GROUNDS', session: 'ENV-TRAINING-GROUNDS', results: 'ENV-TRAINING-GROUNDS', challenges: 'ENV-TRAINING-GROUNDS', progress: 'ENV-TRAINING-GROUNDS',
+};
+const STUDY_AREAS = new Set(['study', 'session', 'results']);
+
+/** Full-window background art behind the page, washed out so text stays readable. Nothing shows until the art is approved. */
+function Scene({ catalog, area, plain }: { catalog: Catalog; area: string; plain: boolean }) {
+  const src = useAssetSrc(catalog, plain && STUDY_AREAS.has(area) ? null : SCENES[area]);
+  if (!src) return null;
+  return <div className="scene" aria-hidden="true" style={{ backgroundImage: `url("${src.url}")` }} />;
 }
 
 const SYNC_LABEL: Record<string, string> = { idle: 'Saved online', saving: 'Saving…', saved: 'Saved online', offline: 'Offline: saved on this device', error: "Couldn't save online yet" };
@@ -75,7 +91,7 @@ const MOBILE_MAIN = ['', 'study', 'import', 'binder'];
 
 export function App() {
   const route = useRoute();
-  const { balance, settings, currency } = useApp();
+  const { balance, settings, currency, catalog } = useApp();
   const [menu, setMenu] = useState(false);
   const top = route.path[0] ?? '';
   const isCurrent = (m: string[]) => m.includes(top);
@@ -106,6 +122,7 @@ export function App() {
 
   return (
     <div className={`shell ${settings.plainStudy ? 'plain-study' : ''}`}>
+      <Scene catalog={catalog} area={top} plain={settings.plainStudy} />
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <nav className="sidebar" aria-label="Main">
         <a className="logo" href={href('')}><Logo /></a>
