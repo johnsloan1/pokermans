@@ -10,6 +10,7 @@
   - Pages that are mostly a picture with only a scrap of text (a scanned PDF page with just a page number, a picture slide) are now read too.
 - **Reports Claude can't fix come to you.** If a reported question can't go back to Claude (Claude is off or out of budget, the question was edited, or there's no page to check it against), or Claude's rewrite fails the automatic check, the report goes to the new admin **Inbox**. It shows the question, its answer, the reason, and why Claude couldn't handle it. Questions players wrote themselves stay with them. Only that question is sent, never the page.
 - **Feedback button** under the player's name in the sidebar. Players type an idea or problem (up to 2,000 characters) and it goes to the admin Inbox with their name. Limit: 20 messages per player a day. Inbox items can be marked done or deleted, and are removed with the player.
+- Art: Charblunder's turnaround sheet (PM-C0002-MASTER, owner-approved). It shows on Charblunder's PokerDex entry once a player owns all three Charblunder cards.
 - New table: `migrations/0003_inbox.sql`. Apply it to the live database before deploying this version.
 
 ### Changed

@@ -5,7 +5,7 @@ PM-C0001-POWER,power_sequence,assets/creatures/PM-C0001/power_sequence_v1.png,3:
 FM-001-ART,card_art,assets/cards/FM/FM-001.webp,5:3,1800,1080,PM-C0001,FM-001,approved,1,,"Confident wings spread in sunny meadow, sparks near tail."
 FM-022-ART,card_art,assets/cards/FM/FM-022.webp,5:3,1800,1080,PM-C0001,FM-022,approved,1,,Rear lightning erupts; feathers stand on end and eyes widen.
 FM-043-ART,card_art,assets/cards/FM/FM-043.webp,63:88,1260,1760,PM-C0001,FM-043,approved,1,,"Proud amid scorch marks, smoke rising from head."
-PM-C0002-MASTER,master,assets/creatures/PM-C0002/master_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Approve master before derivative artwork.
+PM-C0002-MASTER,master,assets/creatures/PM-C0002/master_v1.png,3:2,1800,1200,PM-C0002,,approved,1,,Approve master before derivative artwork.
 PM-C0002-EXPRESSIONS,expressions,assets/creatures/PM-C0002/expressions_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
 PM-C0002-POWER,power_sequence,assets/creatures/PM-C0002/power_sequence_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
 FM-002-ART,card_art,assets/cards/FM/FM-002.webp,5:3,1800,1080,PM-C0002,FM-002,approved,1,,Examines own tail beside campfire.
