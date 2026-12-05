@@ -3,8 +3,8 @@ PM-C0001-MASTER,master,assets/creatures/PM-C0001/master_v1.png,3:2,1800,1200,PM-
 PM-C0001-EXPRESSIONS,expressions,assets/creatures/PM-C0001/expressions_v1.png,3:2,1800,1200,PM-C0001,,approved,1,,Use approved master.
 PM-C0001-POWER,power_sequence,assets/creatures/PM-C0001/power_sequence_v1.png,3:2,1800,1200,PM-C0001,,approved,1,,Use approved master.
 FM-001-ART,card_art,assets/cards/FM/FM-001.webp,5:3,1800,1080,PM-C0001,FM-001,approved,1,,"Confident wings spread in sunny meadow, sparks near tail."
-FM-022-ART,card_art,assets/cards/FM/FM-022.webp,5:3,1800,1080,PM-C0001,FM-022,planned,0,,Rear lightning erupts; feathers stand on end and eyes widen.
-FM-043-ART,card_art,assets/cards/FM/FM-043.webp,63:88,1260,1760,PM-C0001,FM-043,planned,0,,"Proud amid scorch marks, smoke rising from head."
+FM-022-ART,card_art,assets/cards/FM/FM-022.webp,5:3,1800,1080,PM-C0001,FM-022,approved,1,,Rear lightning erupts; feathers stand on end and eyes widen.
+FM-043-ART,card_art,assets/cards/FM/FM-043.webp,63:88,1260,1760,PM-C0001,FM-043,approved,1,,"Proud amid scorch marks, smoke rising from head."
 PM-C0002-MASTER,master,assets/creatures/PM-C0002/master_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Approve master before derivative artwork.
 PM-C0002-EXPRESSIONS,expressions,assets/creatures/PM-C0002/expressions_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
 PM-C0002-POWER,power_sequence,assets/creatures/PM-C0002/power_sequence_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
