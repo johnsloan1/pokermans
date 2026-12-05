@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 — 2026-12-05
+
+### Added
+- Card Emporium background on Packs & Shop, and the Pack Opening stage (with a lighter wash) behind pack reveals.
+- Research Points coin beside point amounts (sidebar, phone top bar, shop, study rewards).
+- Illustrated nav icons for Headquarters, Study and Packs & Shop (sidebar, phone tab bar, More menu).
+- 6 manifest rows in `ASSET_MANIFEST.supplement.csv` (153 asset rows in total).
+
 ## 0.4.1 — 2026-12-05
 
 ### Added

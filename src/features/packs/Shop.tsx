@@ -9,7 +9,7 @@ import { rarityInfo } from '../../domain/catalog/registries';
 import { cardsInSet } from '../../domain/catalog/loader';
 import type { CardDefinition } from '../../domain/catalog/types';
 import { HostLine } from '../../components/Host';
-import { Confirm } from '../../components/ui';
+import { Confirm, RpCoin } from '../../components/ui';
 import { CardFront } from '../../components/cards/CardFront';
 import { PackWrapper } from '../../components/cards/PackWrapper';
 
@@ -29,7 +29,7 @@ export function Shop() {
       {settings.demoMode
         ? <p className="notice"><span className="chip demo">DEMO</span> All cards are still <em>planned</em> (art not approved), so demo mode lets you collect them to test the shop. Demo cards are kept in a separate demo inventory. Points are real points you earned.</p>
         : <p className="notice info">Only released cards can be collected. None are released yet; turn on demo mode in Settings to try the shop with planned cards.</p>}
-      <p><strong>{balance.balance} {currency.short}</strong> to spend. Points never expire. Nothing here is time-limited.</p>
+      <p><strong><RpCoin />{balance.balance} {currency.short}</strong> to spend. Points never expire. Nothing here is time-limited.</p>
 
       {unopened.length > 0 && (
         <section className="panel">

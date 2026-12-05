@@ -10,7 +10,7 @@ import type { LedgerEntry } from '../../domain/economy/rewards';
 import type { SourcePage } from '../../domain/sources/types';
 import { Modal } from '../../components/cards/CardInspect';
 import { chickapuLine } from '../../components/Host';
-import { useSound } from '../../components/ui';
+import { RpCoin, useSound } from '../../components/ui';
 import { AssetImage } from '../../components/art';
 
 type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
@@ -105,7 +105,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   }
 
   const reward = last && !settings.hideRewards && last.granted.length > 0
-    ? <span className="reward-tick">+{last.granted.reduce((s, g) => s + g.delta, 0)} {last.granted.map((g) => g.label).join(', ')}</span> : null;
+    ? <span className="reward-tick"><RpCoin />+{last.granted.reduce((s, g) => s + g.delta, 0)} {last.granted.map((g) => g.label).join(', ')}</span> : null;
 
   return (
     <div className="study-card">

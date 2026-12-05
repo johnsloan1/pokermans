@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Modal } from './cards/CardInspect';
 import { useApp } from '../app/store';
+import { AssetImage } from './art';
 
 export function Confirm({ title, children, confirmLabel = 'Confirm', danger = false, onConfirm, onClose }: { title: string; children: ReactNode; confirmLabel?: string; danger?: boolean; onConfirm: () => Promise<void> | void; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -24,7 +25,13 @@ export function Confirm({ title, children, confirmLabel = 'Confirm', danger = fa
 
 export function Points({ n, signed = false }: { n: number; signed?: boolean }) {
   const { currency } = useApp();
-  return <span>{signed && n > 0 ? '+' : ''}{n} {currency.short}</span>;
+  return <span><RpCoin />{signed && n > 0 ? '+' : ''}{n} {currency.short}</span>;
+}
+
+/** The Research Points coin (decorative; the amount and label stay as text). Nothing shows until the art is approved. */
+export function RpCoin() {
+  const { catalog } = useApp();
+  return <AssetImage catalog={catalog} assetId="UI-ICON-RESEARCH-POINTS" alt="" className="rp-coin" eager fallback={null} />;
 }
 
 export function Back({ to, label }: { to: string; label: string }) {

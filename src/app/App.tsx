@@ -20,6 +20,7 @@ import { ContentPage } from '../features/settings/ContentPage';
 import { CardGallery } from '../features/collection/CardGallery';
 import { ArtStudio } from '../features/settings/ArtStudio';
 import { AssetImage, useAssetSrc } from '../components/art';
+import { RpCoin } from '../components/ui';
 import type { Catalog } from '../domain/catalog/types';
 
 /** Approved logo art if installed, else the text wordmark. */
@@ -32,6 +33,7 @@ function Logo() {
 const SCENES: Record<string, string> = {
   '': 'ENV-TRAINER-HQ',
   library: 'ENV-RESEARCH-LAB', source: 'ENV-RESEARCH-LAB', review: 'ENV-RESEARCH-LAB', import: 'ENV-RESEARCH-LAB', pokerdex: 'ENV-RESEARCH-LAB', content: 'ENV-RESEARCH-LAB',
+  shop: 'ENV-CARD-EMPORIUM', pack: 'ENV-PACK-OPENING',
   study: 'ENV-TRAINING-GROUNDS', session: 'ENV-TRAINING-GROUNDS', results: 'ENV-TRAINING-GROUNDS', challenges: 'ENV-TRAINING-GROUNDS', progress: 'ENV-TRAINING-GROUNDS',
 };
 const STUDY_AREAS = new Set(['study', 'session', 'results']);
@@ -40,7 +42,7 @@ const STUDY_AREAS = new Set(['study', 'session', 'results']);
 function Scene({ catalog, area, plain }: { catalog: Catalog; area: string; plain: boolean }) {
   const src = useAssetSrc(catalog, plain && STUDY_AREAS.has(area) ? null : SCENES[area]);
   if (!src) return null;
-  return <div className="scene" aria-hidden="true" style={{ backgroundImage: `url("${src.url}")` }} />;
+  return <div className={`scene scene-${area || "home"}`} aria-hidden="true" style={{ backgroundImage: `url("${src.url}")` }} />;
 }
 
 const SYNC_LABEL: Record<string, string> = { idle: 'Saved online', saving: 'Saving…', saved: 'Saved online', offline: 'Offline: saved on this device', error: "Couldn't save online yet" };
@@ -75,12 +77,17 @@ function AccountBox() {
   );
 }
 
-const NAV: { to: string; label: string; ico: string; prominent?: boolean; match: string[] }[] = [
-  { to: '', label: 'Headquarters', ico: '⌂', match: [''] },
+/** Nav icon art if approved, else the text symbol. */
+function NavIcon({ catalog, art, ico }: { catalog: Catalog; art?: string; ico: string }) {
+  return <AssetImage catalog={catalog} assetId={art} alt="" className="nav-img" eager fallback={ico} />;
+}
+
+const NAV: { to: string; label: string; ico: string; art?: string; prominent?: boolean; match: string[] }[] = [
+  { to: '', label: 'Headquarters', ico: '⌂', art: 'UI-ICON-NAV-HOME', match: [''] },
   { to: 'import', label: 'Scan / Import', ico: '⇪', prominent: true, match: ['import'] },
-  { to: 'study', label: 'Study', ico: '✎', prominent: true, match: ['study', 'session', 'results'] },
+  { to: 'study', label: 'Study', ico: '✎', art: 'UI-ICON-NAV-STUDY', prominent: true, match: ['study', 'session', 'results'] },
   { to: 'library', label: 'Library / Lab', ico: '▤', match: ['library', 'source', 'review'] },
-  { to: 'shop', label: 'Packs & Shop', ico: '◈', match: ['shop', 'pack'] },
+  { to: 'shop', label: 'Packs & Shop', ico: '◈', art: 'UI-ICON-NAV-SHOP', match: ['shop', 'pack'] },
   { to: 'binder', label: 'Binder', ico: '❏', match: ['binder', 'gallery'] },
   { to: 'pokerdex', label: 'PokerDex', ico: '◉', match: ['pokerdex'] },
   { to: 'progress', label: 'Progress', ico: '↗', match: ['progress'] },
@@ -129,27 +136,27 @@ export function App() {
         <p className="tagline">Your adventure. Your pace.</p>
         <ul className="nav">
           {NAV.map((n) => (
-            <li key={n.to}><a href={href(n.to)} className={n.prominent ? 'prominent' : ''} aria-current={isCurrent(n.match) ? 'page' : undefined}><span className="nav-ico" aria-hidden="true">{n.ico}</span>{n.label}</a></li>
+            <li key={n.to}><a href={href(n.to)} className={n.prominent ? 'prominent' : ''} aria-current={isCurrent(n.match) ? 'page' : undefined}><span className="nav-ico" aria-hidden="true"><NavIcon catalog={catalog} art={n.art} ico={n.ico} /></span>{n.label}</a></li>
           ))}
         </ul>
-        {!settings.hideRewards && <div className="balance-pill" aria-live="polite"><strong>{balance.balance}</strong> {currency.short} to spend<br /><span className="small">{balance.totalEarned} earned in total</span></div>}
+        {!settings.hideRewards && <div className="balance-pill" aria-live="polite"><RpCoin /><strong>{balance.balance}</strong> {currency.short} to spend<br /><span className="small">{balance.totalEarned} earned in total</span></div>}
         {settings.demoMode && <p className="small" style={{ margin: '12px 6px' }}><span className="chip demo">DEMO cards</span></p>}
         <AccountBox />
       </nav>
       <header className="topbar">
         <a className="logo" href={href('')}><Logo /></a>
-        {!settings.hideRewards && <span className="small">{balance.balance} {currency.short}</span>}
+        {!settings.hideRewards && <span className="small"><RpCoin />{balance.balance} {currency.short}</span>}
       </header>
       <main id="main" tabIndex={-1}>{page}</main>
       <nav className="mobile-tabs" aria-label="Main (mobile)">
         {NAV.filter((n) => MOBILE_MAIN.includes(n.to)).map((n) => (
-          <a key={n.to} href={href(n.to)} aria-current={isCurrent(n.match) ? 'page' : undefined}><span className="tab-ico" aria-hidden="true">{n.ico}</span>{n.label.split(' ')[0]}</a>
+          <a key={n.to} href={href(n.to)} aria-current={isCurrent(n.match) ? 'page' : undefined}><span className="tab-ico" aria-hidden="true"><NavIcon catalog={catalog} art={n.art} ico={n.ico} /></span>{n.label.split(' ')[0]}</a>
         ))}
         <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="overflow-menu"><span className="tab-ico" aria-hidden="true">☰</span>More</button>
       </nav>
       {menu && (
         <div id="overflow-menu" className="overflow-menu" role="menu">
-          {NAV.filter((n) => !MOBILE_MAIN.includes(n.to)).map((n) => <a key={n.to} role="menuitem" href={href(n.to)} onClick={() => setMenu(false)}>{n.ico} {n.label}</a>)}
+          {NAV.filter((n) => !MOBILE_MAIN.includes(n.to)).map((n) => <a key={n.to} role="menuitem" href={href(n.to)} onClick={() => setMenu(false)}><span className="nav-ico" aria-hidden="true"><NavIcon catalog={catalog} art={n.art} ico={n.ico} /></span> {n.label}</a>)}
           <AccountBox />
         </div>
       )}

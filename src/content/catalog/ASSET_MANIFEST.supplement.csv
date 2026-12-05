@@ -10,3 +10,9 @@ HUMAN-BAGEL-PORTRAIT,portrait,assets/humans/HUMAN-BAGEL.png,1:1,1024,1024,,,plan
 ENV-TRAINER-HQ,environment,assets/environments/trainer_hq.jpg,16:9,1920,1080,,,approved,1,,"Trainer Headquarters background (home screen). Added by the build from the art session's delivery; no characters, UI or text."
 ENV-RESEARCH-LAB,environment,assets/environments/research_lab.jpg,16:9,1920,1080,,,approved,1,,"Research Laboratory background (library, import, sources, PokerDex). Added by the build from the art session's delivery; no characters, UI or text."
 ENV-TRAINING-GROUNDS,environment,assets/environments/training_grounds.jpg,16:9,1920,1080,,,approved,1,,"Training Grounds background (study, quiz, results, challenges). Added by the build from the art session's delivery; no characters, UI or text."
+ENV-CARD-EMPORIUM,environment,assets/environments/card_emporium.jpg,16:9,1920,1080,,,approved,1,,"Card Emporium background (packs & shop). Added by the build from the art session's delivery; no characters, UI or text."
+ENV-PACK-OPENING,environment,assets/environments/pack_opening.jpg,16:9,1920,1080,,,approved,1,,"Pack-opening stage background (pack reveal). Added by the build from the art session's delivery; no characters, UI or text."
+UI-ICON-RESEARCH-POINTS,ui_icon,assets/ui/icons/research_points.png,1:1,512,512,,,approved,1,,"Research Points coin, shown beside point amounts. Added by the build; shipped at 128 px (shown at about 1.2em)."
+UI-ICON-NAV-HOME,ui_icon,assets/ui/icons/nav_home.png,1:1,512,512,,,approved,1,,Navigation icon for Headquarters. Added by the build; shipped at 128 px.
+UI-ICON-NAV-SHOP,ui_icon,assets/ui/icons/nav_shop.png,1:1,512,512,,,approved,1,,Navigation icon for Packs & Shop. Added by the build; shipped at 128 px.
+UI-ICON-NAV-STUDY,ui_icon,assets/ui/icons/nav_study.png,1:1,512,512,,,approved,1,,Navigation icon for Study. Added by the build; shipped at 128 px.
