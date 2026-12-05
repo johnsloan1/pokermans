@@ -8,7 +8,22 @@ import type { SourcePage } from '../domain/sources/types';
 
 export const REPORT_REASONS = ["Doesn't make sense", 'The answer is wrong', 'Bad choices', 'Too obvious', 'Not worth studying'] as const;
 
-export interface ReportOutcome { outcome: 'replaced' | 'dropped' | 'removed' | 'set_aside'; message: string; newId?: string }
+export interface ReportOutcome {
+  outcome: 'replaced' | 'dropped' | 'removed' | 'set_aside';
+  message: string;
+  newId?: string;
+  /** Set when Claude couldn't handle it: send this to the person who runs PokerMans. */
+  forOwner?: OwnerReport;
+}
+
+/** What the owner sees for a report Claude couldn't fix. Only this question, never the whole page. */
+export interface OwnerReport {
+  reason: string;
+  why: string;
+  unit: string;
+  question: { id: string; mode: string; prompt: string; answer: string; choices?: string[]; origin: string };
+  replacement?: { prompt: string; answer: string; problems: string[] };
+}
 
 /**
  * A player reports a question. It leaves practice at once, then goes back to
@@ -18,6 +33,9 @@ export interface ReportOutcome { outcome: 'replaced' | 'dropped' | 'removed' | '
  *  - On-device (not AI) questions that were never edited are removed.
  *  - Anything else (written or edited by the player, or Claude unavailable) is
  *    set aside in Review drafts to fix or discard.
+ * When Claude couldn't handle it (unavailable, edited, no page, or its rewrite failed
+ * a check), the outcome carries `forOwner`, to send to the person who runs
+ * PokerMans. Questions the player wrote themselves stay with the player.
  */
 export async function reportQuestion(db: DB, questionId: string, reason: string, fixer: Fixer | null): Promise<ReportOutcome> {
   const q = (await db.get('questions', questionId)) as Question | undefined;
@@ -30,18 +48,23 @@ export async function reportQuestion(db: DB, questionId: string, reason: string,
     await setStatus('archived');
     return { outcome: 'removed', message: 'Removed. It came from the on-device generator, which can’t review its own questions.' };
   }
+  const unitName = ((await db.get('units', q.unitId)) as { name: string } | undefined)?.name ?? '';
+  const owner = (why: string, replacement?: OwnerReport['replacement']): OwnerReport | undefined => q.origin.kind === 'manual' ? undefined : ({
+    reason, why, unit: unitName, replacement,
+    question: { id: q.id, mode: q.mode, prompt: q.prompt, answer: q.answer, choices: q.choices, origin: q.origin.kind === 'ai' ? 'Claude' : q.origin.kind === 'mock-ai' ? 'on-device generator' : q.origin.kind },
+  });
   if (q.origin.kind !== 'ai' || q.revision !== 1 || !fixer || !page?.text.trim()) {
     await setStatus('flagged', `Reported: ${reason}`);
-    return { outcome: 'set_aside', message: 'Reported. It’s out of practice and waiting in Review drafts.' };
+    const why = q.origin.kind === 'manual' ? '' : q.revision !== 1 ? 'It was edited after it was made, so it isn’t sent back to Claude.' : !page?.text.trim() ? 'Its page has no text to check it against.' : !fixer ? 'Claude isn’t turned on for this player.' : 'It wasn’t written by Claude.';
+    return { outcome: 'set_aside', message: 'Reported. It’s out of practice and waiting in Review drafts.', forOwner: owner(why) };
   }
 
   await setStatus('flagged', `Reported: ${reason}`); // out of practice while Claude looks
-  const unitName = ((await db.get('units', q.unitId)) as { name: string } | undefined)?.name ?? '';
   let reply;
   try {
     reply = await fixer({ unitName, page: { pageId: page.id, index: page.index, text: page.text }, question: { mode: q.mode, prompt: q.prompt, answer: q.answer, choices: q.choices }, reason });
   } catch (e) {
-    return { outcome: 'set_aside', message: `Reported. Claude couldn’t look at it right now (${(e as Error).message}), so it’s waiting in Review drafts.` };
+    return { outcome: 'set_aside', message: `Reported. Claude couldn’t look at it right now (${(e as Error).message}), so it’s waiting in Review drafts.`, forOwner: owner(`Claude couldn’t look at it: ${(e as Error).message}`) };
   }
   await setStatus('archived');
   if (reply.verdict !== 'replace' || !reply.question) return { outcome: 'dropped', message: `Claude removed it: ${reply.explanation}` };
@@ -60,6 +83,6 @@ export async function reportQuestion(db: DB, questionId: string, reason: string,
   if (problems.length) { nq.status = 'flagged'; nq.hint = `Flagged automatically: ${problems.join('; ')}`; }
   await db.put('questions', nq);
   return problems.length
-    ? { outcome: 'replaced', newId: nq.id, message: `Claude wrote a new question, but it failed a check, so it’s waiting in Review drafts. ${reply.explanation}` }
+    ? { outcome: 'replaced', newId: nq.id, message: `Claude wrote a new question, but it failed a check, so it’s waiting in Review drafts. ${reply.explanation}`, forOwner: owner(`Claude’s rewrite failed a check. ${reply.explanation}`, { prompt: nq.prompt, answer: nq.answer, problems }) }
     : { outcome: 'replaced', newId: nq.id, message: `Claude replaced it with a new question. ${reply.explanation}` };
 }

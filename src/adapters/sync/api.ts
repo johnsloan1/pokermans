@@ -71,3 +71,8 @@ export function b64urlJson(v: unknown): string {
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+
+/** A message to the person who runs PokerMans (feedback, or a report Claude couldn't fix). Needs a signed-in player. */
+export async function sendToOwner(api: Api, kind: 'feedback' | 'report', message: string, context?: unknown): Promise<void> {
+  await callJson<{ id: string }>(api, 'POST', '/api/inbox', { json: { kind, message, context } });
+}

@@ -5,7 +5,7 @@ export interface Source {
   id: string;
   unitId: string;
   title: string;
-  kind: 'pdf' | 'images' | 'text' | 'mixed';
+  kind: 'pdf' | 'images' | 'text' | 'mixed' | 'document';
   /** SHA-256 of the original file bytes (or text), for duplicate detection. */
   checksum: string;
   originalBlobIds: string[];

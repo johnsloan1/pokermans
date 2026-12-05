@@ -120,14 +120,47 @@ describe('server: saves', () => {
     expect((await call(leo, 'GET', '/api/save')).status).toBe(404);
   });
 
+  it('feedback and reports reach the admin inbox, and can be marked done or deleted', async () => {
+    const { env, admin } = await adminWithPlayer();
+    const c = await signedIn(env);
+    await expect(callJson(client(env), 'POST', '/api/inbox', { json: { kind: 'feedback', message: 'hi' } })).rejects.toMatchObject({ status: 401 });
+    await expect(callJson(c, 'POST', '/api/inbox', { json: { kind: 'feedback', message: '   ' } })).rejects.toMatchObject({ status: 400 });
+    await expect(callJson(c, 'POST', '/api/inbox', { json: { kind: 'other', message: 'x' } })).rejects.toMatchObject({ status: 400 });
+    await expect(callJson(c, 'GET', '/api/admin/inbox')).rejects.toMatchObject({ status: 401 });
+    await callJson(c, 'POST', '/api/inbox', { json: { kind: 'feedback', message: 'More dragons please' } });
+    await callJson(c, 'POST', '/api/inbox', { json: { kind: 'report', message: 'The answer is wrong', context: { why: 'Claude couldn’t look at it', question: { prompt: 'Q?', answer: 'A', mode: 'short', origin: 'Claude' } } } });
+    let { items } = await callJson<{ items: { id: string; kind: string; message: string; playerName: string; doneAt: string | null; context: { why?: string } | null }[] }>(admin, 'GET', '/api/admin/inbox');
+    expect(items.map((i) => i.kind).sort()).toEqual(['feedback', 'report']);
+    expect(items.find((i) => i.kind === 'feedback')).toMatchObject({ message: 'More dragons please', playerName: 'Maya', doneAt: null, context: null });
+    expect(items.find((i) => i.kind === 'report')!.context!.why).toMatch(/couldn’t/);
+    await callJson(admin, 'POST', `/api/admin/inbox/${items[0].id}`, { json: { done: true } });
+    await callJson(admin, 'DELETE', `/api/admin/inbox/${items[1].id}`);
+    ({ items } = await callJson<{ items: typeof items }>(admin, 'GET', '/api/admin/inbox'));
+    expect(items).toHaveLength(1);
+    expect(items[0].doneAt).not.toBeNull();
+  });
+
+  it('limits how much one player can send', async () => {
+    const { env } = await adminWithPlayer();
+    const c = await signedIn(env);
+    await expect(callJson(c, 'POST', '/api/inbox', { json: { kind: 'report', message: 'x', context: { blob: 'y'.repeat(LIMITS.inboxContextChars) } } })).rejects.toMatchObject({ status: 413 });
+    for (let i = 0; i < LIMITS.inboxPerPlayerPerDay; i++) await callJson(c, 'POST', '/api/inbox', { json: { kind: 'feedback', message: `idea ${i}` } });
+    await expect(callJson(c, 'POST', '/api/inbox', { json: { kind: 'feedback', message: 'one more' } })).rejects.toMatchObject({ status: 429 });
+    const long = 'z'.repeat(LIMITS.inboxMessageChars + 50);
+    const env2 = (await adminWithPlayer()).env;
+    await callJson(await signedIn(env2), 'POST', '/api/inbox', { json: { kind: 'feedback', message: long } });
+    expect(((await env2.DB.prepare('SELECT message FROM inbox').first<{ message: string }>())!.message)).toHaveLength(LIMITS.inboxMessageChars);
+  });
+
   it('deleting a player removes their saves, files and sign-ins', async () => {
     const { env, admin, playerId } = await adminWithPlayer();
     const c = await signedIn(env);
     await call(c, 'PUT', '/api/save', { body: new Uint8Array([1]) as BodyInit, headers: { 'x-pm-base-rev': '0' } });
     await call(c, 'PUT', '/api/files/blob-1', { body: new Uint8Array([1, 2]) as BodyInit });
+    await callJson(c, 'POST', '/api/inbox', { json: { kind: 'feedback', message: 'bye' } });
     await callJson(admin, 'DELETE', `/api/admin/players/${playerId}`);
     expect(await detectServer(c)).toEqual({ kind: 'server', player: null });
-    for (const t of ['saves', 'save_chunks', 'files', 'file_chunks', 'auth_sessions WHERE kind = \'player\'']) {
+    for (const t of ['saves', 'save_chunks', 'files', 'file_chunks', 'inbox', 'auth_sessions WHERE kind = \'player\'']) {
       expect(((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())!.n)).toBe(0);
     }
   });

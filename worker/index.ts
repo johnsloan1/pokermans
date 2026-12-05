@@ -37,6 +37,9 @@ export interface Env {
 
 // ---------- limits ----------
 export const LIMITS = {
+  inboxPerPlayerPerDay: 20,
+  inboxMessageChars: 2000,
+  inboxContextChars: 6000,
   chunkBytes: 1_000_000,
   saveBytes: 25_000_000,
   fileBytes: 30_000_000,
@@ -224,6 +227,7 @@ async function deletePlayerData(env: Env, playerId: string): Promise<void> {
     env.DB.prepare('DELETE FROM file_chunks WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM files WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM grants WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM inbox WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM auth_sessions WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM players WHERE id = ?').bind(playerId),
   ]);
@@ -404,6 +408,26 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     }
   }
 
+  if (path === '/api/inbox' && method === 'POST') {
+    const p = await requirePlayer(env, req);
+    const body = await readJson(req, 16_000);
+    const kind = body.kind === 'report' ? 'report' : body.kind === 'feedback' ? 'feedback' : null;
+    if (!kind) throw new HttpError(400, 'Unknown message kind.');
+    const message = String(body.message ?? '').trim().slice(0, LIMITS.inboxMessageChars);
+    if (!message) throw new HttpError(400, 'Type a message first.');
+    let context: string | null = null;
+    if (body.context && typeof body.context === 'object') {
+      context = JSON.stringify(body.context);
+      if (context.length > LIMITS.inboxContextChars) throw new HttpError(413, 'That report is too long to send.');
+    }
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM inbox WHERE player_id = ? AND created_at > ?').bind(p.id, since).first<{ n: number }>();
+    if ((recent?.n ?? 0) >= LIMITS.inboxPerPlayerPerDay) throw new HttpError(429, `You've sent ${LIMITS.inboxPerPlayerPerDay} messages today. Try again tomorrow.`);
+    const id = randomId('in_');
+    await env.DB.prepare('INSERT INTO inbox (id, player_id, kind, message, context, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, p.id, kind, message, context, new Date().toISOString()).run();
+    return json({ id }, 201);
+  }
+
   if (path === '/api/admin/login' && method === 'POST') {
     if (!env.ADMIN_PASSWORD) throw new HttpError(503, 'The admin password has not been set up yet.');
     const key = `admin:${clientIp(req)}`;
@@ -500,6 +524,21 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
       if (!Number.isFinite(cents) || cents < 0 || cents > AI_LIMITS.maxMonthlyCapCents) throw new HttpError(400, `Choose a monthly limit between $0 and $${AI_LIMITS.maxMonthlyCapCents / 100}.`);
       await setCapCents(env.DB, cents);
       return json({ ok: true, capCents: cents });
+    }
+    if (path === '/api/admin/inbox' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT i.id, i.kind, i.message, i.context, i.created_at AS createdAt, i.done_at AS doneAt, p.name AS playerName
+        FROM inbox i LEFT JOIN players p ON p.id = i.player_id ORDER BY (i.done_at IS NOT NULL), i.created_at DESC LIMIT 300`).all<{ id: string; kind: string; message: string; context: string | null; createdAt: string; doneAt: string | null; playerName: string | null }>();
+      return json({ items: rows.results.map((r) => ({ ...r, context: r.context ? JSON.parse(r.context) : null })) });
+    }
+    const im = /^\/api\/admin\/inbox\/([^/]+)$/.exec(path);
+    if (im && method === 'POST') {
+      const body = await readJson(req);
+      await env.DB.prepare('UPDATE inbox SET done_at = ? WHERE id = ?').bind(body.done ? new Date().toISOString() : null, decodeURIComponent(im[1])).run();
+      return json({ ok: true });
+    }
+    if (im && method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM inbox WHERE id = ?').bind(decodeURIComponent(im[1])).run();
+      return json({ ok: true });
     }
     const gm = /^\/api\/admin\/grants\/([^/]+)$/.exec(path);
     if (gm && method === 'DELETE') {

@@ -313,3 +313,6 @@ mark { background: #ffe58a; }
 /* PokerDex: locked entries */
 .dex-locked { opacity: 0.75; }
 .dex-locked-art { min-height: 220px; display: grid; place-content: center; text-align: center; border: 2px dashed #d8cfb0; border-radius: 12px; padding: 16px; }
+.chip.warn { background: #ffe3c2; color: #6b3500; font-weight: 700; }
+.inbox-item.is-done { opacity: 0.65; }
+.feedback-btn { width: 100%; margin-top: 8px; }

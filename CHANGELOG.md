@@ -2,6 +2,16 @@
 
 ## 0.8.1 — 2026-12-05
 
+### Added
+- **More kinds of study material.** Scan / Import now takes slide decks (PowerPoint PPTX; Google Slides and Keynote can export PPTX or PDF), Word documents (DOCX; Google Docs and Pages can export DOCX or PDF) and text files, along with photos and PDFs. They're read on the device; nothing extra is uploaded.
+  - A deck gives one page per slide, in the deck's order, with its speaker notes. A slide that's mostly a picture keeps the picture, and Claude (or the on-device reader) reads it while making study material.
+  - A Word document is split into pages at its page breaks (or about every 3,000 characters).
+  - Older .ppt and .doc files get a message to save them as PPTX, DOCX or PDF first.
+  - Pages that are mostly a picture with only a scrap of text (a scanned PDF page with just a page number, a picture slide) are now read too.
+- **Reports Claude can't fix come to you.** If a reported question can't go back to Claude (Claude is off or out of budget, the question was edited, or there's no page to check it against), or Claude's rewrite fails the automatic check, the report goes to the new admin **Inbox**. It shows the question, its answer, the reason, and why Claude couldn't handle it. Questions players wrote themselves stay with them. Only that question is sent, never the page.
+- **Feedback button** under the player's name in the sidebar. Players type an idea or problem (up to 2,000 characters) and it goes to the admin Inbox with their name. Limit: 20 messages per player a day. Inbox items can be marked done or deleted, and are removed with the player.
+- New table: `migrations/0003_inbox.sql`. Apply it to the live database before deploying this version.
+
 ### Changed
 - **Clear progress after an upload.** "Make study material" now opens a progress screen over the page. It says "Please wait — you don't need to do anything", lists the three steps (read the pages, write the questions, check them) with ✓ as each finishes, shows a progress bar and an estimate of time left (from this run's own speed), and offers Stop. When it's done the same screen says "Ready to study!" with **Start studying**, or "Stay on this page".
 - **Typed answers are a word or two.** Claude's instructions (`claude-writer-3`) keep short-answer and fill-in answers to one word, a name or a number (at most three words), with other spellings in "accepted". Any longer typed answer becomes a flashcard you mark yourself, also for questions rewritten after a report.

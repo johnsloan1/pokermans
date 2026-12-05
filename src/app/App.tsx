@@ -19,6 +19,7 @@ import { SettingsPage } from '../features/settings/SettingsPage';
 import { ContentPage } from '../features/settings/ContentPage';
 import { CardGallery } from '../features/collection/CardGallery';
 import { ArtStudio } from '../features/settings/ArtStudio';
+import { FeedbackButton } from '../components/Feedback';
 import { AssetImage, useAssetSrc } from '../components/art';
 import { RpCoin } from '../components/ui';
 import type { Catalog } from '../domain/catalog/types';
@@ -68,6 +69,7 @@ function AccountBox() {
         {(account.status === 'offline' || account.status === 'error') && <button className="link-btn" onClick={() => account.syncNow().catch((e) => toast((e as Error).message))}>Retry</button>}
       </div>
       <button className="btn ghost small" disabled={busy} onClick={() => out(false)}>{busy ? 'Saving…' : 'Sign out'}</button>
+      <FeedbackButton />
       {ask && (
         <div className="panel panel-tight" role="alertdialog" aria-label="Sign out anyway?">
           <p className="small">{ask} If you sign out now, progress since the last online save is lost.</p>

@@ -55,12 +55,13 @@ export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | 
   if (section === 'player' && id) page = <PlayerDetail api={api} playerId={id} catalog={catalog} />;
   else if (section === 'catalog') page = <CatalogView catalog={catalog} />;
   else if (section === 'ai') page = <AiSettings api={api} />;
+  else if (section === 'inbox') page = <Inbox api={api} />;
   else page = <Players api={api} />;
   return <AdminFrame onSignOut={signOut} current={section ?? ''}>{page}</AdminFrame>;
 }
 
 function AdminFrame({ children, onSignOut, current }: { children: ReactNode; onSignOut?: () => void; current?: string }) {
-  const tabs: [string, string][] = [['', 'Players'], ['ai', 'AI reading'], ['catalog', 'Cards & creatures']];
+  const tabs: [string, string][] = [['', 'Players'], ['inbox', 'Inbox'], ['ai', 'AI reading'], ['catalog', 'Cards & creatures']];
   return (
     <div className="admin">
       <header className="admin-top">
@@ -480,6 +481,59 @@ function CatalogView({ catalog }: { catalog: Catalog }) {
 
 // ---------------- AI reading ----------------
 interface AiInfo { configured: boolean; model: string; capCents: number; spentCents: number; pagesThisMonth: number; pagesPerPlayerPerDay: number }
+
+interface InboxItem {
+  id: string; kind: 'feedback' | 'report'; message: string; createdAt: string; doneAt: string | null; playerName: string | null;
+  context: null | { why?: string; unit?: string; question?: { mode: string; prompt: string; answer: string; choices?: string[]; origin: string }; replacement?: { prompt: string; answer: string; problems: string[] } };
+}
+
+/** Feedback from players, and reported questions Claude couldn't fix. */
+function Inbox({ api }: { api: Api }) {
+  const [items, setItems] = useState<InboxItem[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [showDone, setShowDone] = useState(false);
+  const load = useCallback(async () => {
+    try { setItems((await callJson<{ items: InboxItem[] }>(api, 'GET', '/api/admin/inbox')).items); setErr(null); }
+    catch (e) { setErr((e as Error).message); }
+  }, [api]);
+  useEffect(() => { load(); }, [load]);
+  const mark = async (id: string, done: boolean) => { await callJson(api, 'POST', `/api/admin/inbox/${encodeURIComponent(id)}`, { json: { done } }); load(); };
+  const remove = async (id: string) => { await callJson(api, 'DELETE', `/api/admin/inbox/${encodeURIComponent(id)}`); load(); };
+  if (!items) return <div className="panel">{err ? <p className="notice danger">{err}</p> : <p role="status">Loading…</p>}</div>;
+  const open = items.filter((i) => !i.doneAt);
+  const done = items.filter((i) => i.doneAt);
+  const card = (i: InboxItem) => (
+    <li key={i.id} className={`panel stack inbox-item ${i.doneAt ? 'is-done' : ''}`}>
+      <div className="row spread small"><span><span className={`chip ${i.kind === 'report' ? 'warn' : ''}`}>{i.kind === 'report' ? 'Reported question' : 'Feedback'}</span> from <strong>{i.playerName ?? 'a deleted player'}</strong></span><span className="muted">{new Date(i.createdAt).toLocaleString()}</span></div>
+      {i.kind === 'feedback' ? <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{i.message}</p> : (
+        <>
+          <p style={{ margin: 0 }}><strong>Reason:</strong> {i.message}{i.context?.unit ? <span className="muted"> · {i.context.unit}</span> : null}</p>
+          {i.context?.question && <div className="small"><div><strong>Question</strong> ({i.context.question.mode}, by {i.context.question.origin}): {i.context.question.prompt}</div><div><strong>Answer:</strong> {i.context.question.answer}</div>{i.context.question.choices?.length ? <div><strong>Choices:</strong> {i.context.question.choices.join(' · ')}</div> : null}</div>}
+          {i.context?.why && <p className="small muted" style={{ margin: 0 }}>Why it came to you: {i.context.why}</p>}
+          {i.context?.replacement && <div className="small"><strong>Claude's rewrite (held back):</strong> {i.context.replacement.prompt} → {i.context.replacement.answer}<div className="muted">{i.context.replacement.problems.join('; ')}</div></div>}
+          <p className="small muted" style={{ margin: 0 }}>It's out of the player's practice and waiting in their Review drafts, where they (or you, signed in as them) can fix or discard it.</p>
+        </>
+      )}
+      <div className="row gap">
+        {i.doneAt ? <button className="btn" onClick={() => mark(i.id, false)}>Mark not done</button> : <button className="btn primary" onClick={() => mark(i.id, true)}>Mark done</button>}
+        <button className="btn ghost" onClick={() => remove(i.id)}>Delete</button>
+      </div>
+    </li>
+  );
+  return (
+    <div className="stack">
+      <section className="panel">
+        <h1>Inbox</h1>
+        <p className="muted">Ideas players sent with the Feedback button, and reported questions Claude couldn't fix (or whose rewrite failed a check). Questions Claude fixed or removed don't come here.</p>
+        {err && <p className="notice danger">{err}</p>}
+        {!open.length && <p>Nothing new.</p>}
+      </section>
+      <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0 }}>{open.map(card)}</ul>
+      {done.length > 0 && <button className="btn ghost" onClick={() => setShowDone((v) => !v)}>{showDone ? 'Hide' : 'Show'} {done.length} done</button>}
+      {showDone && <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0 }}>{done.map(card)}</ul>}
+    </div>
+  );
+}
 
 function AiSettings({ api }: { api: Api }) {
   const [info, setInfo] = useState<AiInfo | null>(null);

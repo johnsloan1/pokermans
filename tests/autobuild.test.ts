@@ -159,6 +159,15 @@ describe('one-step study material', () => {
     expect(r.pagesWithoutText).toEqual([]);
     expect((await allQs(db)).every((q) => q.origin.kind === 'mock-ai')).toBe(true);
   });
+  it('also reads a slide or scanned page that has a picture and only a scrap of text', async () => {
+    const pic = new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: 'image/png' });
+    const { db, src } = await localGuide([{ text: P1, image: pic }, { text: 'Diagram', image: pic }, { text: 'Diagram' }]);
+    const seen: number[] = [];
+    const reader: PageReader = async () => { seen.push(1); return { text: P2, origin: 'ai', confidence: 0.9, warnings: [] }; };
+    await buildStudyMaterial(db, src.id, { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader });
+    expect(seen).toHaveLength(1); // only the picture page with a scrap of text; not the full page, not the one without a picture
+    expect((await pagesOf(db, src.id)).map((p) => p.textOrigin)).toEqual(['embedded', 'ai', 'embedded']);
+  });
 });
 
 describe('on-device generator on a study guide', () => {
@@ -266,6 +275,7 @@ describe('reporting a question', () => {
     const bad = (await allQs(db)).find((q) => q.mode === 'mcq' && q.status === 'approved')!;
     const out = await reportQuestion(db, bad.id, "Doesn't make sense", claudeFixer(player));
     expect(out.outcome).toBe('replaced');
+    expect(out.forOwner).toBeUndefined();
     const qs = await allQs(db);
     expect(qs.find((q) => q.id === bad.id)!.status).toBe('archived');
     const nq = qs.find((q) => q.id === out.newId)!;
@@ -279,11 +289,15 @@ describe('reporting a question', () => {
   it('Claude can drop it instead; on-device questions are just removed; no Claude means Review drafts', async () => {
     const { db, player } = await ready();
     const card = (await allQs(db)).find((q) => q.mode === 'flashcard')!;
-    expect(await reportQuestion(db, card.id, 'Not worth studying', claudeFixer(player))).toMatchObject({ outcome: 'dropped' });
+    const dropped = await reportQuestion(db, card.id, 'Not worth studying', claudeFixer(player));
+    expect(dropped).toMatchObject({ outcome: 'dropped' });
+    expect(dropped.forOwner).toBeUndefined(); // Claude handled it
     expect((await db.get('questions', card.id) as Question).status).toBe('archived');
 
     const tf = (await allQs(db)).find((q) => q.mode === 'tf')!;
-    expect(await reportQuestion(db, tf.id, 'Too obvious', null)).toMatchObject({ outcome: 'set_aside' });
+    const aside = await reportQuestion(db, tf.id, 'Too obvious', null);
+    expect(aside).toMatchObject({ outcome: 'set_aside', forOwner: { reason: 'Too obvious', why: expect.stringMatching(/Claude isn’t turned on/), question: { id: tf.id, origin: 'Claude' } } });
+    expect(JSON.stringify(aside.forOwner)).not.toContain(P1.slice(0, 30)); // the question only, never the page
     expect((await db.get('questions', tf.id) as Question).status).toBe('flagged');
 
     const { db: db2, src } = await localGuide([{ text: P1 }]);

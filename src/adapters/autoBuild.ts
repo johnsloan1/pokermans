@@ -50,7 +50,9 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
 
   // 1. Read photos that still need text (never overwrite text the player typed).
   let reader = o.reader;
-  const toRead = (await pagesOf(db, sourceId)).filter((p) => p.imageBlobId && (!p.text.trim() || p.status === 'needs_text') && p.textOrigin !== 'manual');
+  // Pages with a picture and little or no text: photos, scanned PDF pages (often
+  // just a page number) and slides that are mostly a picture.
+  const toRead = (await pagesOf(db, sourceId)).filter((p) => p.imageBlobId && p.textOrigin !== 'manual' && (!p.text.trim() || p.status === 'needs_text' || (p.textOrigin === 'embedded' && p.text.trim().length < 40)));
   for (const [i, p] of toRead.entries()) {
     o.onStep?.({ stage: 'reading', done: i, total: toRead.length });
     if (o.signal?.aborted) return { ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, notes, cancelled: true };

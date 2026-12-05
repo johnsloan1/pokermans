@@ -8,7 +8,7 @@ import { gradeDetail, QUIZ_MODES } from '../../domain/study/grading';
 import { asChoiceQuestion, siblingsFor } from '../../domain/study/choices';
 import { reportQuestion, REPORT_REASONS } from '../../adapters/reportQuestion';
 import { claudeFixer, CLAUDE_WRITER_ID } from '../../adapters/ai/claude';
-import { browserApi } from '../../adapters/sync/api';
+import { browserApi, sendToOwner } from '../../adapters/sync/api';
 import type { Attempt, AttemptResult, Question, StudySession, Unit } from '../../domain/study/types';
 import type { LedgerEntry } from '../../domain/economy/rewards';
 import type { SourcePage } from '../../domain/sources/types';
@@ -143,7 +143,12 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
     toast(question.origin.kind === 'ai' && fixer ? 'Reported. Claude is taking another look…' : 'Reported.');
     if (phase === 'answer') { await record('skipped', 'none', false, null); await advanceAfter(); }
     const out = await job;
-    toast(out.message);
+    if (out.forOwner && account) {
+      try {
+        await sendToOwner(browserApi(), 'report', reason, out.forOwner);
+        toast(`${out.message} Claude couldn’t fix it, so it was also sent to the person who runs PokerMans.`);
+      } catch { toast(out.message); }
+    } else toast(out.message);
     refresh();
   }
 

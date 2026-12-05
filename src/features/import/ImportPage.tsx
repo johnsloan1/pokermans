@@ -5,14 +5,14 @@ import { loadStudy, sourcesForUnit } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { createSource, appendPages, findSourceByChecksum, type NewPage } from '../../adapters/ingest';
 import { sha256Hex } from '../../adapters/document/hash';
-import { sniffKind, SUPPORTED, MAX_FILE_BYTES } from '../../adapters/document/files';
+import { sniffKind, splitTextPages, SUPPORTED, MAX_FILE_BYTES } from '../../adapters/document/files';
 import { HostLine } from '../../components/Host';
 import { Confirm } from '../../components/ui';
 import type { Source } from '../../domain/sources/types';
 
 interface PageItem {
   key: string;
-  kind: 'image' | 'text' | 'pdf';
+  kind: 'image' | 'text' | 'pdf' | 'doc';
   name: string;
   blob?: Blob;
   url?: string;
@@ -83,6 +83,28 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
           const name = f.name.replace(/\.(heic|heif)$/i, '.jpg');
           added.push(await imageItem(jpeg, name));
           orig.push({ blob: jpeg, name });
+        } else if (kind === 'zip') {
+          setBusy(`Reading ${f.name}…`);
+          const { officeKind, readPptx, readDocx } = await import('../../adapters/document/office');
+          const buf = await f.arrayBuffer();
+          const ok = await officeKind(buf);
+          if (!ok) { errs.push(`${f.name}: a zip file that isn't a slide deck or Word document. ${SUPPORTED.note}`); continue; }
+          const out = ok === 'pptx' ? await readPptx(buf) : await readDocx(buf);
+          if (!out.length) { errs.push(`${f.name}: no slides or text found.`); continue; }
+          const fileSum = await sha256Hex(buf);
+          for (const p of out) {
+            const warnings = p.text.trim().length < 40 && !p.image ? [`Almost no text on this ${ok === 'pptx' ? 'slide' : 'part'}.`] : p.image && p.text.trim().length < 40 ? ['This slide is mostly a picture. After saving, “Read text from photos” reads it.'] : [];
+            added.push({ key: `k${++keySeq}`, kind: 'doc', name: `${f.name} ${p.label}`, blob: p.image ?? undefined, url: p.image ? URL.createObjectURL(p.image) : undefined, text: p.text, rotation: 0, warnings, checksum: await sha256Hex(`${fileSum}:${p.index}`) });
+          }
+          orig.push({ blob: f, name: f.name });
+        } else if (kind === 'text') {
+          const all = (await f.text()).trim();
+          if (!all) { errs.push(`${f.name}: the file is empty.`); continue; }
+          const parts = splitTextPages(all);
+          for (const [i, t] of parts.entries()) added.push({ key: `k${++keySeq}`, kind: 'text', name: parts.length > 1 ? `${f.name} part ${i + 1}` : f.name, text: t, rotation: 0, warnings: [], checksum: await sha256Hex(t) });
+          orig.push({ blob: f, name: f.name });
+        } else if (kind === 'old-office') {
+          errs.push(`${f.name}: an older PowerPoint or Word file (.ppt or .doc). Open it and save it as PPTX, DOCX or PDF, then add that.`);
         } else {
           errs.push(`${f.name}: unsupported file type. ${SUPPORTED.note}`);
         }
@@ -144,13 +166,13 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
       const newPages: NewPage[] = [];
       for (const p of pages) {
         const image = p.blob && p.rotation ? await rotateImage(p.blob, p.rotation) : p.blob;
-        newPages.push({ text: p.text, textOrigin: p.kind === 'pdf' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: image ?? null, warnings: p.warnings });
+        newPages.push({ text: p.text, textOrigin: p.kind === 'pdf' || p.kind === 'doc' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: image ?? null, warnings: p.warnings });
       }
       let sourceId = appendTo;
       if (appendTo) await appendPages(db, appendTo, newPages);
       else {
         const kinds = new Set(pages.map((p) => p.kind));
-        const kind: Source['kind'] = kinds.size > 1 ? 'mixed' : kinds.has('pdf') ? 'pdf' : kinds.has('image') ? 'images' : 'text';
+        const kind: Source['kind'] = kinds.size > 1 ? 'mixed' : kinds.has('pdf') ? 'pdf' : kinds.has('doc') ? 'document' : kinds.has('image') ? 'images' : 'text';
         sourceId = (await createSource(db, { unitId: uid, title: title || pages[0].name, kind, checksum, originals, pages: newPages, teacher: teacher || undefined })).id;
       }
       refresh();
@@ -174,10 +196,10 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
         <h2 id="add-h">1. Add pages</h2>
         <div className="row gap">
           <button className="btn primary big" onClick={() => cameraRef.current?.click()}>📷 Take photo</button>
-          <button className="btn big" onClick={() => filesRef.current?.click()}>Choose photos or PDF</button>
+          <button className="btn big" onClick={() => filesRef.current?.click()}>Choose files (photos, PDF, slides, Word)</button>
         </div>
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
-        <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
+        <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif,.pptx,.docx,.txt,.md,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
         <input ref={retakeRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { retake(e.target.files); e.target.value = ''; }} />
         <p className="muted small">“Take photo” opens the rear camera on most phones. If it doesn't, it falls back to the file picker. Add pages one at a time or many at once.</p>
         <details>
@@ -199,7 +221,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
                   {p.url ? <img src={p.url} alt={`Page ${i + 1}: ${p.name}`} style={{ transform: `rotate(${p.rotation}deg)` }} /> : <div className="text-thumb">{p.text.slice(0, 400)}</div>}
                 </div>
                 <strong className="small">Page {i + 1}</strong>
-                <span className="muted small" style={{ overflowWrap: 'anywhere' }}>{p.name}{p.kind === 'pdf' && p.text ? ' · has text' : ''}</span>
+                <span className="muted small" style={{ overflowWrap: 'anywhere' }}>{p.name}{(p.kind === 'pdf' || p.kind === 'doc') && p.text ? ' · has text' : ''}</span>
                 {p.warnings.map((w, j) => <span key={j} className="chip warn small">{w}</span>)}
                 <div className="thumb-actions">
                   <button className="btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move page ${i + 1} up`}>↑</button>
