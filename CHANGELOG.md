@@ -9,8 +9,11 @@
 ### Changed
 - **Claude writes stand-alone questions** (prompt version `claude-writer-2`): never about the guide's own layout ("answer 11", "the list above", "the passage"). A guide's review questions are rewritten as normal questions with their answers, or skipped if the guide doesn't answer them.
 - A new Claude run (like the new prompt version) replaces earlier Claude questions from the same guide that were never edited, as well as on-device ones. An on-device run never replaces Claude questions.
-- "Flag question" during study is now **Report question**: it takes the question out of practice right away, moves to the next one, and sends it to Review drafts to fix or discard.
-- 2 tests (148 total).
+- "Flag question" during study is now **Report question**. You pick what's wrong (doesn't make sense, wrong answer, bad choices, too obvious, not worth studying), the question leaves practice right away and the session moves on. Then it goes back to whatever made it:
+  - **Claude's questions** go back to Claude with their page and your reason (`POST /api/ai/fix-question`). Claude writes one better question on the same idea, which replaces it once it passes the checks, or drops it if the idea isn't worth studying. A message says which.
+  - **On-device (not AI) questions** are removed.
+  - Questions you wrote or edited, or any question when Claude isn't available, wait in Review drafts.
+- 4 tests (150 total).
 
 ## 0.7.1 — 2026-12-05
 

@@ -63,3 +63,17 @@ export function claudeWriter(api: Api): AiProvider {
     async tutor() { throw new ProviderError('Not available', 'not_configured'); },
   };
 }
+
+export interface FixInput { unitName: string; page: { pageId: string; index: number; text: string }; question: { mode: string; prompt: string; answer: string; choices?: string[] }; reason: string }
+export interface FixReply { verdict: 'replace' | 'drop'; explanation: string; question: Written | null }
+export type Fixer = (input: FixInput) => Promise<FixReply>;
+
+/** Sends a reported question and its page back to Claude, which rewrites it or drops it. */
+export function claudeFixer(api: Api): Fixer {
+  return async (input) => {
+    const res = await call(api, 'POST', '/api/ai/fix-question', { json: { ...input, page: { ...input.page, text: input.page.text.slice(0, 12_000) } } });
+    const data = (await res.json().catch(() => ({}))) as FixReply & { error?: string };
+    if (!res.ok) throw new Error(data.error ?? `Claude couldn't review the question (${res.status}).`);
+    return data;
+  };
+}

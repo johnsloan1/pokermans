@@ -6,6 +6,9 @@ import { getPage } from '../../adapters/storage/queries';
 import { currentQuestionId, isFinished, progressOf } from '../../domain/study/session';
 import { gradeDetail, QUIZ_MODES } from '../../domain/study/grading';
 import { asChoiceQuestion, siblingsFor } from '../../domain/study/choices';
+import { reportQuestion, REPORT_REASONS } from '../../adapters/reportQuestion';
+import { claudeFixer, CLAUDE_WRITER_ID } from '../../adapters/ai/claude';
+import { browserApi } from '../../adapters/sync/api';
 import type { Attempt, AttemptResult, Question, StudySession, Unit } from '../../domain/study/types';
 import type { LedgerEntry } from '../../domain/economy/rewards';
 import type { SourcePage } from '../../domain/sources/types';
@@ -17,7 +20,7 @@ import { AssetImage } from '../../components/art';
 type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
 
 export function SessionPage({ sessionId }: { sessionId: string }) {
-  const { db, refresh, settings, toast, catalog } = useApp();
+  const { db, refresh, settings, toast, catalog, account } = useApp();
   const sound = useSound();
   const [session, setSession] = useState<StudySession | null | undefined>();
   const [q, setQ] = useState<Question | null | undefined>(undefined); // undefined = loading, null = missing
@@ -30,6 +33,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   const [busy, setBusy] = useState(false);
   const [others, setOthers] = useState<Question[]>([]);
   const [spelling, setSpelling] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Load (and reload after refresh): the session cursor is persisted, so this resumes exactly.
@@ -125,8 +129,16 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
     setSession({ ...s });
   }
 
-  async function advanceAfterReport() {
+  async function sendReport(reason: string) {
+    setReporting(false);
+    const fixer = account && settings.aiConsent[CLAUDE_WRITER_ID] ? claudeFixer(browserApi()) : null;
+    const id = question.id;
+    const job = reportQuestion(db, id, reason, fixer);
+    toast(question.origin.kind === 'ai' && fixer ? 'Reported. Claude is taking another look…' : 'Reported.');
     if (phase === 'answer') { await record('skipped', 'none', false, null); await advanceAfter(); }
+    const out = await job;
+    toast(out.message);
+    refresh();
   }
 
   async function showSource() {
@@ -235,10 +247,18 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         <div className="row gap small" style={{ borderTop: '1px solid #eee5cc', paddingTop: 8 }}>
           {phase === 'answer' && <button className="btn ghost" disabled={busy} onClick={async () => { await record('skipped', 'none', false, null); await advanceAfter(); }}>Skip</button>}
           {q.sourceRefs.length > 0 && <button className="btn ghost" onClick={showSource}>Show source</button>}
-          <button className="btn ghost" onClick={async () => { const stored = (await db.get('questions', q.id)) as Question | undefined; if (stored) await db.put('questions', { ...stored, status: 'flagged' }); toast('Reported. It’s out of practice now. You can fix or discard it in Review drafts.'); advanceAfterReport(); }} title="Take this question out of practice">Report question</button>
+          <button className="btn ghost" onClick={() => setReporting(true)} title="Take this question out of practice and have it fixed">Report question</button>
         </div>
       </section>
 
+      {reporting && (
+        <Modal title="What's wrong with this question?" onClose={() => setReporting(false)}>
+          <p className="small">It leaves practice right away. {q.origin.kind === 'ai' ? 'Claude then looks at it again with its page and writes a better one on the same idea, or drops it if it isn’t worth studying.' : q.origin.kind === 'mock-ai' ? 'It came from the on-device generator (not AI), so it’s simply removed.' : 'It waits in Review drafts for you to fix or discard.'}</p>
+          <div className="stack">
+            {REPORT_REASONS.map((r) => <button key={r} className="btn" onClick={() => sendReport(r)}>{r}</button>)}
+          </div>
+        </Modal>
+      )}
       {source && (
         <Modal title={`Source: page ${source.index}`} onClose={() => setSource(null)}>
           <p className="source-excerpt">{q.sourceRefs[0]?.excerpt ? `“${q.sourceRefs[0].excerpt}”` : 'No excerpt saved.'}</p>

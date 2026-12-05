@@ -8,7 +8,8 @@ import { openPokerDb } from '../src/adapters/storage/db';
 import * as repo from '../src/adapters/storage/repo';
 import { createSource, pagesOf } from '../src/adapters/ingest';
 import { buildStudyMaterial, countGenerated, startOver, type PageReader } from '../src/adapters/autoBuild';
-import { claudeWriter, CLAUDE_PROMPT_VERSION, CLAUDE_WRITER_ID } from '../src/adapters/ai/claude';
+import { claudeFixer, claudeWriter, CLAUDE_PROMPT_VERSION, CLAUDE_WRITER_ID } from '../src/adapters/ai/claude';
+import { reportQuestion } from '../src/adapters/reportQuestion';
 import { mockProvider, MOCK_PROMPT_VERSION } from '../src/adapters/ai/mock';
 import type { Question } from '../src/domain/study/types';
 
@@ -236,5 +237,59 @@ describe('starting over', () => {
     const r = await buildStudyMaterial(db, src.id, { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader });
     expect(r.replaced).toBe(0);
     expect((await allQs(db)).filter((q) => q.origin.kind === 'ai' && q.status === 'approved')).toHaveLength(3);
+  });
+});
+
+describe('reporting a question', () => {
+  /** Answers the writer like writerReply, and the fixer with a replacement (or a drop when asked about "Card"). */
+  function writerAndFixer(body: Record<string, unknown>) {
+    if (!String(body.system).includes('reported one of the practice questions')) return writerReply(body);
+    const text = String((body.messages as { content: string }[])[0].content);
+    const id = text.match(/<page id="([^"]+)"/)![1];
+    if (/Question: Card for/.test(text)) return { verdict: 'drop', explanation: 'Not worth a question.', questions: [] };
+    return { verdict: 'replace', explanation: 'Asked about the place instead of the guide.', questions: [
+      { concept: 'c1', mode: 'short', prompt: 'In which part of a leaf cell does photosynthesis happen?', answer: 'chloroplasts', accepted: ['chloroplast'], choices: [], rationale: '', difficulty: 1, page: id, excerpt: 'It takes place in the chloroplasts of leaf cells' },
+    ] };
+  }
+
+  async function ready() {
+    const fake = fakeClaude(writerAndFixer);
+    const { player } = await setup({ ANTHROPIC_API_KEY: 'test-key', AI_FETCH: fake.fetch });
+    const { db, src } = await localGuide([{ text: P1 }]);
+    await repo.saveSettings(db, { aiConsent: { [CLAUDE_WRITER_ID]: 'x' } });
+    await buildStudyMaterial(db, src.id, { writer: claudeWriter(player), promptVersion: CLAUDE_PROMPT_VERSION, reader: noReader });
+    return { db, player, fake };
+  }
+
+  it("goes back to Claude, which writes a better question on the same idea", async () => {
+    const { db, player, fake } = await ready();
+    const bad = (await allQs(db)).find((q) => q.mode === 'mcq' && q.status === 'approved')!;
+    const out = await reportQuestion(db, bad.id, "Doesn't make sense", claudeFixer(player));
+    expect(out.outcome).toBe('replaced');
+    const qs = await allQs(db);
+    expect(qs.find((q) => q.id === bad.id)!.status).toBe('archived');
+    const nq = qs.find((q) => q.id === out.newId)!;
+    expect(nq).toMatchObject({ status: 'approved', supersedes: bad.id, conceptIds: bad.conceptIds, origin: { kind: 'ai' } });
+    const sent = JSON.stringify(fake.sent[1]);
+    expect(sent).toContain('Where does photosynthesis happen');
+    expect(sent).toContain("Doesn't make sense");
+    expect(sent).not.toContain('Jack');
+  });
+
+  it('Claude can drop it instead; on-device questions are just removed; no Claude means Review drafts', async () => {
+    const { db, player } = await ready();
+    const card = (await allQs(db)).find((q) => q.mode === 'flashcard')!;
+    expect(await reportQuestion(db, card.id, 'Not worth studying', claudeFixer(player))).toMatchObject({ outcome: 'dropped' });
+    expect((await db.get('questions', card.id) as Question).status).toBe('archived');
+
+    const tf = (await allQs(db)).find((q) => q.mode === 'tf')!;
+    expect(await reportQuestion(db, tf.id, 'Too obvious', null)).toMatchObject({ outcome: 'set_aside' });
+    expect((await db.get('questions', tf.id) as Question).status).toBe('flagged');
+
+    const { db: db2, src } = await localGuide([{ text: P1 }]);
+    await buildStudyMaterial(db2, src.id, { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader });
+    const m = (await allQs(db2))[0];
+    expect(await reportQuestion(db2, m.id, 'Bad choices', claudeFixer(player))).toMatchObject({ outcome: 'removed' });
+    expect((await db2.get('questions', m.id) as Question).status).toBe('archived');
   });
 });

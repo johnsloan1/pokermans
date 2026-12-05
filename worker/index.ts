@@ -1,4 +1,4 @@
-import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, parseWriterRequest, readPage, setCapCents, writeQuestions } from './ai';
+import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, fixQuestion, parseFixRequest, parseWriterRequest, readPage, setCapCents, writeQuestions } from './ai';
 /**
  * PokerMans server (Cloudflare Worker + D1).
  *
@@ -386,6 +386,18 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     try {
       const r = await writeQuestions(env, p.id, parseWriterRequest(body));
       return json({ summary: r.summary, concepts: r.concepts, questions: r.questions });
+    } catch (e) {
+      if (e instanceof AiError) throw new HttpError(e.status, e.message);
+      throw e;
+    }
+  }
+
+  if (path === '/api/ai/fix-question' && method === 'POST') {
+    const p = await requirePlayer(env, req);
+    const body = await readJson(req, 32_000);
+    try {
+      const r = await fixQuestion(env, p.id, parseFixRequest(body));
+      return json({ verdict: r.verdict, explanation: r.explanation, question: r.question });
     } catch (e) {
       if (e instanceof AiError) throw new HttpError(e.status, e.message);
       throw e;
