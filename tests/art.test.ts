@@ -96,7 +96,8 @@ describe('manifest editing', () => {
     expect(b.length).toBe(a.length);
     const changed = a.map((l, i) => (l === b[i] ? null : i)).filter((x) => x !== null);
     expect(changed).toHaveLength(1);
-    expect(b[changed[0]!]).toBe('FM-001-ART,card_art,assets/cards/FM/FM-001.png,5:3,1800,1080,PM-C0001,FM-001,approved,1,,"Confident wings spread in sunny meadow, sparks near tail."');
+    expect(b[changed[0]!]).toMatch(/^FM-001-ART,card_art,assets\/cards\/FM\/FM-001\.png,5:3,1800,1080,PM-C0001,FM-001,approved,\d+,/);
+    expect(b[changed[0]!]).toContain('"Confident wings spread in sunny meadow, sparks near tail."');
     expect(editManifestRow(csv, 'NOPE', { status: 'approved' })).toBeNull();
   });
 });
@@ -109,6 +110,9 @@ describe('installing art (temp copy of the project)', () => {
       mkdirSync(join(root, p, '..'), { recursive: true });
       cpSync(join(ROOT, p), join(root, p));
     }
+    // Start from "no art installed yet", whatever real art the project has by now.
+    const mp = join(root, 'src/content/catalog/ASSET_MANIFEST.csv');
+    writeFileSync(mp, readFileSync(mp, 'utf8').replace(/,approved,\d+,/g, ',planned,0,'));
   });
   const row = (id: string) => allAssets(root).find((a) => a.asset_id === id)!;
 
