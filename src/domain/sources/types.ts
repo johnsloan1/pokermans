@@ -1,5 +1,5 @@
 export type PageStatus = 'ok' | 'needs_text' | 'low_confidence' | 'unreadable';
-export type TextOrigin = 'embedded' | 'manual' | 'pasted' | 'mock' | 'ai' | 'demo' | 'none';
+export type TextOrigin = 'embedded' | 'manual' | 'pasted' | 'mock' | 'ai' | 'ocr' | 'demo' | 'none';
 
 export interface Source {
   id: string;

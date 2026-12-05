@@ -1,3 +1,4 @@
+import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, readPage, setCapCents } from './ai';
 /**
  * PokerMans server (Cloudflare Worker + D1).
  *
@@ -28,6 +29,10 @@ export interface Env {
   PIN_PEPPER?: string;
   /** Set to "1" only in local tests/dev to allow http cookies. */
   INSECURE_COOKIES?: string;
+  /** Anthropic API key for reading photos with Claude. Optional: without it the feature is off. */
+  ANTHROPIC_API_KEY?: string;
+  /** Tests only: replaces the network call to Anthropic. */
+  AI_FETCH?: typeof fetch;
 }
 
 // ---------- limits ----------
@@ -358,6 +363,23 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
   }
 
   // --- admin ---
+  // ---------- reading photos with Claude ----------
+  if (path === '/api/ai/status' && method === 'GET') {
+    const p = await requirePlayer(env, req);
+    return json({ ...(await availability(env, p.id)), model: AI_MODEL });
+  }
+  if (path === '/api/ai/read-page' && method === 'POST') {
+    const p = await requirePlayer(env, req);
+    const img = await readBody(req, AI_LIMITS.imageBytes);
+    try {
+      const r = await readPage(env, p.id, img);
+      return json({ text: r.text, readability: r.readability, note: r.note });
+    } catch (e) {
+      if (e instanceof AiError) throw new HttpError(e.status, e.message);
+      throw e;
+    }
+  }
+
   if (path === '/api/admin/login' && method === 'POST') {
     if (!env.ADMIN_PASSWORD) throw new HttpError(503, 'The admin password has not been set up yet.');
     const key = `admin:${clientIp(req)}`;
@@ -443,6 +465,17 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
         await env.DB.prepare('INSERT INTO grants (id, player_id, kind, amount, pack_def_id, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(gid, id, kind, amount, packDefId, note, nowIso()).run();
         return json({ id: gid }, 201);
       }
+    }
+    if (path === '/api/admin/ai' && method === 'GET') {
+      const [cap, used] = await Promise.all([capCents(env.DB), monthUsage(env.DB)]);
+      return json({ configured: !!env.ANTHROPIC_API_KEY, model: AI_MODEL, capCents: cap, spentCents: Math.round(used.costMicros / 100) / 100, pagesThisMonth: used.pages, pagesPerPlayerPerDay: AI_LIMITS.pagesPerPlayerPerDay });
+    }
+    if (path === '/api/admin/ai' && method === 'POST') {
+      const body = await readJson(req);
+      const cents = Math.round(Number(body.capCents));
+      if (!Number.isFinite(cents) || cents < 0 || cents > AI_LIMITS.maxMonthlyCapCents) throw new HttpError(400, `Choose a monthly limit between $0 and $${AI_LIMITS.maxMonthlyCapCents / 100}.`);
+      await setCapCents(env.DB, cents);
+      return json({ ok: true, capCents: cents });
     }
     const gm = /^\/api\/admin\/grants\/([^/]+)$/.exec(path);
     if (gm && method === 'DELETE') {

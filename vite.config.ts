@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { installArt, suggest } from './scripts/artInstall.ts';
 import { stripInternalPlugin } from './scripts/stripInternal.ts';
+import { ocrAssetsPlugin } from './scripts/ocrAssets.ts';
 
 /**
  * Dev-only endpoint for the Art Studio "Install" button. Only answers requests
@@ -48,7 +49,7 @@ function artInstallPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [stripInternalPlugin(), react(), artInstallPlugin()],
+  plugins: [stripInternalPlugin(), ocrAssetsPlugin(), react(), artInstallPlugin()],
   base: './',
   test: {
     environment: 'node',

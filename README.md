@@ -62,7 +62,7 @@ The plain dev server has no sign-in, so each browser keeps its own local game. U
 
 ## Last test results (2026-12-04)
 
-- `npm test`: **8 test files, 112 tests passed, 0 failed.**
+- `npm test`: **9 test files, 119 tests passed, 0 failed.**
 - `npm run build`: succeeded.
 - Test files:
   - `catalog.test.ts`: IDs unchanged; validation; the synthetic second expansion loads with no code changes.
@@ -81,6 +81,9 @@ The plain dev server has no sign-in, so each browser keeps its own local game. U
     - sign-in, lockouts, CSRF header, unique names, PIN reset, sign-out
     - chunked saves, conflicts, two-device sync and merging, file sync and deletion
     - admin gifts applied exactly once; local/offline detection
+  - `ai.test.ts` (Claude photo reader, against a fake Anthropic API; nothing is billed):
+    - off without a key; sign-in required; only the image is sent; non-images refused
+    - cost recorded; monthly limit and per-player daily limit enforced; errors and refusals explained
 
 Also checked by hand in the browser, desktop and 360px mobile width:
 - home, quiz and flashcard sessions (including resume after reload)
@@ -109,7 +112,8 @@ Also checked by hand in the browser, desktop and 360px mobile width:
 - **Binder** with filters, the **PokerDex**, a **card gallery** with edge cases, and live card rendering with labelled placeholder art.
 - **Catalog:** bundles are loaded, validated and diffed. New expansions are data-only (see `src/content/catalog/expansions/README.md`).
 - **Import (1B):**
-  - photos and PDFs, with PDF text extraction on the device
+  - photos (including iPhone HEIC, converted to JPEG on the device) and PDFs, with PDF text extraction on the device
+  - **Read text from photos:** a free on-device reader (Tesseract, printed English text, nothing uploaded) or, for signed-in players who agree, Claude reading the page photo on the server (handwriting too), within a monthly spending limit the owner sets on the admin page
   - pasted text, page viewer, rotate, per-page text editing
   - resumable and cancellable jobs
   - draft review with source excerpts; approve, edit, flag, discard
@@ -124,8 +128,8 @@ Also checked by hand in the browser, desktop and 360px mobile width:
 ## Known gaps (not built or not working yet)
 
 - **No real AI.** The "Mock generator (not AI)" pattern-matches sentences. Its questions are rough and some are odd. A real provider needs owner approval (provider, cost cap, data handling) and a server-side key, never one in the browser. The interface is ready (`src/adapters/ai/provider.ts`).
-- **Photos are not read.** There is no on-device OCR. A photographed page needs its text typed or pasted until a vision provider is approved.
-- No crop or perspective correction. HEIC (iPhone default) and DOCX are not supported: export as JPEG or PDF.
+- **Photo reading:** the on-device reader only handles printed English and struggles with handwriting, angled shots and glare. Claude reading needs the owner's Anthropic API key (`npx wrangler secret put ANTHROPIC_API_KEY`); until then it shows as not set up. Tested against a fake Anthropic API only: **no real Claude call has been made yet.**
+- No crop or perspective correction. DOCX and PPTX are not supported: export as PDF. HEIC conversion was tested in a Chromium browser (bundled decoder), not yet on a real iPhone (Safari decodes it itself).
 - Sign-in is first name + PIN, set up by the admin. There is no self sign-up, email or password recovery; the admin resets PINs.
 - Undecided: whether DEMO cards carry into the real collection when cards are released. Currently they stay separate.
 - No final art is installed yet; the pipeline is ready (see [docs/ART_WORKFLOW.md](docs/ART_WORKFLOW.md)). Human names other than Ash Ketchup are proposals.
@@ -145,6 +149,8 @@ Also checked by hand in the browser, desktop and 360px mobile width:
 
 - On the live site, each player's game, including their school material (photos, PDFs, typed text), is stored in the owner's Cloudflare D1 database so it follows them between devices. The owner approved this. Only the player and the admin can see it.
 - On the plain dev server or any static copy, nothing leaves the device.
-- There are no analytics or telemetry, and Worker logging is turned off. Nothing is sent to any AI service.
+- There are no analytics or telemetry, and Worker logging is turned off.
+- **Claude photo reading:** only when a signed-in player picks it and agrees (consent is stored and can be withdrawn in Settings). Only the page image is sent to Anthropic, from the server, never with the player's name. The server keeps a record of token counts and cost per read, never the image or the text. The API key is a Cloudflare secret and never reaches the browser.
+- The on-device reader's files are served by the site itself; nothing is fetched from a CDN.
 - Generation requires a consent step even with the mock.
 - No school material is stored in the repo. The demo study set is made up.

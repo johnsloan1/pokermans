@@ -6,6 +6,7 @@ import { pagesOf, setPageText, runIngestion, requestCancel, markPageForRegenerat
 import { getProvider, PROVIDER_LISTINGS } from '../../adapters/ai/registry';
 import { MOCK_PROMPT_VERSION } from '../../adapters/ai/mock';
 import { Back } from '../../components/ui';
+import { ReadPhotos } from './ReadPhotos';
 import type { IngestionJob, Source, SourcePage as Page } from '../../domain/sources/types';
 
 const STATUS_LABEL: Record<Page['status'], string> = { ok: 'Readable', needs_text: 'Needs text', low_confidence: 'Low confidence', unreadable: 'Unreadable' };
@@ -58,12 +59,14 @@ export function SourcePage({ sourceId, pageId, highlight }: { sourceId: string; 
       <h1>{source.title} {source.demo && <span className="chip demo">DEMO text</span>}</h1>
       <p className="muted small">{pages.length} page(s) · {source.kind}{source.teacher ? ` · ${source.teacher}` : ''} · added {new Date(source.createdAt).toLocaleDateString()}</p>
 
+      <ReadPhotos pages={pages} current={page} job={job} />
+
       <section className="panel">
         <h2>Turn pages into study material</h2>
         <ul className="plain small">
-          {PROVIDER_LISTINGS.map((p) => <li key={p.id}><strong>{p.label}</strong>{p.implemented ? '' : ' — not available'}: {p.note}</li>)}
+          {PROVIDER_LISTINGS.filter((p) => !p.id.endsWith('-reader')).map((p) => <li key={p.id}><strong>{p.label}</strong>{p.implemented ? '' : ' — not available'}: {p.note}</li>)}
         </ul>
-        <p className="notice small">The mock generator runs on this device and sends nothing anywhere. It is <strong>not AI</strong>: it can't read photos, and its questions are rough pattern-matched drafts. Every draft needs your review. AI providers can make mistakes too.</p>
+        <p className="notice small">The question generator runs on this device and sends nothing anywhere. It is <strong>not AI</strong>: it works from each page's text (read the photos first, above), and its questions are rough pattern-matched drafts. Every draft needs your review. AI providers can make mistakes too.</p>
         <div className="row gap">
           {!running && <button className="btn primary" onClick={run}>{job ? (job.stage === 'review' ? 'Process new or changed pages' : 'Resume processing') : 'Generate drafts (mock)'}</button>}
           {running && <button className="btn danger" onClick={async () => { if (job) await requestCancel(db, job.id); abortRef.current?.abort(); }}>Cancel</button>}

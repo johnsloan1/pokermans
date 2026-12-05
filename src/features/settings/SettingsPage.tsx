@@ -65,7 +65,7 @@ export function SettingsPage() {
         <h2>AI provider &amp; privacy</h2>
         <ul className="plain small">{PROVIDER_LISTINGS.map((p) => <li key={p.id}><strong>{p.label}</strong>: {p.implemented ? 'available' : 'not configured'}. {p.note}</li>)}</ul>
         {account
-          ? <p className="small">Your game, including your school material, is saved to your PokerMans account on the PokerMans server, so you can carry on from any device. Only you and the person who runs PokerMans can see it. It isn't sent to any AI service: none is set up. If one is added, the app will ask for your consent first, show what it sends and let you withdraw consent here.</p>
+          ? <p className="small">Your game, including your school material, is saved to your PokerMans account on the PokerMans server, so you can carry on from any device. Only you and the person who runs PokerMans can see it. Nothing is sent to an AI service unless you choose “Claude AI” when reading page photos: then only those photos are sent to Anthropic, after you agree. You can withdraw that below.</p>
           : <p className="small">Your material stays in this browser. No provider that sends data off-device is set up, so nothing can be sent. When one is added, the app will ask for your consent first, show what it sends and let you withdraw consent here.</p>}
         {Object.keys(settings.aiConsent).length > 0 && <button className="btn" onClick={() => updateSettings({ aiConsent: {} })}>Withdraw all AI consent</button>}
       </section>

@@ -69,7 +69,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
           const { readPdf } = await import('../../adapters/document/pdf');
           const out = await readPdf(await f.arrayBuffer(), (d, t) => setBusy(`Reading ${f.name}: page ${d} of ${t}`));
           for (const p of out) {
-            const warnings = p.text.trim().length < 40 ? ['No embedded text on this page (probably scanned). Type the text, or use a vision provider once configured.'] : [];
+            const warnings = p.text.trim().length < 40 ? ['No embedded text on this page (probably scanned). After saving, use “Read text from photos” or type the text.'] : [];
             added.push({ key: `k${++keySeq}`, kind: 'pdf', name: `${f.name} p${p.index}`, blob: p.image ?? undefined, url: p.image ? URL.createObjectURL(p.image) : undefined, text: p.text, rotation: 0, warnings, checksum: await sha256Hex(`${await sha256Hex(await f.arrayBuffer())}:${p.index}`) });
           }
           orig.push({ blob: f, name: f.name });
@@ -77,7 +77,12 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
           added.push(await imageItem(f, f.name));
           orig.push({ blob: f, name: f.name });
         } else if (kind === 'heic') {
-          errs.push(`${f.name}: HEIC photos aren't supported yet. On iPhone, set Camera → Formats → Most Compatible, or share as JPEG.`);
+          setBusy(`Converting ${f.name}…`);
+          const { heicToJpeg } = await import('../../adapters/document/heic');
+          const jpeg = await heicToJpeg(f);
+          const name = f.name.replace(/\.(heic|heif)$/i, '.jpg');
+          added.push(await imageItem(jpeg, name));
+          orig.push({ blob: jpeg, name });
         } else {
           errs.push(`${f.name}: unsupported file type. ${SUPPORTED.note}`);
         }
@@ -97,10 +102,17 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
     const f = files?.[0];
     if (!f || !retakeKey) return;
     const kind = await sniffKind(f);
-    if (!['jpeg', 'png', 'webp'].includes(kind)) { setErrors([`${f.name}: please choose a JPG, PNG or WebP photo.`]); return; }
-    const item = await imageItem(f, f.name);
+    if (!['jpeg', 'png', 'webp', 'heic'].includes(kind)) { setErrors([`${f.name}: please choose a photo (JPG, PNG, WebP or iPhone HEIC).`]); return; }
+    let blob: Blob = f, name = f.name;
+    if (kind === 'heic') {
+      try {
+        const { heicToJpeg } = await import('../../adapters/document/heic');
+        blob = await heicToJpeg(f); name = f.name.replace(/\.(heic|heif)$/i, '.jpg');
+      } catch (e) { setErrors([`${f.name}: could not be converted (${(e as Error).message}).`]); return; }
+    }
+    const item = await imageItem(blob, name);
     setPages((ps) => ps.map((p) => (p.key === retakeKey ? { ...item, key: p.key } : p)));
-    setOriginals((o) => [...o, { blob: f, name: f.name }]);
+    setOriginals((o) => [...o, { blob, name }]);
     setRetakeKey(null);
   }
 
@@ -125,7 +137,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
       const existing = await findSourceByChecksum(db, checksum);
       if (existing) { setDupe(existing); return; }
     }
-    setBusy('Saving on this device…');
+    setBusy(account ? 'Saving…' : 'Saving on this device…');
     try {
       const uid = await ensureUnit();
       const { rotateImage } = await import('../../adapters/document/image');
@@ -142,7 +154,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
         sourceId = (await createSource(db, { unitId: uid, title: title || pages[0].name, kind, checksum, originals, pages: newPages, teacher: teacher || undefined })).id;
       }
       refresh();
-      toast(`Saved ${pages.length} page(s). Nothing has been sent anywhere.`);
+      toast(account ? `Saved ${pages.length} page(s) to your game.` : `Saved ${pages.length} page(s). Nothing has been sent anywhere.`);
       navigate(`source/${sourceId}`);
     } catch (e) {
       setErrors([(e as Error).message]);
@@ -155,7 +167,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
       <h1>Scan / Import</h1>
       <HostLine humanId="HUMAN-OATS" screen="import" />
       <p className="notice info small">{account
-        ? 'Pages are saved privately to your PokerMans account so you can use them on any device. Only you and the person who runs PokerMans can see them. Nothing goes to an AI service.'
+        ? 'Pages are saved privately to your PokerMans account so you can use them on any device. Only you and the person who runs PokerMans can see them. Nothing goes to an AI service unless you choose Claude to read them.'
         : 'Pages are stored privately in this browser. Nothing is uploaded.'} {SUPPORTED.note}</p>
 
       <section className="panel stack" aria-labelledby="add-h">
@@ -165,7 +177,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
           <button className="btn big" onClick={() => filesRef.current?.click()}>Choose photos or PDF</button>
         </div>
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
-        <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.heic" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
+        <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
         <input ref={retakeRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { retake(e.target.files); e.target.value = ''; }} />
         <p className="muted small">“Take photo” opens the rear camera on most phones. If it doesn't, it falls back to the file picker. Add pages one at a time or many at once.</p>
         <details>

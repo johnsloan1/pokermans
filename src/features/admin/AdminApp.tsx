@@ -56,12 +56,13 @@ export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | 
   if (section === 'player' && id) page = <PlayerDetail api={api} playerId={id} catalog={catalog} />;
   else if (section === 'catalog') page = <CatalogView catalog={catalog} />;
   else if (section === 'quizzes') page = <SampleQuizzes />;
+  else if (section === 'ai') page = <AiSettings api={api} />;
   else page = <Players api={api} />;
   return <AdminFrame onSignOut={signOut} current={section ?? ''}>{page}</AdminFrame>;
 }
 
 function AdminFrame({ children, onSignOut, current }: { children: ReactNode; onSignOut?: () => void; current?: string }) {
-  const tabs: [string, string][] = [['', 'Players'], ['catalog', 'Cards & creatures'], ['quizzes', 'Sample quizzes']];
+  const tabs: [string, string][] = [['', 'Players'], ['ai', 'AI reading'], ['catalog', 'Cards & creatures'], ['quizzes', 'Sample quizzes']];
   return (
     <div className="admin">
       <header className="admin-top">
@@ -495,6 +496,52 @@ function SampleQuizzes() {
           ))}
         </section>
       ))}
+    </div>
+  );
+}
+
+// ---------------- AI reading ----------------
+interface AiInfo { configured: boolean; model: string; capCents: number; spentCents: number; pagesThisMonth: number; pagesPerPlayerPerDay: number }
+
+function AiSettings({ api }: { api: Api }) {
+  const [info, setInfo] = useState<AiInfo | null>(null);
+  const [cap, setCap] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try { const i = await callJson<AiInfo>(api, 'GET', '/api/admin/ai'); setInfo(i); setCap((i.capCents / 100).toFixed(2)); }
+    catch (e) { setErr((e as Error).message); }
+  }, [api]);
+  useEffect(() => { load(); }, [load]);
+  if (!info) return <div className="panel">{err ? <p className="notice danger">{err}</p> : <p role="status">Loading…</p>}</div>;
+  const dollars = (c: number) => `$${(c / 100).toFixed(2)}`;
+  const pct = info.capCents ? Math.min(100, Math.round((info.spentCents / info.capCents) * 100)) : 100;
+  return (
+    <div className="stack">
+      <section className="panel stack">
+        <h1>AI reading</h1>
+        <p>Players can read their page photos with Claude (Anthropic's AI). It handles handwriting and messy photos much better than the free on-device reader. Each page photo is sent to Anthropic, only after the player agrees, and costs a few cents on your Anthropic account.</p>
+        <p><strong>Status:</strong> {info.configured ? <span className="chip ok">Set up</span> : <span className="chip warn">No API key yet</span>} · model <code>{info.model}</code></p>
+        {!info.configured && <p className="notice small">To switch it on, create an API key at console.anthropic.com (with billing set up there), then save it on the server with <code>npx wrangler secret put ANTHROPIC_API_KEY</code>. Until then, players only see the free on-device reader.</p>}
+      </section>
+      <section className="panel stack">
+        <h2>This month</h2>
+        <p><span className="stat-num">{dollars(info.spentCents)}</span> of {dollars(info.capCents)} used · {info.pagesThisMonth} page(s) read</p>
+        <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Share of monthly limit used"><span style={{ width: `${pct}%` }} /></div>
+        <p className="small muted">Costs are worked out from Anthropic's list prices and the size of each request, so they're close to, but not exactly, what Anthropic bills. Anthropic's console shows the exact amount. Each player can read up to {info.pagesPerPlayerPerDay} pages a day with Claude.</p>
+        <form className="row gap" onSubmit={async (e) => {
+          e.preventDefault(); setErr(null); setMsg(null);
+          try { await callJson(api, 'POST', '/api/admin/ai', { json: { capCents: Math.round(Number(cap) * 100) } }); setMsg('Monthly limit saved.'); load(); }
+          catch (e2) { setErr((e2 as Error).message); }
+        }}>
+          <label htmlFor="ai-cap">Monthly limit (US $)</label>
+          <input id="ai-cap" className="input" style={{ width: '8em' }} inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value.replace(/[^0-9.]/g, ''))} />
+          <button className="btn primary">Save limit</button>
+        </form>
+        <p className="small muted">When the limit is reached, Claude reading stops until the 1st of next month (UTC); the free on-device reader keeps working. Set it to 0 to switch Claude reading off. The last page read before the limit can take it slightly over.</p>
+        {msg && <p role="status" className="notice small">{msg}</p>}
+        {err && <p className="notice danger small" role="alert">{err}</p>}
+      </section>
     </div>
   );
 }

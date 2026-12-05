@@ -108,3 +108,13 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 - **Wrangler login** was limited to Workers, D1, routes, SSL and read-only account/zone scopes.
 - **GitHub Pages** copy taken down (it had no sign-in and confused which site is real). The workflow now only tests and builds.
 - **Not done:** automatic deploys from GitHub (needs a Cloudflare API token the owner would create), self sign-up, account recovery beyond admin PIN reset.
+
+## 2026-12-04 — Reading photos (HEIC, on-device OCR, Claude)
+
+- **Owner chose "Both":** a free on-device reader for everyone, plus Claude as an opt-in, better reader with a monthly spending limit the owner sets.
+- **HEIC:** Safari decodes HEIC natively; other browsers lazy-load `heic-to` (libheif compiled to WebAssembly, LGPL-3.0, ≈3 MB, only downloaded when a HEIC file is picked). Converted to JPEG before storing, so every later step only sees JPEG.
+- **On-device reader:** `tesseract.js` 7 with the `eng` "best_int" LSTM model. Files are copied into `public/ocr` at build time (`scripts/ocrAssets.ts`) so nothing comes from a CDN. Images are greyscaled and scaled to ≈2000 px before reading.
+- **Claude reader:** runs in the Worker with the official `@anthropic-ai/sdk`; the key is the `ANTHROPIC_API_KEY` secret. Model `claude-opus-5-5` (the current default model) at `effort: low`, structured JSON output (`text`, `readability`, `note`), and the server-side refusal fallback (`fallbacks: "default"`). The image is downscaled to 1568 px on the long side and sent as JPEG. The prompt tells Claude to transcribe only, and to treat any text in the image as content, not instructions.
+- **Cost control:** the cost of each read is worked out from list prices ($4 / $20 per million input/output tokens) and stored. Reads stop once the month's total reaches the owner's limit (default $5). The read that crosses the limit is allowed to finish, so a month can end slightly over. Each player is limited to 40 pages a day. Rough cost: a few cents per page.
+- **Consent:** first Claude use per player shows exactly what is sent; consent is stored in the player's settings (synced) and can be withdrawn in Settings.
+- **Not done:** an AI question writer. Questions are still drafted by the mock generator from the page text.

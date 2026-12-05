@@ -1,8 +1,8 @@
 /** What this build actually supports. Shown to the learner; nothing fails silently. */
 export const SUPPORTED = {
-  images: ['image/jpeg', 'image/png', 'image/webp'],
+  images: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
   pdf: ['application/pdf'],
-  note: 'Supported now: JPG, PNG, WebP photos; PDF (text PDFs are read on this device; scanned/image-only PDF pages need text typed in or a real vision provider); pasted text. Not yet: HEIC, DOCX, PPTX.',
+  note: 'Supported: photos (JPG, PNG, WebP, and iPhone HEIC, which is converted to JPG on this device), PDFs and pasted text. Text in photos and scanned PDF pages is read after saving, with “Read text from photos”. Not yet: Word (DOCX) or PowerPoint (PPTX) files.',
 };
 
 export const MAX_FILE_BYTES = 40 * 1024 * 1024;
@@ -15,6 +15,6 @@ export async function sniffKind(file: Blob): Promise<'pdf' | 'jpeg' | 'png' | 'w
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
   if (b[0] === 0x89 && ascii(1, 4) === 'PNG') return 'png';
   if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'webp';
-  if (ascii(4, 8) === 'ftyp' && /heic|heix|mif1|hevc/.test(ascii(8, 12))) return 'heic';
+  if (ascii(4, 8) === 'ftyp' && /heic|heix|heif|mif1|msf1|hevc|hevx/.test(ascii(8, 12))) return 'heic';
   return 'unknown';
 }

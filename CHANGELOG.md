@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 — 2026-12-04
+
+### Added
+- iPhone HEIC/HEIF photos can be imported (and used for Retake). They are converted to JPEG on the device: natively in Safari, with a bundled decoder elsewhere.
+- **Read text from photos** on each source: read one page or all pages that need text.
+  - On this device (free): Tesseract with the English model, served by the site itself; the photo never leaves the device.
+  - Claude AI (`claude-opus-5-5`, low effort, with Anthropic's server-side fallback on refusals): sends only the page photo through the PokerMans server, after the player agrees. Needs the owner's `ANTHROPIC_API_KEY` secret.
+  - Text read either way is marked with its origin and confidence and stays editable.
+- Admin **AI reading** tab: status, this month's estimated spend and pages, and the monthly limit (default $5; 0 switches Claude reading off). Each player can read up to 40 pages a day with Claude.
+- D1 migration `0002_ai_reader.sql` (settings and an AI usage log with token counts and cost only).
+- 7 tests for the Claude reader against a fake Anthropic API (119 total).
+
+### Changed
+- Privacy, import and settings text now explain when a photo is sent to Claude.
+
 ## 0.3.0 — 2026-12-04
 
 ### Added

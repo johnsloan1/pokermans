@@ -81,6 +81,16 @@ export async function setPageText(db: DB, pageId: string, text: string): Promise
   return next;
 }
 
+/** Stores text read from a page photo (on-device reader or Claude). The learner can still edit it. */
+export async function setPageReadText(db: DB, pageId: string, read: { text: string; origin: 'ocr' | 'ai'; confidence: number; warnings: string[] }): Promise<SourcePage> {
+  const p = (await db.get('pages', pageId)) as SourcePage;
+  let status = pageStatusFor(read.text, !!p.imageBlobId);
+  if (status === 'ok' && read.confidence < 0.6) status = 'low_confidence';
+  const next: SourcePage = { ...p, text: read.text, textOrigin: read.origin, status, confidence: read.confidence, revision: p.revision + 1, warnings: read.warnings };
+  await db.put('pages', next);
+  return next;
+}
+
 // ---------- jobs ----------
 export interface JobCallbacks { onProgress?: (job: IngestionJob, message: string) => void; signal?: AbortSignal }
 
