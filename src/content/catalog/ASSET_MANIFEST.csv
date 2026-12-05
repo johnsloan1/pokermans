@@ -8,9 +8,9 @@ FM-043-ART,card_art,assets/cards/FM/FM-043.webp,63:88,1260,1760,PM-C0001,FM-043,
 PM-C0002-MASTER,master,assets/creatures/PM-C0002/master_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Approve master before derivative artwork.
 PM-C0002-EXPRESSIONS,expressions,assets/creatures/PM-C0002/expressions_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
 PM-C0002-POWER,power_sequence,assets/creatures/PM-C0002/power_sequence_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
-FM-002-ART,card_art,assets/cards/FM/FM-002.webp,5:3,1800,1080,PM-C0002,FM-002,planned,0,,Examines own tail beside campfire.
-FM-023-ART,card_art,assets/cards/FM/FM-023.webp,5:3,1800,1080,PM-C0002,FM-023,planned,0,,Breathes fire while running away from it.
-FM-044-ART,card_art,assets/cards/FM/FM-044.webp,63:88,1260,1760,PM-C0002,FM-044,planned,0,,Oven mitts and fire extinguisher beside smoke detector.
+FM-002-ART,card_art,assets/cards/FM/FM-002.webp,5:3,1800,1080,PM-C0002,FM-002,approved,1,,Examines own tail beside campfire.
+FM-023-ART,card_art,assets/cards/FM/FM-023.webp,5:3,1800,1080,PM-C0002,FM-023,approved,1,,Breathes fire while running away from it.
+FM-044-ART,card_art,assets/cards/FM/FM-044.webp,63:88,1260,1760,PM-C0002,FM-044,approved,1,,Oven mitts and fire extinguisher beside smoke detector.
 PM-C0003-MASTER,master,assets/creatures/PM-C0003/master_v1.png,3:2,1800,1200,PM-C0003,,planned,0,,Approve master before derivative artwork.
 PM-C0003-EXPRESSIONS,expressions,assets/creatures/PM-C0003/expressions_v1.png,3:2,1800,1200,PM-C0003,,planned,0,,Use approved master.
 PM-C0003-POWER,power_sequence,assets/creatures/PM-C0003/power_sequence_v1.png,3:2,1800,1200,PM-C0003,,planned,0,,Use approved master.
