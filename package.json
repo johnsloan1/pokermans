@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -b",
     "catalog:check": "vitest run tests/catalog.test.ts",
-    "art": "node scripts/art.ts"
+    "art": "node scripts/art.ts",
+    "vapid-key": "node scripts/vapidKey.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

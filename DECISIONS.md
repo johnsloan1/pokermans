@@ -141,3 +141,14 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 ## 2026-12-05 — Snorelax renamed Napocalypse
 
 - **Owner decision**, confirmed directly in the game session: creature PM-C0006 and its cards FM-006/027/048 are named "Napocalypse". Only the `name` fields in the supplied catalogs changed; all IDs stay the same.
+
+## 2026-12-05 — Gift alerts (Web Push) and scheduled gifts
+
+- Owner asked for phone notifications when a gift appears, voiced as a gift from the game, plus scheduled gifts and scheduled alerts. Owner approved the outside connection ("Let's build up that push").
+- **Web Push with VAPID, sent with no payload.** Push services (Google, Apple, Mozilla, Microsoft) receive only an empty, signed wake-up for a device address; nothing about the player, gift or study material. The device shows a fixed message. No third-party library and no API key in the browser: the VAPID private key is a Cloudflare secret, and only the public half goes to the browser.
+- Subscriptions are accepted only for known push-service hosts (no open relay), at most 5 devices per player, are dropped when the push service says they're gone, and are deleted with the player. Signing out turns alerts off on that device.
+- Alerts are about gifts only, never reminders to study (no streaks, timers or guilt).
+- Scheduled gifts use `grants.available_at`; the player's app can't see a gift before then. A cron every 10 minutes sends alerts for gifts that have become available; gifts sent now alert at once. Each gift alerts once; a player with several new gifts gets one alert per run.
+- iPhone: needs iOS 16.4+ and PokerMans added to the Home Screen (Apple's rule for web apps); the app tells players this.
+- The 192/512 app icons are upscaled from the 180px touch icon for now. A proper app icon is art work for the art pipeline.
+

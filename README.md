@@ -55,14 +55,14 @@ The plain dev server has no sign-in, so each browser keeps its own local game. U
 - **Players** sign in with a first name and a 4–8 digit PIN. PINs are stored only as salted HMAC hashes. 5 wrong PINs lock that name for 15 minutes; there are per-IP limits too.
 - **Saves** are the backup format (gzipped) plus each original photo/PDF, stored per player in D1. The game works offline and uploads a couple of seconds after each change. Two devices editing at once are merged.
 - **Admin** (`/#/admin`, password only): see players and progress, add/remove players, reset PINs, rename, give RP or packs (applied once on the player's next sync), browse all cards, creatures and sample quizzes.
-- **Secrets** live only in Cloudflare, never in the repo or the browser: `PIN_PEPPER` (random) and `ADMIN_PASSWORD` (set by the owner). Change the password with `npx wrangler secret put ADMIN_PASSWORD`.
+- **Secrets** live only in Cloudflare, never in the repo or the browser: `PIN_PEPPER` (random) and `ADMIN_PASSWORD` (set by the owner). Change the password with `npx wrangler secret put ADMIN_PASSWORD`. Gift alerts need `VAPID_KEY`; make and set it without displaying it: `npm run -s vapid-key | npx wrangler secret put VAPID_KEY` (making a new one later turns alerts off on every device until players turn them on again).
 - **Deploy:** `npm run build && npx wrangler deploy`. New tables: `npx wrangler d1 migrations apply pokermans --remote`. There is no automatic deploy yet.
 - **Local:** create `.dev.vars` (gitignored) with `ADMIN_PASSWORD`, `PIN_PEPPER` and `INSECURE_COOKIES="1"`, then run `npx wrangler dev --local --port 8787`.
 - Search engines are told not to index the site (`robots.txt` and a `noindex` tag).
 
 ## Last test results (2026-12-04)
 
-- `npm test`: **14 test files, 174 tests passed, 0 failed.**
+- `npm test`: **15 test files, 180 tests passed, 0 failed.**
 - `npm run build`: succeeded.
 - Test files:
   - `catalog.test.ts`: IDs unchanged; validation; the synthetic second expansion loads with no code changes.

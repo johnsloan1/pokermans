@@ -404,7 +404,7 @@ export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, 
   const note = gift.note ? `: ${gift.note}` : '';
   if (gift.kind === 'rp') {
     const tx = db.transaction(['ledger'], 'readwrite');
-    const added = await appendGrants(tx, [{ key: `gift:${gift.id}`, delta: gift.amount, reason: 'admin_gift', label: `Gift from the admin${note}`, rulesVersion: rewardsConfig.rulesVersion }], now);
+    const added = await appendGrants(tx, [{ key: `gift:${gift.id}`, delta: gift.amount, reason: 'admin_gift', label: `A gift${note}`, rulesVersion: rewardsConfig.rulesVersion }], now);
     await tx.done;
     return added.length > 0;
   }
@@ -415,7 +415,7 @@ export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, 
     // Not yet collectible here (e.g. a planned card outside demo mode): stays pending.
     if (!card || !isCollectible(card, mode)) throw new UserFacingError('That gifted card is not available yet.');
     for (let i = 0; i < gift.amount; i++) draws.push([card.cardId]);
-    label = 'Gift card from the admin'; packDefId = 'gift-card'; packDefVersion = 1;
+    label = 'Gift card'; packDefId = 'gift-card'; packDefVersion = 1;
   } else {
     const def = packDefinitions.find((p) => p.packDefId === gift.packDefId);
     if (!def) throw new UserFacingError('A gifted pack is no longer available.');

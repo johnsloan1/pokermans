@@ -15,9 +15,9 @@ import { useRoute, href } from '../../app/router';
 
 interface PlayerRow {
   id: string; name: string; createdAt: string; lastSeenAt: string | null; lockedUntil: string | null;
-  rev: number | null; savedAt: string | null; size: number | null; summary: Partial<PlayerSummary> | null; pendingGrants: number;
+  rev: number | null; savedAt: string | null; size: number | null; summary: Partial<PlayerSummary> | null; pendingGrants: number; alertDevices?: number;
 }
-interface GrantRow { id: string; kind: 'rp' | 'pack' | 'card'; amount: number; packDefId: string | null; cardId?: string | null; note: string | null; createdAt: string; appliedAt: string | null }
+interface GrantRow { id: string; kind: 'rp' | 'pack' | 'card'; amount: number; packDefId: string | null; cardId?: string | null; note: string | null; createdAt: string; availableAt?: string | null; notifiedAt?: string | null; appliedAt: string | null }
 
 const when = (iso: string | null | undefined) => {
   if (!iso) return '—';
@@ -132,7 +132,7 @@ function Players({ api, catalog }: { api: Api; catalog: Catalog }) {
                 const s = p.summary ?? {};
                 return (
                   <tr key={p.id}>
-                    <td><a href={href(`admin/player/${p.id}`)}><strong>{p.name}</strong></a>{p.lockedUntil && Date.parse(p.lockedUntil) > Date.now() && <span className="chip warn"> locked</span>}{p.pendingGrants > 0 && <span className="chip"> {p.pendingGrants} gift(s) waiting</span>}</td>
+                    <td><a href={href(`admin/player/${p.id}`)}><strong>{p.name}</strong></a>{p.lockedUntil && Date.parse(p.lockedUntil) > Date.now() && <span className="chip warn"> locked</span>}{p.pendingGrants > 0 && <span className="chip"> {p.pendingGrants} gift(s) waiting</span>}{(p.alertDevices ?? 0) > 0 && <span className="chip" title="Gift alerts are on for at least one of their devices"> 🔔</span>}</td>
                     <td>{when(p.lastSeenAt)}</td>
                     <td>{s.balance ?? '—'}{s.totalEarned !== undefined && <span className="small muted"> / {s.totalEarned} earned</span>}</td>
                     <td>{s.uniqueCards ?? '—'}{s.demoMode && <span className="chip demo"> DEMO</span>}</td>
@@ -151,7 +151,7 @@ function Players({ api, catalog }: { api: Api; catalog: Catalog }) {
           </table>
         </div>
       )}
-      <p className="small muted">Figures come from each player's last online save. Players see gifts the next time their game syncs (opening the app, or within a few minutes).</p>
+      <p className="small muted">Figures come from each player's last online save. Players see gifts the next time their game syncs (opening the app, or within a few minutes). 🔔 means gift alerts are on for one of their devices: they get a notification when a gift is ready (scheduled gifts within about 10 minutes of their time).</p>
       {dialog}
     </div>
   );
@@ -227,6 +227,12 @@ function DeleteDialog({ api, player, onClose }: { api: Api; player: PlayerRow; o
   );
 }
 
+/** A Date as the value of an <input type="datetime-local"> (local time, to the minute). */
+function toLocalInput(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id: string; name: string }; catalog: Catalog; onClose: () => void }) {
   const packs = packDefinitions.filter((p) => p.releaseState === 'released');
   // Cards a player can hold: released cards, plus planned ones (those only arrive while the player is in demo mode).
@@ -239,12 +245,14 @@ function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id:
   const [cardId, setCardId] = useState(cards[0]?.cardId ?? '');
   const card = catalog.cards.get(cardId);
   const [note, setNote] = useState('');
+  const [later, setLater] = useState(false);
+  const [sendAt, setSendAt] = useState(() => { const d = new Date(Date.now() + 86_400_000); d.setHours(8, 0, 0, 0); return toLocalInput(d); });
   const { busy, err, run } = useSubmit(onClose);
   const max = kind === 'rp' ? 10000 : kind === 'card' ? 10 : 20;
   const pick = (k: typeof kind) => { setKind(k); setAmount(k === 'rp' ? 25 : 1); };
   return (
     <Modal title={`Gift for ${player.name}`} onClose={onClose}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/grants`, { json: { kind, amount, packDefId: kind === 'pack' ? packDefId : undefined, cardId: kind === 'card' ? cardId : undefined, note } })); }}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/grants`, { json: { kind, amount, packDefId: kind === 'pack' ? packDefId : undefined, cardId: kind === 'card' ? cardId : undefined, note, sendAt: later ? new Date(sendAt).toISOString() : undefined } })); }}>
         <fieldset className="row gap"><legend className="sr-only">Gift type</legend>
           <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'rp'} onChange={() => pick('rp')} /> Research Points</label>
           <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'pack'} onChange={() => pick('pack')} /> Packs</label>
@@ -260,9 +268,15 @@ function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id:
         )}
         <div><label htmlFor="g-amt">{kind === 'rp' ? 'How many RP' : kind === 'card' ? 'How many copies' : 'How many packs'}</label><input id="g-amt" type="number" min={1} max={max} value={amount} onChange={(e) => setAmount(Math.min(max, Math.max(1, Math.floor(Number(e.target.value) || 1))))} /></div>
         <div><label htmlFor="g-note">Message (optional)</label><input id="g-note" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Great work on the chemistry unit" /></div>
-        <p className="small muted">It appears in {player.name}'s game next time it syncs. {kind === 'card' ? 'Each copy arrives as a one-card gift pack they open, so the card stays a surprise until then.' : 'Packs open with cards from whichever collection they\'re using (DEMO cards while demo mode is on).'}</p>
+        <fieldset className="stack"><legend>When</legend>
+          <label className="row gap-sm"><input type="radio" name="gw" checked={!later} onChange={() => setLater(false)} /> Now</label>
+          <label className="row gap-sm"><input type="radio" name="gw" checked={later} onChange={() => setLater(true)} /> Later:
+            <input type="datetime-local" aria-label="Send at" value={sendAt} min={toLocalInput(new Date())} disabled={!later} onChange={(e) => setSendAt(e.target.value)} /></label>
+          {later && <p className="small muted">Your local time. It stays hidden from {player.name} until then.</p>}
+        </fieldset>
+        <p className="small muted">The gift comes from the game, not from you, and shows up in {player.name}'s game next time it syncs; if they have gift alerts on, their device gets a notification. {kind === 'card' ? 'Each copy arrives as a one-card gift pack they open, so the card stays a surprise until then.' : 'Packs open with cards from whichever collection they\'re using (DEMO cards while demo mode is on).'}</p>
         {err && <p className="form-error" role="alert">{err}</p>}
-        <div className="row gap"><button className="btn primary" disabled={busy || (kind === 'card' && !card)}>Send gift</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+        <div className="row gap"><button className="btn primary" disabled={busy || (kind === 'card' && !card) || (later && !Number.isFinite(Date.parse(sendAt)))}>Send gift</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
       </form>
     </Modal>
   );
@@ -345,7 +359,7 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
             {grants.map((g) => (
               <li key={g.id} className="row gap">
                 <span>{g.kind === 'rp' ? `${g.amount} RP` : g.kind === 'card' ? `${g.amount} × ${catalog.cards.get(g.cardId ?? '')?.name ?? 'card'} (${g.cardId})` : `${g.amount} × ${packDefinitions.find((p) => p.packDefId === g.packDefId)?.label ?? g.packDefId}`}{g.note && <em> “{g.note}”</em>}</span>
-                <span className="small muted">{when(g.createdAt)} · {g.appliedAt ? `received ${when(g.appliedAt)}` : 'waiting'}</span>
+                <span className="small muted">{when(g.createdAt)} · {g.appliedAt ? `received ${when(g.appliedAt)}` : g.availableAt && Date.parse(g.availableAt) > Date.now() ? `scheduled for ${when(g.availableAt)}` : 'waiting'}</span>
                 {!g.appliedAt && <button className="btn ghost small" onClick={async () => { await callJson(api, 'DELETE', `/api/admin/grants/${g.id}`); load(); }}>Cancel</button>}
               </li>
             ))}

@@ -1,5 +1,6 @@
 // Cloudflare deployment for PokerMans: the built site (dist/) plus the API in worker/index.ts.
-// Secrets are set with `npx wrangler secret put NAME`, never written here: ADMIN_PASSWORD, PIN_PEPPER.
+// Secrets are set with `npx wrangler secret put NAME`, never written here: ADMIN_PASSWORD, PIN_PEPPER,
+// and optionally ANTHROPIC_API_KEY and VAPID_KEY (gift alerts; make one with `npm run vapid-key`).
 {
   "name": "pokermans",
   "main": "worker/index.ts",
@@ -20,6 +21,8 @@
   "routes": [
     { "pattern": "flashcards.pondsworth.com", "custom_domain": true }
   ],
+  // Every 10 minutes: alert players whose scheduled gifts have become available.
+  "triggers": { "crons": ["*/10 * * * *"] },
   "workers_dev": false,
   "observability": { "enabled": false }
 }

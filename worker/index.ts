@@ -1,3 +1,4 @@
+import { isPushEndpoint, parseVapidKey, sendPush, vapidPublicKey } from './push';
 import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, fixQuestion, parseFixRequest, parseWriterRequest, readPage, setCapCents, writeQuestions } from './ai';
 /**
  * PokerMans server (Cloudflare Worker + D1).
@@ -33,7 +34,14 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** Tests only: replaces the network call to Anthropic. */
   AI_FETCH?: typeof fetch;
+  /** Web Push key (P-256 JWK JSON). Optional: without it gift alerts are off. */
+  VAPID_KEY?: string;
+  /** Tests only: replaces the network call to push services. */
+  PUSH_FETCH?: typeof fetch;
 }
+
+/** Who push services can contact about this sender (VAPID "sub"). */
+const PUSH_SUBJECT = 'https://flashcards.pondsworth.com';
 
 // ---------- limits ----------
 export const LIMITS = {
@@ -53,6 +61,8 @@ export const LIMITS = {
   maxGrantRp: 10_000,
   maxGrantPacks: 20,
   maxGrantCards: 10,
+  maxGrantScheduleDays: 366,
+  pushSubsPerPlayer: 5,
   summaryChars: 6000,
 };
 
@@ -229,6 +239,7 @@ async function deletePlayerData(env: Env, playerId: string): Promise<void> {
     env.DB.prepare('DELETE FROM files WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM grants WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM inbox WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM push_subs WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM auth_sessions WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM players WHERE id = ?').bind(playerId),
   ]);
@@ -357,13 +368,39 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
   // --- player: gifts from the admin ---
   if (path === '/api/grants' && method === 'GET') {
     const me = await requirePlayer(env, req);
-    const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, card_id AS cardId, note, created_at AS createdAt FROM grants WHERE player_id = ? AND applied_at IS NULL ORDER BY created_at').bind(me.id).all();
+    const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, card_id AS cardId, note, created_at AS createdAt FROM grants WHERE player_id = ? AND applied_at IS NULL AND (available_at IS NULL OR available_at <= ?) ORDER BY created_at').bind(me.id, nowIso()).all();
     return json({ grants: rows.results });
   }
   const grantApplied = /^\/api\/grants\/([^/]+)\/applied$/.exec(path);
   if (grantApplied && method === 'POST') {
     const me = await requirePlayer(env, req);
     await env.DB.prepare('UPDATE grants SET applied_at = ? WHERE id = ? AND player_id = ? AND applied_at IS NULL').bind(nowIso(), decodeURIComponent(grantApplied[1]), me.id).run();
+    return json({ ok: true });
+  }
+
+  // --- player: gift alerts on this device (Web Push) ---
+  if (path === '/api/push/key' && method === 'GET') {
+    await requirePlayer(env, req);
+    const k = parseVapidKey(env.VAPID_KEY);
+    return json({ key: k ? vapidPublicKey(k) : null });
+  }
+  if (path === '/api/push/subscribe' && method === 'POST') {
+    const me = await requirePlayer(env, req);
+    if (!parseVapidKey(env.VAPID_KEY)) throw new HttpError(503, 'Gift alerts aren’t set up on this server.');
+    const body = await readJson(req);
+    const endpoint = String(body.endpoint ?? '');
+    const keys = (body.keys ?? {}) as Record<string, unknown>;
+    const p256dh = String(keys.p256dh ?? ''), auth = String(keys.auth ?? '');
+    if (!isPushEndpoint(endpoint) || !/^[A-Za-z0-9_-]{20,200}$/.test(p256dh) || !/^[A-Za-z0-9_-]{8,100}$/.test(auth)) throw new HttpError(400, 'This browser’s alert details weren’t accepted.');
+    await env.DB.prepare('INSERT INTO push_subs (endpoint, player_id, p256dh, auth, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET player_id = excluded.player_id, p256dh = excluded.p256dh, auth = excluded.auth').bind(endpoint, me.id, p256dh, auth, nowIso()).run();
+    // Keep only the newest few devices per player.
+    await env.DB.prepare('DELETE FROM push_subs WHERE player_id = ? AND endpoint NOT IN (SELECT endpoint FROM push_subs WHERE player_id = ? ORDER BY created_at DESC LIMIT ?)').bind(me.id, me.id, LIMITS.pushSubsPerPlayer).run();
+    return json({ ok: true });
+  }
+  if (path === '/api/push/unsubscribe' && method === 'POST') {
+    const me = await requirePlayer(env, req);
+    const body = await readJson(req);
+    await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ? AND player_id = ?').bind(String(body.endpoint ?? ''), me.id).run();
     return json({ ok: true });
   }
 
@@ -454,7 +491,8 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     if (path === '/api/admin/players' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT p.id, p.name, p.created_at AS createdAt, p.last_seen_at AS lastSeenAt, p.locked_until AS lockedUntil,
           s.rev, s.updated_at AS savedAt, s.size, s.summary,
-          (SELECT COUNT(*) FROM grants g WHERE g.player_id = p.id AND g.applied_at IS NULL) AS pendingGrants
+          (SELECT COUNT(*) FROM grants g WHERE g.player_id = p.id AND g.applied_at IS NULL) AS pendingGrants,
+          (SELECT COUNT(*) FROM push_subs ps WHERE ps.player_id = p.id) AS alertDevices
         FROM players p LEFT JOIN saves s ON s.player_id = p.id ORDER BY p.name_key`).all<Record<string, unknown>>();
       return json({ players: rows.results.map((r) => ({ ...r, summary: r.summary ? JSON.parse(String(r.summary)) : null })) });
     }
@@ -497,7 +535,7 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
         return bytesResponse(s.bytes, { 'x-pm-rev': String(s.rev), 'x-pm-updated': s.updatedAt });
       }
       if (sub === '/grants' && method === 'GET') {
-        const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, card_id AS cardId, note, created_at AS createdAt, applied_at AS appliedAt FROM grants WHERE player_id = ? ORDER BY created_at DESC').bind(id).all();
+        const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, card_id AS cardId, note, created_at AS createdAt, available_at AS availableAt, notified_at AS notifiedAt, applied_at AS appliedAt FROM grants WHERE player_id = ? ORDER BY created_at DESC').bind(id).all();
         return json({ grants: rows.results });
       }
       if (sub === '/grants' && method === 'POST') {
@@ -512,9 +550,17 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
         const cardId = kind === 'card' ? String(body.cardId ?? '') : null;
         if (kind === 'card' && !ID_RE.test(cardId!)) throw new HttpError(400, 'Choose a card.');
         const note = String(body.note ?? '').slice(0, 120) || null;
+        let availableAt: string | null = null;
+        if (body.sendAt != null && body.sendAt !== '') {
+          const t = Date.parse(String(body.sendAt));
+          if (!Number.isFinite(t)) throw new HttpError(400, 'That send time isn’t a date.');
+          if (t > Date.now() + LIMITS.maxGrantScheduleDays * 86_400_000) throw new HttpError(400, `Schedule it within ${LIMITS.maxGrantScheduleDays} days.`);
+          if (t > Date.now()) availableAt = new Date(t).toISOString();
+        }
         const gid = randomId('gr_');
-        await env.DB.prepare('INSERT INTO grants (id, player_id, kind, amount, pack_def_id, card_id, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(gid, id, kind, amount, packDefId, cardId, note, nowIso()).run();
-        return json({ id: gid }, 201);
+        await env.DB.prepare('INSERT INTO grants (id, player_id, kind, amount, pack_def_id, card_id, note, created_at, available_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(gid, id, kind, amount, packDefId, cardId, note, nowIso(), availableAt).run();
+        if (!availableAt) await notifyDueGifts(env, id);
+        return json({ id: gid, availableAt }, 201);
       }
     }
     if (path === '/api/admin/ai' && method === 'GET') {
@@ -569,4 +615,43 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   }
 }
 
-export default { fetch: handle };
+/**
+ * Alert players about gifts that have become available and haven't been alerted yet:
+ * one alert per player per run, however many gifts. Runs right after an immediate
+ * gift and on the cron schedule (for scheduled gifts). Never throws.
+ */
+export async function notifyDueGifts(env: Env, onlyPlayer?: string): Promise<{ players: number; sent: number }> {
+  const now = nowIso();
+  const where = 'applied_at IS NULL AND notified_at IS NULL AND (available_at IS NULL OR available_at <= ?)';
+  try {
+    const due = onlyPlayer
+      ? await env.DB.prepare(`SELECT DISTINCT player_id AS p FROM grants WHERE ${where} AND player_id = ?`).bind(now, onlyPlayer).all<{ p: string }>()
+      : await env.DB.prepare(`SELECT DISTINCT player_id AS p FROM grants WHERE ${where} LIMIT 500`).bind(now).all<{ p: string }>();
+    const k = parseVapidKey(env.VAPID_KEY);
+    let sent = 0;
+    for (const { p } of due.results) {
+      if (k) {
+        const subs = await env.DB.prepare('SELECT endpoint FROM push_subs WHERE player_id = ?').bind(p).all<{ endpoint: string }>();
+        for (const { endpoint } of subs.results) {
+          const r = await sendPush(k, endpoint, PUSH_SUBJECT, env.PUSH_FETCH ?? fetch);
+          if (r === 'gone') await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(endpoint).run();
+          else if (r === 'ok') { sent++; await env.DB.prepare('UPDATE push_subs SET last_ok_at = ? WHERE endpoint = ?').bind(now, endpoint).run(); }
+        }
+      }
+      // Marked even without devices, so turning alerts on later doesn't replay old gifts.
+      await env.DB.prepare(`UPDATE grants SET notified_at = ? WHERE player_id = ? AND ${where}`).bind(now, p, now).run();
+    }
+    return { players: due.results.length, sent };
+  } catch {
+    console.error('pokermans gift alerts failed');
+    return { players: 0, sent: 0 };
+  }
+}
+
+export default {
+  fetch: handle,
+  /** Cron (wrangler.jsonc "triggers"): alerts for scheduled gifts that just became available. */
+  async scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
+    ctx.waitUntil(notifyDueGifts(env));
+  },
+};

@@ -5,6 +5,13 @@
 ### Added
 - **Admins can gift single cards.** The Gift dialog on the admin page gets a third option, **A card**: search by name, number or rarity, see the card, choose 1–10 copies, and add a message if you like. Each copy reaches the player as a one-card gift pack that they open, so the card stays hidden until it's revealed. Unreleased (planned) cards can be chosen too; they arrive only while the player is in demo mode, and otherwise wait until the card is released. A waiting gift can be cancelled from the player's page, as before.
 - Database migration `0004_card_gifts.sql` (the gifts table gains a card column and allows the new gift type).
+- **Scheduled gifts.** Any gift (RP, packs or a card) can be sent **Now** or **Later** at a date and time (up to a year ahead). A scheduled gift stays hidden from the player until then; the admin's gift list shows "scheduled for …".
+- **Gift alerts on phones and computers** (Web Push). A signed-in player can tap **Turn on gift alerts** under their name. When a gift is ready, their device shows "🎁 A gift is waiting!", right away for gifts sent now, and within about 10 minutes of the time for scheduled ones (a Cloudflare cron runs every 10 minutes). On iPhone this needs iOS 16.4 or later and PokerMans added to the Home Screen; the app says so. Alerts carry no content at all (the message is fixed on the device), are only ever about gifts, and stop on that device when the player signs out. The admin's player list shows 🔔 for players with alerts on.
+- An app manifest (`manifest.webmanifest`, icons 192/512) and a service worker (`sw.js`) that only shows alerts and caches nothing.
+- Migration `0005_push_and_scheduled_gifts.sql` (gift send time and alert time; a table of alert subscriptions). New optional secret `VAPID_KEY`; without it, alerts are simply off.
+
+### Changed
+- Gifts now come from the game, not "from the admin": RP shows as "A gift" in the points history, and a gifted card arrives as a "Gift card" pack.
 
 ## 0.9.1 — 2026-12-05
 

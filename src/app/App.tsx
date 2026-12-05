@@ -1,3 +1,4 @@
+import { GiftAlerts, turnOffAlertsHere } from '../components/GiftAlerts';
 import { useState, type ReactNode } from 'react';
 import { useApp } from './store';
 import { useRoute, href } from './router';
@@ -59,6 +60,7 @@ function AccountBox() {
     setBusy(true);
     const r = await account.signOut(force);
     setBusy(false);
+    if (r.ok) await turnOffAlertsHere();
     if (!r.ok) setAsk(r.message ?? 'Your latest progress is not saved online yet.');
   };
   return (
@@ -70,6 +72,7 @@ function AccountBox() {
       </div>
       <button className="btn ghost small" disabled={busy} onClick={() => out(false)}>{busy ? 'Saving…' : 'Sign out'}</button>
       <FeedbackButton />
+      <GiftAlerts />
       {ask && (
         <div className="panel panel-tight" role="alertdialog" aria-label="Sign out anyway?">
           <p className="small">{ask} If you sign out now, progress since the last online save is lost.</p>
