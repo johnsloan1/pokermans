@@ -2,18 +2,16 @@ import { useState } from 'react';
 import { useApp } from '../../app/store';
 import { href } from '../../app/router';
 import { exportBackup, planRestore, applyRestore, type RestorePlan } from '../../adapters/storage/backup';
-import * as repo from '../../adapters/storage/repo';
 import { STORE_NAMES, DB_NAME } from '../../adapters/storage/db';
 import { PROVIDER_LISTINGS } from '../../adapters/ai/registry';
 import { Confirm } from '../../components/ui';
 
 export function SettingsPage() {
-  const { db, settings, updateSettings, refresh, toast, account } = useApp();
+  const { db, settings, updateSettings, toast, account } = useApp();
   const [plan, setPlan] = useState<RestorePlan | null>(null);
   const [restoreMode, setRestoreMode] = useState<'merge' | 'replace'>('merge');
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [wipeText, setWipeText] = useState('');
-  const [confirmDemo, setConfirmDemo] = useState(false);
   const [includeFiles, setIncludeFiles] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -90,7 +88,6 @@ export function SettingsPage() {
         <h2>Content &amp; data</h2>
         <a href={href('content')}>Catalog content and art report →</a>
         <div className="row gap">
-          <button className="btn" onClick={() => setConfirmDemo(true)}>Remove demo study samples</button>
           <button className="btn danger" onClick={() => setConfirmWipe(true)}>Delete all my data…</button>
         </div>
       </section>
@@ -119,11 +116,6 @@ export function SettingsPage() {
               <ul className="small">{plan.errors.map((e, i) => <li key={i}>{e}</li>)}</ul>
             </>
           )}
-        </Confirm>
-      )}
-      {confirmDemo && (
-        <Confirm title="Remove demo study samples?" onClose={() => setConfirmDemo(false)} confirmLabel="Remove samples" onConfirm={async () => { await repo.removeDemoStudy(db); refresh(); toast('Demo samples removed'); }}>
-          <p>Removes the two demo subjects and their questions. Points you earned with them stay. They won't come back automatically.</p>
         </Confirm>
       )}
       {confirmWipe && (

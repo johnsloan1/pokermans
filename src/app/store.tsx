@@ -75,7 +75,8 @@ export function AppProvider({ children, dbName = DB_NAME, account }: { children:
     (async () => {
       try {
         const d = await openPokerDb(dbName);
-        await repo.seedDemo(d);
+        // No built-in sample quizzes: only the player's own material. Clear old samples.
+        await repo.removeDemoStudy(d);
         if (account) {
           const engine = account.makeEngine(d, () => catalogRef.current!);
           engineRef.current = engine;
@@ -83,7 +84,11 @@ export function AppProvider({ children, dbName = DB_NAME, account }: { children:
           catalogRef.current = (await loadCatalog(d)).catalog;
           setLoadingMsg(`Loading ${account.player.name}'s game…`);
           // Offline is fine: play continues on this device and saves when the connection is back.
-          try { await engine.syncAll(); } catch { /* status shows the problem */ }
+          try {
+            await engine.syncAll();
+            // The online save may still hold old samples: clear them there too.
+            if (await repo.removeDemoStudy(d)) await engine.push();
+          } catch { /* status shows the problem */ }
         }
         setSettings(await repo.getSettings(d));
         const c = await loadCatalog(d);

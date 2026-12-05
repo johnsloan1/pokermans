@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — 2026-12-05
+
+### Removed
+- **Sample quizzes.** New games no longer start with the two demo subjects ("Demo: Biology", "Demo: History"). Existing games have them cleared automatically on the next load, including the online save, and on every device that syncs. Only the player's own material remains.
+  - A sample subject that holds one of the player's own units is kept, renamed without "Demo:".
+  - Points already earned are kept.
+  - The Settings button "Remove demo study samples" and the admin "Sample quizzes" tab are gone.
+  - The sample file stays in the repo only as a test fixture.
+- 1 test (151 total).
+
 ## 0.7.2 — 2026-12-05
 
 ### Added

@@ -293,3 +293,25 @@ describe('reporting a question', () => {
     expect((await db2.get('questions', m.id) as Question).status).toBe('archived');
   });
 });
+
+describe('no sample quizzes', () => {
+  it('removes old built-in samples but keeps everything the player made', async () => {
+    const db = await openPokerDb(`demo${++n}`);
+    await repo.seedDemo(db);
+    // The player put a unit of their own into a sample subject, and has their own subject too.
+    const mine = await repo.putUnit(db, 'demo-subj-bio', 'My cells notes');
+    const own = await repo.putSubject(db, 'Wheel of Time');
+    const ownUnit = await repo.putUnit(db, own.id, 'Book 1');
+    const src = await createSource(db, { unitId: ownUnit.id, title: 'Guide', kind: 'text', checksum: 'x', originals: [], pages: [{ text: P1, textOrigin: 'pasted' }] });
+
+    expect(await repo.removeDemoStudy(db)).toBeGreaterThan(20);
+    const subjects = (await db.getAll('subjects')) as { id: string; name: string; demo?: boolean }[];
+    expect(subjects.map((s) => s.name).sort()).toEqual(['Biology', 'Wheel of Time']); // sample subject kept for the player's unit, renamed
+    expect(subjects.every((s) => !s.demo)).toBe(true);
+    expect(((await db.getAll('units')) as { id: string }[]).map((u) => u.id).sort()).toEqual([mine.id, ownUnit.id].sort());
+    expect(((await db.getAll('questions')) as Question[]).filter((q) => q.origin.kind === 'demo')).toHaveLength(0);
+    expect(((await db.getAll('sources')) as { id: string }[]).map((s) => s.id)).toEqual([src.id]);
+    expect(await pagesOf(db, src.id)).toHaveLength(1);
+    expect(await repo.removeDemoStudy(db)).toBe(0); // nothing left to remove
+  });
+});

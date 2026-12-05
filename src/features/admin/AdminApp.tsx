@@ -11,7 +11,6 @@ import type { Ownership, PackInstance } from '../../adapters/storage/repo';
 import { CardFront } from '../../components/cards/CardFront';
 import { CardInspect, Modal } from '../../components/cards/CardInspect';
 import { useRoute, href } from '../../app/router';
-import demoStudy from '../../content/demo/sample-study.v1.json';
 
 interface PlayerRow {
   id: string; name: string; createdAt: string; lastSeenAt: string | null; lockedUntil: string | null;
@@ -55,14 +54,13 @@ export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | 
   let page: ReactNode;
   if (section === 'player' && id) page = <PlayerDetail api={api} playerId={id} catalog={catalog} />;
   else if (section === 'catalog') page = <CatalogView catalog={catalog} />;
-  else if (section === 'quizzes') page = <SampleQuizzes />;
   else if (section === 'ai') page = <AiSettings api={api} />;
   else page = <Players api={api} />;
   return <AdminFrame onSignOut={signOut} current={section ?? ''}>{page}</AdminFrame>;
 }
 
 function AdminFrame({ children, onSignOut, current }: { children: ReactNode; onSignOut?: () => void; current?: string }) {
-  const tabs: [string, string][] = [['', 'Players'], ['ai', 'AI reading'], ['catalog', 'Cards & creatures'], ['quizzes', 'Sample quizzes']];
+  const tabs: [string, string][] = [['', 'Players'], ['ai', 'AI reading'], ['catalog', 'Cards & creatures']];
   return (
     <div className="admin">
       <header className="admin-top">
@@ -479,26 +477,6 @@ function CatalogView({ catalog }: { catalog: Catalog }) {
   );
 }
 
-function SampleQuizzes() {
-  const d = demoStudy as unknown as { subjects: Subject[]; units: Unit[]; questions: Question[] };
-  return (
-    <div>
-      <h1>Sample quizzes</h1>
-      <p className="muted">These made-up sample questions come with the game so new players have something to try. Each player's own subjects, units and questions are on their page under <strong>Players</strong>.</p>
-      {d.subjects.map((s) => (
-        <section key={s.id} className="panel">
-          <h2>{s.name}</h2>
-          {d.units.filter((u) => u.subjectId === s.id).map((u) => (
-            <details key={u.id} className="admin-unit" open>
-              <summary><strong>{u.name}</strong></summary>
-              <ul className="plain-list">{d.questions.filter((q) => q.unitId === u.id).map((q) => <QuestionLine key={q.id} q={q} />)}</ul>
-            </details>
-          ))}
-        </section>
-      ))}
-    </div>
-  );
-}
 
 // ---------------- AI reading ----------------
 interface AiInfo { configured: boolean; model: string; capCents: number; spentCents: number; pagesThisMonth: number; pagesPerPlayerPerDay: number }

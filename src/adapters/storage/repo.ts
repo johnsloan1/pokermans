@@ -75,15 +75,47 @@ export async function seedDemo(db: DB, now = new Date()): Promise<boolean> {
   return true;
 }
 
-export async function removeDemoStudy(db: DB): Promise<void> {
-  const tx = db.transaction(['subjects', 'units', 'questions', 'concepts', 'sources', 'pages', 'meta'], 'readwrite');
-  for (const s of demo.subjects) await tx.objectStore('subjects').delete(s.id);
-  for (const u of demo.units) await tx.objectStore('units').delete(u.id);
-  for (const q of demo.questions) await tx.objectStore('questions').delete(q.id);
-  for (const c of demo.concepts) await tx.objectStore('concepts').delete(c.id);
-  for (const s of demo.sources) { await tx.objectStore('sources').delete(s.id); for (const p of s.pages) await tx.objectStore('pages').delete(p.id); }
-  await tx.objectStore('meta').put({ key: 'demoSeeded', at: nowIso(), removed: true });
+/**
+ * Removes the built-in sample study material (subjects, units, sources, pages,
+ * concepts, questions and their review schedule) from a game. Runs on every load,
+ * so it also cleans saves that sync in from other devices. Anything the player
+ * made stays: a sample subject that holds one of their own units is kept, renamed
+ * without "Demo:". Points already earned are never touched. Returns how many
+ * records were removed.
+ */
+export async function removeDemoStudy(db: DB): Promise<number> {
+  const stores = ['subjects', 'units', 'questions', 'concepts', 'sources', 'pages', 'reviewStates', 'meta'] as const;
+  const tx = db.transaction([...stores], 'readwrite');
+  const st = (n: (typeof stores)[number]) => tx.objectStore(n);
+  const isDemo = (x: { id?: string; demo?: boolean }) => !!x.demo || (x.id ?? '').startsWith('demo-');
+  let removed = 0;
+  const del = async (n: (typeof stores)[number], key: string) => { await st(n).delete(key); removed++; };
+
+  const units = (await st('units').getAll()) as Unit[];
+  const demoUnits = new Set(units.filter(isDemo).map((u) => u.id));
+  for (const id of demoUnits) await del('units', id);
+  for (const q of (await st('questions').getAll()) as Question[]) {
+    if (q.origin.kind === 'demo' || q.id.startsWith('demo-') || demoUnits.has(q.unitId)) {
+      await del('questions', q.id);
+      if (await st('reviewStates').get(q.id)) await del('reviewStates', q.id);
+    }
+  }
+  for (const c of (await st('concepts').getAll()) as Concept[]) if (c.id.startsWith('demo-') || demoUnits.has(c.unitId)) await del('concepts', c.id);
+  for (const src of (await st('sources').getAll()) as Source[]) {
+    if (!isDemo(src) && !demoUnits.has(src.unitId)) continue;
+    for (const p of (await st('pages').index('sourceId').getAll(src.id)) as SourcePage[]) await del('pages', p.id);
+    await del('sources', src.id);
+  }
+  const ownUnitSubjects = new Set(units.filter((u) => !demoUnits.has(u.id)).map((u) => u.subjectId));
+  for (const s of (await st('subjects').getAll()) as Subject[]) {
+    if (!isDemo(s)) continue;
+    if (ownUnitSubjects.has(s.id)) {
+      if (s.demo || /^Demo:\s*/.test(s.name)) await st('subjects').put({ ...s, demo: undefined, name: s.name.replace(/^Demo:\s*/, ''), updatedAt: nowIso() });
+    } else await del('subjects', s.id);
+  }
+  if (removed) await st('meta').put({ key: 'demoSeeded', at: nowIso(), removed: true });
   await tx.done;
+  return removed;
 }
 
 // ---------- ledger ----------
