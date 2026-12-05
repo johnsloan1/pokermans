@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0 — 2026-12-05
+
+### Added
+- **One-step study material.** "Save and make study material" on Scan / Import now goes straight from upload to questions you can study: it reads page photos that have no text yet, writes questions from every readable page, and puts the questions that pass the automatic checks into play. It ends on "Ready to study: N questions" with a Study now button. No approval pages.
+- **Claude question writer** (real AI, `claude-opus-5-5`) on the PokerMans server (`POST /api/ai/make-questions`). It writes flashcards, multiple choice, true/false, fill-in-the-blank and short-answer questions covering the whole guide, each citing a quote from its page. Only the unit name and the page text are sent (photos only when they still need reading). It asks for consent first, and spending counts toward the owner's monthly Claude budget. Batches of up to 4 pages per request.
+- A "Make study material" panel on every source page, so guides uploaded earlier can be processed with one button. It also lets you choose Claude or the on-device generator (not AI, labelled as such), and has an optional "Let me look over the questions before they count".
+- If reading a photo with Claude fails (budget used up, daily limit), the remaining photos are read on this device instead.
+- 7 tests (`tests/autobuild.test.ts`, using a fake Claude; 138 total).
+
+### Changed
+- Questions that fail a check (answer not among the choices, quote not found on its page, ...) are kept aside under "need a quick look (optional)" instead of blocking anything.
+- Quote checks ignore curly quotes, dashes, spacing and end punctuation.
+- The step-by-step tools (read single pages, the on-device generator with manual review) moved under "More tools" on the source page.
+- Each player can use Claude up to 60 times a day (a page read, or a batch of up to 4 pages turned into questions), up from 40 page reads.
+
 ## 0.6.1 — 2026-12-05
 
 ### Changed

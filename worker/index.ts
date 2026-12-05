@@ -1,4 +1,4 @@
-import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, readPage, setCapCents } from './ai';
+import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, parseWriterRequest, readPage, setCapCents, writeQuestions } from './ai';
 /**
  * PokerMans server (Cloudflare Worker + D1).
  *
@@ -374,6 +374,18 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     try {
       const r = await readPage(env, p.id, img);
       return json({ text: r.text, readability: r.readability, note: r.note });
+    } catch (e) {
+      if (e instanceof AiError) throw new HttpError(e.status, e.message);
+      throw e;
+    }
+  }
+
+  if (path === '/api/ai/make-questions' && method === 'POST') {
+    const p = await requirePlayer(env, req);
+    const body = await readJson(req, 64_000);
+    try {
+      const r = await writeQuestions(env, p.id, parseWriterRequest(body));
+      return json({ summary: r.summary, concepts: r.concepts, questions: r.questions });
     } catch (e) {
       if (e instanceof AiError) throw new HttpError(e.status, e.message);
       throw e;

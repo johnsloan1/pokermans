@@ -117,6 +117,12 @@ export async function assertConsent(db: DB, provider: AiProvider): Promise<void>
   if (!s.aiConsent[provider.id]) throw new ProviderError(`You haven't agreed to send material to ${provider.label}.`, 'consent_required');
 }
 
+/** Compare quotes loosely: case, spacing, curly quotes, dashes and end punctuation don't matter. */
+export function normEvidence(s: string): string {
+  return s.toLowerCase().replace(/[\u2018\u2019\u201b`]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015]/g, '-').replace(/\u2026/g, '...')
+    .replace(/\s+/g, ' ').trim().replace(/^[\s"'(]+|[\s"'.,;:!?)]+$/g, '');
+}
+
 export function validateDraft(d: DraftQuestion, pages: Map<string, SourcePage>): string[] {
   const problems = validateQuestion({ mode: d.mode, prompt: d.prompt, answer: d.answer, choices: d.choices }).map((p) => p.message);
   if (!d.refs.length) problems.push('No source reference');
@@ -124,8 +130,7 @@ export function validateDraft(d: DraftQuestion, pages: Map<string, SourcePage>):
     const p = pages.get(r.pageId);
     if (!p || p.sourceId !== r.sourceId) { problems.push('Source reference does not resolve to an uploaded page'); continue; }
     if (r.excerpt) {
-      const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
-      if (!norm(p.text).includes(norm(r.excerpt))) problems.push('Quoted evidence not found on the cited page');
+      if (!normEvidence(p.text).includes(normEvidence(r.excerpt))) problems.push('Quoted evidence not found on the cited page');
     }
   }
   return problems;

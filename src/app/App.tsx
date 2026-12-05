@@ -110,7 +110,7 @@ export function App() {
     case '': page = <Home />; break;
     case 'library': page = a === 'unit' && b ? <UnitPage unitId={b} /> : <Library />; break;
     case 'import': page = <ImportPage query={route.query} />; break;
-    case 'source': page = <SourcePage sourceId={a} pageId={route.query.get('page') ?? undefined} highlight={route.query.get('hl') ?? undefined} />; break;
+    case 'source': page = <SourcePage sourceId={a} pageId={route.query.get('page') ?? undefined} highlight={route.query.get('hl') ?? undefined} build={route.query.get('build') === '1'} />; break;
     case 'review': page = <ReviewDrafts unitId={a} />; break;
     case 'study': page = <StudySetup query={route.query} />; break;
     case 'session': page = <SessionPage sessionId={a} />; break;

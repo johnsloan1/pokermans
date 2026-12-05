@@ -528,7 +528,7 @@ function AiSettings({ api }: { api: Api }) {
         <h2>This month</h2>
         <p><span className="stat-num">{dollars(info.spentCents)}</span> of {dollars(info.capCents)} used · {info.pagesThisMonth} page(s) read</p>
         <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Share of monthly limit used"><span style={{ width: `${pct}%` }} /></div>
-        <p className="small muted">Costs are worked out from Anthropic's list prices and the size of each request, so they're close to, but not exactly, what Anthropic bills. Anthropic's console shows the exact amount. Each player can read up to {info.pagesPerPlayerPerDay} pages a day with Claude.</p>
+        <p className="small muted">Costs are worked out from Anthropic's list prices and the size of each request, so they're close to, but not exactly, what Anthropic bills. Anthropic's console shows the exact amount. Each player can use Claude up to {info.pagesPerPlayerPerDay} times a day (one page read, or one batch of up to 4 pages turned into questions).</p>
         <form className="row gap" onSubmit={async (e) => {
           e.preventDefault(); setErr(null); setMsg(null);
           try { await callJson(api, 'POST', '/api/admin/ai', { json: { capCents: Math.round(Number(cap) * 100) } }); setMsg('Monthly limit saved.'); load(); }

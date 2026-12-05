@@ -7,11 +7,12 @@ import { getProvider, PROVIDER_LISTINGS } from '../../adapters/ai/registry';
 import { MOCK_PROMPT_VERSION } from '../../adapters/ai/mock';
 import { Back } from '../../components/ui';
 import { ReadPhotos } from './ReadPhotos';
+import { BuildPanel } from './BuildPanel';
 import type { IngestionJob, Source, SourcePage as Page } from '../../domain/sources/types';
 
 const STATUS_LABEL: Record<Page['status'], string> = { ok: 'Readable', needs_text: 'Needs text', low_confidence: 'Low confidence', unreadable: 'Unreadable' };
 
-export function SourcePage({ sourceId, pageId, highlight }: { sourceId: string; pageId?: string; highlight?: string }) {
+export function SourcePage({ sourceId, pageId, highlight, build }: { sourceId: string; pageId?: string; highlight?: string; build?: boolean }) {
   const { db, refresh, toast, version } = useApp();
   const data = useData(async (d) => ({ source: (await d.get('sources', sourceId)) as Source | undefined, pages: await pagesOf(d, sourceId), jobs: await jobsForSource(d, sourceId) }), [sourceId]);
   const [sel, setSel] = useState<string | undefined>(pageId);
@@ -59,14 +60,18 @@ export function SourcePage({ sourceId, pageId, highlight }: { sourceId: string; 
       <h1>{source.title} {source.demo && <span className="chip demo">DEMO text</span>}</h1>
       <p className="muted small">{pages.length} page(s) · {source.kind}{source.teacher ? ` · ${source.teacher}` : ''} · added {new Date(source.createdAt).toLocaleDateString()}</p>
 
+      <BuildPanel source={source} auto={!!build} onDone={() => { if (build) history.replaceState(null, '', `#/source/${sourceId}`); }} />
+
+      <details className="panel more-tools">
+        <summary><strong>More tools</strong> <span className="muted small">read single pages, run the on-device generator step by step</span></summary>
       <ReadPhotos pages={pages} current={page} job={job} />
 
       <section className="panel">
-        <h2>Turn pages into study material</h2>
+        <h2>Draft questions step by step (on this device)</h2>
         <ul className="plain small">
           {PROVIDER_LISTINGS.filter((p) => !p.id.endsWith('-reader')).map((p) => <li key={p.id}><strong>{p.label}</strong>{p.implemented ? '' : ' — not available'}: {p.note}</li>)}
         </ul>
-        <p className="notice small">The question generator runs on this device and sends nothing anywhere. It is <strong>not AI</strong>: it works from each page's text (read the photos first, above), and its questions are rough pattern-matched drafts. Every draft needs your review. AI providers can make mistakes too.</p>
+        <p className="notice small">This generator runs on this device and sends nothing anywhere. It is <strong>not AI</strong>: it works from each page's text (read the photos first, above), and its questions are rough pattern-matched drafts that wait for your review here.</p>
         <div className="row gap">
           {!running && <button className="btn primary" onClick={run}>{job ? (job.stage === 'review' ? 'Process new or changed pages' : 'Resume processing') : 'Generate drafts (mock)'}</button>}
           {running && <button className="btn danger" onClick={async () => { if (job) await requestCancel(db, job.id); abortRef.current?.abort(); }}>Cancel</button>}
@@ -76,6 +81,7 @@ export function SourcePage({ sourceId, pageId, highlight }: { sourceId: string; 
         {job && <p className="small muted">Job: {job.stage} · {job.pagesExtracted.length}/{pages.length} pages read · {job.draftIds.length} drafts{job.errors.length ? ` · ${job.errors.length} note(s)` : ''}</p>}
         {job && job.errors.length > 0 && <details><summary>Processing notes</summary><ul className="small">{job.errors.map((e, i) => <li key={i}>{e}</li>)}</ul></details>}
       </section>
+      </details>
 
       <div className="source-view">
         <section className="panel">

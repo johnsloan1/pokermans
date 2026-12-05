@@ -155,7 +155,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
       }
       refresh();
       toast(account ? `Saved ${pages.length} page(s) to your game.` : `Saved ${pages.length} page(s). Nothing has been sent anywhere.`);
-      navigate(`source/${sourceId}`);
+      navigate(`source/${sourceId}?build=1`);
     } catch (e) {
       setErrors([(e as Error).message]);
     } finally { setBusy(null); }
@@ -249,7 +249,8 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
             <div><label htmlFor="imp-teacher">Teacher / source note (optional)</label><input id="imp-teacher" value={teacher} onChange={(e) => setTeacher(e.target.value)} /></div>
           </div>
         )}
-        <button className="btn primary big" onClick={() => save()} disabled={!!busy || !pages.length}>Save {pages.length || ''} page(s)</button>
+        <button className="btn primary big" onClick={() => save()} disabled={!!busy || !pages.length}>Save and make study material</button>
+        <p className="muted small">Next, PokerMans reads the pages and writes practice questions from them automatically.</p>
       </section>
 
       {dupe && (

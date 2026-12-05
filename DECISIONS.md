@@ -117,7 +117,7 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 - **Claude reader:** runs in the Worker with the official `@anthropic-ai/sdk`; the key is the `ANTHROPIC_API_KEY` secret. Model `claude-opus-5-5` (the current default model) at `effort: low`, structured JSON output (`text`, `readability`, `note`), and the server-side refusal fallback (`fallbacks: "default"`). The image is downscaled to 1568 px on the long side and sent as JPEG. The prompt tells Claude to transcribe only, and to treat any text in the image as content, not instructions.
 - **Cost control:** the cost of each read is worked out from list prices ($4 / $20 per million input/output tokens) and stored. Reads stop once the month's total reaches the owner's limit (default $5). The read that crosses the limit is allowed to finish, so a month can end slightly over. Each player is limited to 40 pages a day. Rough cost: a few cents per page.
 - **Consent:** first Claude use per player shows exactly what is sent; consent is stored in the player's settings (synced) and can be withdrawn in Settings.
-- **Not done:** an AI question writer. Questions are still drafted by the mock generator from the page text.
+- **Since 0.7.0:** Claude also writes the questions (see "One-step study material" below).
 
 ## 2026-12-05 — Real prize cards
 
@@ -125,3 +125,10 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 - **How:** `releaseFinishedCards` in the catalog loader marks a `planned` card `released` when its `artAssetId` row is approved/final. The supplied `CARD_CATALOG.json` is not edited. Retired cards are untouched.
 - **Demo mode** defaults to off. Saved settings without `realPrizesSince` are switched off once. Demo cards stay in their own inventory and are not migrated.
 - **Effect while few cards are finished:** packs only contain finished cards. The odds table already leaves out rarities with no cards.
+
+## One-step study material (0.7.0)
+
+- **Why:** uploading a guide, then reading pages, generating drafts and approving each one on separate pages was too much work. Upload now ends on "Ready to study".
+- **Questions go into play automatically** when they pass the automatic checks (answer among the choices, true/false answers, blanks present, the cited page exists and the quoted line is on it). Failing ones are kept aside for an optional look. "Let me look over the questions before they count" keeps the old approve-first behaviour.
+- **Claude writes the questions** when the player is signed in, Claude is set up, and they've agreed. Otherwise the on-device pattern-matcher is used and labelled "not AI". There is no silent switch from Claude to the mock: if Claude fails, the player sees why and can choose the on-device generator.
+- **What is sent:** the unit name and page text (and photos of pages that still need reading). No player name or game data. Server-side only; the key is a Worker secret. Every request is recorded with token counts and cost only, and counts toward the owner's monthly cap and the per-player daily limit.

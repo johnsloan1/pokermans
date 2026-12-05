@@ -1,0 +1,83 @@
+import type { DB } from './storage/db';
+import type { AiProvider } from './ai/provider';
+import type { Question } from '../domain/study/types';
+import { approveDrafts, pagesOf, runIngestion, setPageReadText } from './ingest';
+
+/**
+ * One step from an uploaded study guide to study material:
+ *  1. read any page photos that have no text yet,
+ *  2. write questions from every readable page,
+ *  3. put the questions that pass the automatic checks straight into play.
+ * Questions that fail a check (an answer missing from its choices, a quote that
+ * isn't on the cited page, ...) are kept aside for an optional look. Nothing that
+ * was already approved, edited or discarded is changed. Safe to run again: only
+ * new or changed pages are processed.
+ */
+export interface PageReader { (image: Blob, onProgress?: (f: number) => void): Promise<{ text: string; origin: 'ocr' | 'ai'; confidence: number; warnings: string[] }> }
+
+export interface BuildOptions {
+  writer: AiProvider;
+  promptVersion: string;
+  /** Reads a page photo; fallback is used for the remaining pages if it fails (e.g. budget used up). */
+  reader: PageReader;
+  fallbackReader?: PageReader;
+  /** true = leave the new questions as drafts for the player to approve. */
+  reviewFirst?: boolean;
+  signal?: AbortSignal;
+  onProgress?: (message: string) => void;
+}
+
+export interface BuildResult {
+  ready: number;
+  needsLook: number;
+  pagesUsed: number;
+  pagesWithoutText: number[];
+  notes: string[];
+  cancelled: boolean;
+}
+
+export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptions): Promise<BuildResult> {
+  const say = (m: string) => o.onProgress?.(m);
+  const notes: string[] = [];
+
+  // 1. Read photos that still need text (never overwrite text the player typed).
+  let reader = o.reader;
+  const toRead = (await pagesOf(db, sourceId)).filter((p) => p.imageBlobId && (!p.text.trim() || p.status === 'needs_text') && p.textOrigin !== 'manual');
+  for (const [i, p] of toRead.entries()) {
+    if (o.signal?.aborted) return { ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], notes, cancelled: true };
+    const label = `Reading page ${p.index}${toRead.length > 1 ? ` (${i + 1} of ${toRead.length})` : ''}…`;
+    say(label);
+    const rec = (await db.get('blobs', p.imageBlobId!)) as { blob: Blob } | undefined;
+    if (!rec) { notes.push(`Page ${p.index}: the photo is missing on this device.`); continue; }
+    try {
+      await setPageReadText(db, p.id, await reader(rec.blob, (f) => say(`${label} ${Math.round(f * 100)}%`)));
+    } catch (e) {
+      if (o.fallbackReader && reader !== o.fallbackReader) {
+        notes.push(`${(e as Error).message} Reading the rest on this device instead.`);
+        reader = o.fallbackReader;
+        try { await setPageReadText(db, p.id, await reader(rec.blob, (f) => say(`${label} ${Math.round(f * 100)}%`))); } catch (e2) { notes.push(`Page ${p.index}: ${(e2 as Error).message}`); }
+      } else notes.push(`Page ${p.index}: ${(e as Error).message}`);
+    }
+  }
+
+  // 2. Write questions.
+  say('Writing questions…');
+  const job = await runIngestion(db, o.writer, sourceId, o.promptVersion, { signal: o.signal, onProgress: (_j, m) => say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m) });
+  notes.push(...job.errors.filter((e) => !notes.includes(e)));
+  const cancelled = job.stage === 'cancelled';
+
+  // 3. Put checked questions into play.
+  const qs = (await Promise.all(job.draftIds.map((id) => db.get('questions', id)))) as (Question | undefined)[];
+  const fresh = qs.filter((q): q is Question => !!q && (q.status === 'draft' || q.status === 'flagged'));
+  const ok = fresh.filter((q) => q.status === 'draft');
+  if (!o.reviewFirst && ok.length) await approveDrafts(db, ok.map((q) => q.id));
+  const pages = await pagesOf(db, sourceId);
+  return {
+    ready: o.reviewFirst ? 0 : ok.length,
+    needsLook: o.reviewFirst ? fresh.length : fresh.length - ok.length,
+    pagesUsed: job.pagesGenerated.length,
+    pagesWithoutText: pages.filter((p) => !p.text.trim()).map((p) => p.index),
+    notes,
+    cancelled,
+  };
+}
