@@ -3,7 +3,8 @@ import { useApp, useData, cryptoRand } from '../../app/store';
 import { navigate, href } from '../../app/router';
 import { loadStudy } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
-import { selectPool, orderPool } from '../../domain/study/session';
+import { selectPool, orderSession } from '../../domain/study/session';
+import { examUnits, formatDay, upcoming, type ExamKind, type UpcomingItem } from '../../domain/study/exams';
 import type { Activity, SessionSelection } from '../../domain/study/types';
 import { HostLine } from '../../components/Host';
 import { AssetImage } from '../../components/art';
@@ -15,20 +16,29 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
   const data = useData(loadStudy);
   const [kind, setKind] = useState<SessionSelection['kind']>((query.get('kind') as SessionSelection['kind']) || 'all');
   const [unitIds, setUnitIds] = useState<string[]>(query.get('unit') ? [query.get('unit')!] : []);
-  const [subjectId, setSubjectId] = useState('');
+  const [subjectId, setSubjectId] = useState(query.get('subject') ?? '');
+  const [exam, setExam] = useState<ExamKind>(query.get('exam') === 'midterm' ? 'midterm' : 'final');
   const [activity, setActivity] = useState<Activity>((query.get('activity') as Activity) || 'flashcards');
   const [length, setLength] = useState<string>('10');
   const [custom, setCustom] = useState(15);
   const [feedback, setFeedback] = useState(settings.feedbackDefault);
   if (!data) return null;
 
-  const sel: SessionSelection = { kind, unitIds, subjectId };
+  const sel: SessionSelection = kind === 'exam' ? { kind, subjectId, exam } : { kind, unitIds, subjectId };
   const now = new Date();
-  const pool = selectPool(sel, activity, { questions: data.questions, units: data.units, states: data.states, now });
+  const pool = selectPool(sel, activity, { questions: data.questions, units: data.units, subjects: data.subjects, states: data.states, now });
+  const soon = upcoming(data.subjects, data.units, now).slice(0, 5);
+  const prepFor = (it: UpcomingItem) => {
+    if (it.kind === 'test') { setKind('units'); setUnitIds([it.unitId!]); }
+    else { setKind('exam'); setSubjectId(it.subjectId); setExam(it.kind); }
+    setActivity('review');
+  };
+  const examSubject = data.subjects.find((s) => s.id === subjectId);
+  const examList = kind === 'exam' && examSubject ? examUnits(examSubject, data.units, exam) : [];
   const n = length === 'open' ? null : length === 'custom' ? custom : Number(length);
 
   async function start() {
-    const ordered = orderPool(pool, activity, data!.states, now, cryptoRand());
+    const ordered = orderSession(pool, sel, activity, data!.units, data!.states, now, cryptoRand());
     const ids = (n === null ? ordered : ordered.slice(0, n)).map((q) => q.id);
     const s = await repo.createSession(db, { activity, selection: sel, length: n, feedback: activity === 'flashcards' ? 'immediate' : feedback, questionIds: ids });
     navigate(`session/${s.id}`);
@@ -39,14 +49,41 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
     <div>
       <h1>Study</h1>
       <HostLine humanId="HUMAN-MUSTARD" screen="quiz" />
+      {soon.length > 0 && (
+        <section className="panel" aria-labelledby="soon-h">
+          <h2 id="soon-h">Coming up</h2>
+          <ul className="plain upcoming">
+            {soon.map((it) => (
+              <li key={`${it.kind}-${it.subjectId}-${it.unitId ?? ''}`} className="row spread gap">
+                <span><strong>{it.label}</strong> <span className="muted small">· {formatDay(it.date, now)}</span></span>
+                <button className="btn small" onClick={() => prepFor(it)}>Study for it</button>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">Add test dates on a unit, and midterm and final dates on a subject, in the <a href={href('library')}>Library</a>.</p>
+        </section>
+      )}
       <div className="panel stack">
         <fieldset>
           <legend>What to study</legend>
           <div className="choice-list">
-            {([['all', 'Everything'], ['subject', 'A subject'], ['units', 'Chosen units'], ['due', 'Ready for review'], ['missed', 'Missed items'], ['new', 'Not seen yet']] as const).map(([k, l]) => (
+            {([['all', 'Everything (all subjects, mixed)'], ['subject', 'A subject'], ['exam', 'Midterm or final'], ['units', 'Chosen units'], ['due', 'Ready for review'], ['missed', 'Missed items'], ['new', 'Not seen yet']] as const).map(([k, l]) => (
               <label key={k}><input type="radio" name="scope" checked={kind === k} onChange={() => setKind(k)} /><span>{l}</span></label>
             ))}
           </div>
+          {kind === 'all' && <p className="muted small" style={{ marginTop: 8 }}>Every subject in one round, shuffled so subjects take turns.</p>}
+          {kind === 'exam' && (
+            <div className="stack" style={{ marginTop: 8 }}>
+              <div className="row gap">
+                <select aria-label="Subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+                  <option value="">Choose a subject…</option>{data.subjects.filter((s) => !s.archived).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+                <label className="row gap-sm"><input type="radio" name="exam" checked={exam === 'midterm'} onChange={() => setExam('midterm')} /> Midterm{examSubject?.midtermDate ? ` (${formatDay(examSubject.midtermDate, now)})` : ''}</label>
+                <label className="row gap-sm"><input type="radio" name="exam" checked={exam === 'final'} onChange={() => setExam('final')} /> Final{examSubject?.finalDate ? ` (${formatDay(examSubject.finalDate, now)})` : ''}</label>
+              </div>
+              {examSubject && <p className="muted small">Covers {examList.length ? examList.map((u) => u.name).join(', ') : 'no units yet'}. Change which units count in the <a href={href('library')}>Library</a>.</p>}
+            </div>
+          )}
           {kind === 'subject' && (
             <select aria-label="Subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)} style={{ marginTop: 8 }}>
               <option value="">Choose…</option>{data.subjects.filter((s) => !s.archived).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

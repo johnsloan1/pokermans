@@ -283,3 +283,11 @@ mark { background: #ffe58a; }
 .meter > span { display: block; height: 100%; background: var(--brand-2); }
 .choice-ico { width: 1.4em; height: 1.4em; vertical-align: -0.35em; margin-right: 0.35em; object-fit: contain; }
 .btn-ico { width: 1.5em; height: 1.5em; vertical-align: -0.4em; display: inline-block; object-fit: contain; }
+.exam-dates { margin: 6px 0 10px; }
+.exam-dates summary { cursor: pointer; font-weight: 600; }
+.exam-table { border-collapse: collapse; margin: 10px 0; }
+.exam-table th, .exam-table td { padding: 4px 10px; text-align: left; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.exam-table td:not(:first-child), .exam-table th:not(:first-child) { text-align: center; }
+.upcoming li { padding: 6px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+.upcoming li:last-child { border-bottom: none; }
+.q-where { display: block; margin-top: 2px; }

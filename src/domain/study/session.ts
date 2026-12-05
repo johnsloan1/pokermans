@@ -1,10 +1,13 @@
-import type { Activity, Question, ReviewState, SessionSelection, StudySession, Unit } from './types';
+import type { Activity, Question, ReviewState, SessionSelection, StudySession, Subject, Unit } from './types';
 import { QUIZ_MODES } from './grading';
 import { isDue } from './scheduler';
+import { examUnits, interleaveBySubject } from './exams';
 
 export interface PoolInput {
   questions: Question[];
   units: Unit[];
+  /** Needed for kind 'exam'. */
+  subjects?: Subject[];
   states: Map<string, ReviewState>;
   now: Date;
 }
@@ -18,6 +21,11 @@ export function selectPool(sel: SessionSelection, activity: Activity, input: Poo
     case 'units': { const s = new Set(sel.unitIds ?? []); qs = qs.filter((q) => s.has(q.unitId)); break; }
     case 'subject': {
       const s = new Set(input.units.filter((u) => u.subjectId === sel.subjectId).map((u) => u.id));
+      qs = qs.filter((q) => s.has(q.unitId)); break;
+    }
+    case 'exam': {
+      const subj = input.subjects?.find((x) => x.id === sel.subjectId);
+      const s = new Set(subj ? examUnits(subj, input.units, sel.exam ?? 'final').map((u) => u.id) : []);
       qs = qs.filter((q) => s.has(q.unitId)); break;
     }
     case 'due': qs = qs.filter((q) => isDue(input.states.get(q.id), input.now)); break;
@@ -68,4 +76,24 @@ export function advance(s: StudySession, requeueCurrent: boolean): StudySession 
 
 export function progressOf(s: StudySession): { done: number; total: number | null } {
   return { done: s.cursor, total: s.length === null ? null : s.questionIds.length + s.requeue.length };
+}
+
+/**
+ * Order for a session. "Everything" spreads subjects out so it feels like a mixed
+ * round; adaptive review keeps its priority bands and mixes subjects inside each band.
+ */
+export function orderSession(qs: Question[], sel: SessionSelection, activity: Activity, units: Unit[], states: Map<string, ReviewState>, now: Date, rand: () => number): Question[] {
+  const ordered = orderPool(qs, activity, states, now, rand);
+  if (sel.kind !== 'all') return ordered;
+  if (activity !== 'review') return interleaveBySubject(ordered, units);
+  const band = (q: Question) => {
+    const st = states.get(q.id);
+    if (st?.cycleOutcome === 'miss' && isDue(st, now)) return 0;
+    if (isDue(st, now)) return 1;
+    if (!st?.lastReview) return 2;
+    return 3;
+  };
+  const out: Question[] = [];
+  for (let b = 0; b <= 3; b++) out.push(...interleaveBySubject(ordered.filter((q) => band(q) === b), units));
+  return out;
 }

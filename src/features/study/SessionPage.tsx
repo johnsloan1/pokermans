@@ -23,6 +23,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   const [phase, setPhase] = useState<Phase>('answer');
   const [response, setResponse] = useState('');
   const [hint, setHint] = useState(false);
+  const [where, setWhere] = useState('');
   const [last, setLast] = useState<{ attempt: Attempt; granted: LedgerEntry[]; correct: boolean | null } | null>(null);
   const [source, setSource] = useState<SourcePage | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,6 +41,17 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
       requestAnimationFrame(() => headingRef.current?.focus());
     });
   }, [db, qid, session?.cursor]); // cursor too: a re-queued item can repeat the same id
+  // "Subject · Unit" label, so mixed rounds (Everything, exams) say where each question is from.
+  useEffect(() => {
+    if (!q) { setWhere(''); return; }
+    let live = true;
+    (async () => {
+      const u = (await db.get('units', q.unitId)) as { name: string; subjectId: string } | undefined;
+      const s = u ? ((await db.get('subjects', u.subjectId)) as { name: string } | undefined) : undefined;
+      if (live) setWhere(u ? `${s ? `${s.name} · ` : ''}${u.name}` : '');
+    })();
+    return () => { live = false; };
+  }, [db, q]);
   useEffect(() => {
     // A removed/archived question is skipped silently rather than blocking the session.
     if (session && qid && q === null) { const next = { ...session, cursor: session.cursor + 1 }; db.put('sessions', next).then(() => setSession(next)); }
@@ -110,7 +122,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   return (
     <div className="study-card">
       <div className="row spread">
-        <span className="small muted"><AssetImage catalog={catalog} assetId="SHARED-QUESTIONABALL" alt="" className="qball" eager fallback={null} />{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}</span>
+        <span className="small muted"><AssetImage catalog={catalog} assetId="SHARED-QUESTIONABALL" alt="" className="qball" eager fallback={null} />{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}{where && <span className="q-where">{where}</span>}</span>
         <div className="row gap">
           <button className="btn ghost" onClick={() => navigate('')}>Pause</button>
           <button className="btn" onClick={finish}>End session</button>

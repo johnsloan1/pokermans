@@ -62,7 +62,7 @@ The plain dev server has no sign-in, so each browser keeps its own local game. U
 
 ## Last test results (2026-12-04)
 
-- `npm test`: **9 test files, 121 tests passed, 0 failed.**
+- `npm test`: **10 test files, 129 tests passed, 0 failed.**
 - `npm run build`: succeeded.
 - Test files:
   - `catalog.test.ts`: IDs unchanged; validation; the synthetic second expansion loads with no code changes.

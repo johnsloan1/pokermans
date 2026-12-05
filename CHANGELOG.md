@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 — 2026-12-05
+
+### Added
+- **Midterm and final dates** per subject (Library → a subject's "Exams" panel), next to each unit's existing test date.
+- **Exam study sets:** the final covers every unit of the subject; the midterm covers units tested on or before the midterm date, plus units with no test date. Either can be changed unit by unit with a checkbox.
+- **Study → "Midterm or final"** builds a session from that exam's units. "Study for the midterm/final" buttons in the Library.
+- **Coming up** on Study and Headquarters: upcoming tests, midterms and finals, soonest first, each with "Study for it" (opens adaptive review). Dates only: no countdowns.
+- **Everything (all subjects, mixed):** subjects take turns, so a round mixes every subject. Adaptive review keeps its priority order and mixes subjects within it.
+- Each question in a session now shows its subject and unit.
+- 8 tests (`tests/exams.test.ts`; 129 total).
+
 ## 0.5.0 — 2026-12-05
 
 ### Changed

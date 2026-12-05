@@ -8,7 +8,8 @@ import { HostLine } from '../../components/Host';
 import { Back, Confirm } from '../../components/ui';
 import { QuestionEditor, parseQuestionFile, type QuestionDraft } from './QuestionEditor';
 import { parseCsv } from '../../domain/catalog/manifest';
-import type { Concept, Question, Unit } from '../../domain/study/types';
+import type { Concept, Question, Subject, Unit } from '../../domain/study/types';
+import { isOnExam, type ExamKind } from '../../domain/study/exams';
 import { conceptMastery, MASTERY_LABEL } from '../../domain/study/scheduler';
 import { mockProvider } from '../../adapters/ai/mock';
 import { pagesOf } from '../../adapters/ingest';
@@ -55,6 +56,7 @@ export function Library() {
               <button className="btn primary" style={{ alignSelf: 'flex-end' }}>Create</button>
             </form>
           )}
+          <ExamDates subject={s} units={data.units.filter((u) => u.subjectId === s.id && !u.archived)} />
           <ul className="plain">
             {data.units.filter((u) => u.subjectId === s.id && (showArchived || !u.archived)).map((u) => (
               <li key={u.id}>
@@ -66,6 +68,47 @@ export function Library() {
         </section>
       ))}
     </div>
+  );
+}
+
+/** Midterm and final dates for a subject, and which units each one covers. */
+function ExamDates({ subject, units }: { subject: Subject; units: Unit[] }) {
+  const { db, refresh } = useApp();
+  const setDate = async (k: 'midtermDate' | 'finalDate', v: string) => { await db.put('subjects', { ...subject, [k]: v || undefined, updatedAt: nowIso() }); refresh(); };
+  const toggle = async (u: Unit, exam: ExamKind, on: boolean) => { await db.put('units', { ...u, exams: { ...u.exams, [exam]: on }, updatedAt: nowIso() }); refresh(); };
+  const count = (exam: ExamKind) => units.filter((u) => isOnExam(subject, u, exam)).length;
+  return (
+    <details className="exam-dates">
+      <summary>
+        Exams{subject.midtermDate || subject.finalDate ? ':' : ''}
+        {subject.midtermDate && <span className="small"> midterm {new Date(subject.midtermDate + 'T12:00').toLocaleDateString()}</span>}
+        {subject.finalDate && <span className="small"> · final {new Date(subject.finalDate + 'T12:00').toLocaleDateString()}</span>}
+        {!subject.midtermDate && !subject.finalDate && <span className="muted small"> add a midterm or final date</span>}
+      </summary>
+      <div className="row gap" style={{ marginTop: 8 }}>
+        <div><label htmlFor={`mt-${subject.id}`}>Midterm date</label><input id={`mt-${subject.id}`} type="date" value={subject.midtermDate ?? ''} onChange={(e) => setDate('midtermDate', e.target.value)} /></div>
+        <div><label htmlFor={`fn-${subject.id}`}>Final date</label><input id={`fn-${subject.id}`} type="date" value={subject.finalDate ?? ''} onChange={(e) => setDate('finalDate', e.target.value)} /></div>
+      </div>
+      {units.length > 0 && (
+        <table className="exam-table small">
+          <thead><tr><th scope="col">Unit</th><th scope="col">On midterm</th><th scope="col">On final</th></tr></thead>
+          <tbody>
+            {units.map((u) => (
+              <tr key={u.id}>
+                <td>{u.name}{u.examDate ? <span className="muted"> · test {new Date(u.examDate + 'T12:00').toLocaleDateString()}</span> : null}</td>
+                <td><input type="checkbox" aria-label={`${u.name} on the midterm`} checked={isOnExam(subject, u, 'midterm')} onChange={(e) => toggle(u, 'midterm', e.target.checked)} /></td>
+                <td><input type="checkbox" aria-label={`${u.name} on the final`} checked={isOnExam(subject, u, 'final')} onChange={(e) => toggle(u, 'final', e.target.checked)} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="muted small">The final covers every unit unless you untick it. The midterm covers units tested on or before the midterm date, and units with no test date.</p>
+      <div className="row gap">
+        <a className="btn small" href={href(`study?kind=exam&subject=${subject.id}&exam=midterm&activity=review`)} aria-disabled={!count('midterm')}>Study for the midterm ({count('midterm')} unit{count('midterm') === 1 ? '' : 's'})</a>
+        <a className="btn small" href={href(`study?kind=exam&subject=${subject.id}&exam=final&activity=review`)} aria-disabled={!count('final')}>Study for the final ({count('final')} unit{count('final') === 1 ? '' : 's'})</a>
+      </div>
+    </details>
   );
 }
 

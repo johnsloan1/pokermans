@@ -37,8 +37,8 @@ export interface Question {
   updatedAt: string;
 }
 
-export interface Subject { id: string; name: string; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
-export interface Unit { id: string; subjectId: string; name: string; examDate?: string; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
+export interface Subject { id: string; name: string; archived?: boolean; demo?: boolean; /** YYYY-MM-DD */ midtermDate?: string; /** YYYY-MM-DD */ finalDate?: string; createdAt: string; updatedAt: string }
+export interface Unit { id: string; subjectId: string; name: string; /** This unit's test (YYYY-MM-DD). */ examDate?: string; /** Per-unit choice for the subject's midterm/final; unset = the default rule in exams.ts. */ exams?: { midterm?: boolean; final?: boolean }; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
 export interface Concept { id: string; unitId: string; title: string; objectives?: string[]; evidenceRefs?: SourceRef[]; createdAt: string }
 
 export type Activity = 'flashcards' | 'quiz' | 'review';
@@ -92,9 +92,11 @@ export interface ReviewState {
 export type MasteryStatus = 'not_started' | 'learning' | 'practicing' | 'retained';
 
 export interface SessionSelection {
-  kind: 'units' | 'subject' | 'all' | 'due' | 'missed' | 'new' | 'custom';
+  kind: 'units' | 'subject' | 'exam' | 'all' | 'due' | 'missed' | 'new' | 'custom';
   unitIds?: string[];
   subjectId?: string;
+  /** kind 'exam': which of the subject's exams. */
+  exam?: 'midterm' | 'final';
   questionIds?: string[];
 }
 

@@ -3,6 +3,7 @@ import { href } from '../../app/router';
 import { loadStudy, loadPacks, activeSessions } from '../../adapters/storage/queries';
 import { HostLine, linesFor, Portrait } from '../../components/Host';
 import { isDue } from '../../domain/study/scheduler';
+import { upcoming, formatDay, studyLink } from '../../domain/study/exams';
 import { AssetImage } from '../../components/art';
 import type { Catalog } from '../../domain/catalog/types';
 
@@ -46,6 +47,22 @@ export function Home() {
           <h2>Study something</h2>
           <a className="btn primary big" href={href('import')}><Ico catalog={catalog} art="UI-ICON-NAV-IMPORT" ico="⇪" /> Scan or import pages</a>
           <a className="btn big" href={href('study')}><Ico catalog={catalog} art="UI-ICON-NAV-STUDY" ico="✎" /> Choose what to study</a>
+          {(() => {
+            const soon = upcoming(study.subjects, study.units, now).slice(0, 3);
+            return soon.length > 0 && (
+              <div>
+                <h3>Coming up</h3>
+                <ul className="plain upcoming">
+                  {soon.map((it) => (
+                    <li key={`${it.kind}-${it.subjectId}-${it.unitId ?? ''}`} className="row spread gap">
+                      <span>{it.label} <span className="muted small">· {formatDay(it.date, now)}</span></span>
+                      <a className="btn small" href={href(studyLink(it))}>Study for it</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
           {active.length > 0 && (
             <div>
               <h3>Continue where you left off</h3>
