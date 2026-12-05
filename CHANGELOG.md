@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 — 2026-12-05
+
+### Added
+- **Admins can gift single cards.** The Gift dialog on the admin page gets a third option, **A card**: search by name, number or rarity, see the card, choose 1–10 copies, and add a message if you like. Each copy reaches the player as a one-card gift pack that they open, so the card stays hidden until it's revealed. Unreleased (planned) cards can be chosen too; they arrive only while the player is in demo mode, and otherwise wait until the card is released. A waiting gift can be cancelled from the player's page, as before.
+- Database migration `0004_card_gifts.sql` (the gifts table gains a card column and allows the new gift type).
+
 ## 0.9.1 — 2026-12-05
 
 ### Changed

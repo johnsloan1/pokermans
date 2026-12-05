@@ -7,7 +7,7 @@ import { openPokerDb, type DB } from '../src/adapters/storage/db';
 import * as repo from '../src/adapters/storage/repo';
 import { buildCatalog } from '../src/domain/catalog/loader';
 import { baseBundle } from '../src/domain/catalog/shipped';
-import { mulberry32 } from '../src/domain/economy/packs';
+import { isCollectible, mulberry32 } from '../src/domain/economy/packs';
 import { LIMITS } from '../worker/index';
 
 const catalog = buildCatalog([baseBundle()]).catalog;
@@ -238,6 +238,29 @@ describe('sync between devices', () => {
     expect(g.grants.every((x) => x.appliedAt)).toBe(true);
     const list = await callJson<{ players: { summary: { balance: number; unopenedPacks: number } }[] }>(admin, 'GET', '/api/admin/players');
     expect(list.players[0].summary).toMatchObject({ balance: 50, unopenedPacks: 2 });
+  });
+
+  it('admin can gift single cards: each copy is a one-card gift pack; an unreleased card waits', async () => {
+    const { env, admin, playerId } = await adminWithPlayer();
+    const db = await newDb();
+    const eng = new SyncEngine({ api: await signedIn(env), db, playerId: 'p', kv: memoryKV(), getCatalog: () => catalog, rand: mulberry32(3) });
+    const released = [...catalog.cards.values()].find((c) => c.availability !== 'planned' && isCollectible(c, 'production'))!;
+    const planned = [...catalog.cards.values()].find((c) => c.availability === 'planned')!;
+    await callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'card', amount: 2, cardId: released.cardId, note: 'Nice' } });
+    await callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'card', amount: 1, cardId: planned.cardId } });
+    await expect(callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'card', amount: 1 } })).rejects.toMatchObject({ status: 400 });
+    await expect(callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'card', amount: 11, cardId: released.cardId } })).rejects.toMatchObject({ status: 400 });
+    await eng.syncAll();
+    await eng.syncAll();
+    const packs = (await db.getAll('packs')) as repo.PackInstance[];
+    expect(packs).toHaveLength(2);
+    expect(packs.every((p) => p.cost === 0 && p.status === 'unopened' && p.cardIds.length === 1 && p.cardIds[0] === released.cardId)).toBe(true);
+    expect(await db.getAll('ownership')).toHaveLength(0); // still a surprise until opened
+    await repo.revealCards(db, packs[0].id, 'all');
+    expect(((await db.getAll('ownership')) as repo.Ownership[])[0]).toMatchObject({ cardId: released.cardId, quantity: 1 });
+    const g = await callJson<{ grants: { cardId: string | null; appliedAt: string | null }[] }>(admin, 'GET', `/api/admin/players/${playerId}/grants`);
+    expect(g.grants.find((x) => x.cardId === released.cardId)?.appliedAt).toBeTruthy();
+    expect(g.grants.find((x) => x.cardId === planned.cardId)?.appliedAt).toBeNull(); // waits until released (or demo mode)
   });
 
   it('gzip helpers round-trip', async () => {

@@ -52,6 +52,7 @@ export const LIMITS = {
   failureWindowMinutes: 15,
   maxGrantRp: 10_000,
   maxGrantPacks: 20,
+  maxGrantCards: 10,
   summaryChars: 6000,
 };
 
@@ -356,7 +357,7 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
   // --- player: gifts from the admin ---
   if (path === '/api/grants' && method === 'GET') {
     const me = await requirePlayer(env, req);
-    const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, note, created_at AS createdAt FROM grants WHERE player_id = ? AND applied_at IS NULL ORDER BY created_at').bind(me.id).all();
+    const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, card_id AS cardId, note, created_at AS createdAt FROM grants WHERE player_id = ? AND applied_at IS NULL ORDER BY created_at').bind(me.id).all();
     return json({ grants: rows.results });
   }
   const grantApplied = /^\/api\/grants\/([^/]+)\/applied$/.exec(path);
@@ -496,21 +497,23 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
         return bytesResponse(s.bytes, { 'x-pm-rev': String(s.rev), 'x-pm-updated': s.updatedAt });
       }
       if (sub === '/grants' && method === 'GET') {
-        const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, note, created_at AS createdAt, applied_at AS appliedAt FROM grants WHERE player_id = ? ORDER BY created_at DESC').bind(id).all();
+        const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, card_id AS cardId, note, created_at AS createdAt, applied_at AS appliedAt FROM grants WHERE player_id = ? ORDER BY created_at DESC').bind(id).all();
         return json({ grants: rows.results });
       }
       if (sub === '/grants' && method === 'POST') {
         const body = await readJson(req);
-        const kind = body.kind === 'pack' ? 'pack' : body.kind === 'rp' ? 'rp' : null;
+        const kind = body.kind === 'pack' ? 'pack' : body.kind === 'rp' ? 'rp' : body.kind === 'card' ? 'card' : null;
         const amount = Number(body.amount);
-        if (!kind) throw new HttpError(400, 'Choose RP or a pack.');
-        const max = kind === 'rp' ? LIMITS.maxGrantRp : LIMITS.maxGrantPacks;
+        if (!kind) throw new HttpError(400, 'Choose RP, a pack or a card.');
+        const max = kind === 'rp' ? LIMITS.maxGrantRp : kind === 'card' ? LIMITS.maxGrantCards : LIMITS.maxGrantPacks;
         if (!Number.isInteger(amount) || amount < 1 || amount > max) throw new HttpError(400, `Amount must be 1 to ${max}.`);
         const packDefId = kind === 'pack' ? String(body.packDefId ?? '') : null;
         if (kind === 'pack' && !ID_RE.test(packDefId!)) throw new HttpError(400, 'Choose a pack.');
+        const cardId = kind === 'card' ? String(body.cardId ?? '') : null;
+        if (kind === 'card' && !ID_RE.test(cardId!)) throw new HttpError(400, 'Choose a card.');
         const note = String(body.note ?? '').slice(0, 120) || null;
         const gid = randomId('gr_');
-        await env.DB.prepare('INSERT INTO grants (id, player_id, kind, amount, pack_def_id, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(gid, id, kind, amount, packDefId, note, nowIso()).run();
+        await env.DB.prepare('INSERT INTO grants (id, player_id, kind, amount, pack_def_id, card_id, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(gid, id, kind, amount, packDefId, cardId, note, nowIso()).run();
         return json({ id: gid }, 201);
       }
     }

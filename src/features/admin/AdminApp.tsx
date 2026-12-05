@@ -5,7 +5,7 @@ import type { PlayerSummary } from '../../adapters/sync/sync';
 import { buildCatalog } from '../../domain/catalog/loader';
 import { baseBundle, shippedExpansions } from '../../domain/catalog/shipped';
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
-import { packDefinitions } from '../../domain/economy/packs';
+import { isCollectible, packDefinitions } from '../../domain/economy/packs';
 import { balanceOf, type LedgerEntry } from '../../domain/economy/rewards';
 import type { Attempt, Question, StudySession, Subject, Unit } from '../../domain/study/types';
 import type { Ownership, PackInstance } from '../../adapters/storage/repo';
@@ -17,7 +17,7 @@ interface PlayerRow {
   id: string; name: string; createdAt: string; lastSeenAt: string | null; lockedUntil: string | null;
   rev: number | null; savedAt: string | null; size: number | null; summary: Partial<PlayerSummary> | null; pendingGrants: number;
 }
-interface GrantRow { id: string; kind: 'rp' | 'pack'; amount: number; packDefId: string | null; note: string | null; createdAt: string; appliedAt: string | null }
+interface GrantRow { id: string; kind: 'rp' | 'pack' | 'card'; amount: number; packDefId: string | null; cardId?: string | null; note: string | null; createdAt: string; appliedAt: string | null }
 
 const when = (iso: string | null | undefined) => {
   if (!iso) return '—';
@@ -57,7 +57,7 @@ export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | 
   else if (section === 'catalog') page = <CatalogView catalog={catalog} />;
   else if (section === 'ai') page = <AiSettings api={api} />;
   else if (section === 'inbox') page = <Inbox api={api} />;
-  else page = <Players api={api} />;
+  else page = <Players api={api} catalog={catalog} />;
   return <AdminFrame onSignOut={signOut} current={section ?? ''}>{page}</AdminFrame>;
 }
 
@@ -104,7 +104,7 @@ function AdminLogin({ api, onIn }: { api: Api; onIn: () => void }) {
 }
 
 // ---------------- players ----------------
-function Players({ api }: { api: Api }) {
+function Players({ api, catalog }: { api: Api; catalog: Catalog }) {
   const [rows, setRows] = useState<PlayerRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ReactNode>(null);
@@ -140,7 +140,7 @@ function Players({ api }: { api: Api }) {
                     <td>{s.attempts ?? '—'}</td>
                     <td>{pct(s.correct, s.attempts)}</td>
                     <td className="row gap-sm nowrap">
-                      <button className="btn" onClick={() => setDialog(<GiftDialog api={api} player={p} onClose={close} />)}>Gift</button>
+                      <button className="btn" onClick={() => setDialog(<GiftDialog api={api} player={p} catalog={catalog} onClose={close} />)}>Gift</button>
                       <button className="btn" onClick={() => setDialog(<PinDialog api={api} player={p} onClose={close} />)}>Reset PIN</button>
                       <button className="btn danger" onClick={() => setDialog(<DeleteDialog api={api} player={p} onClose={close} />)}>Delete</button>
                     </td>
@@ -227,26 +227,42 @@ function DeleteDialog({ api, player, onClose }: { api: Api; player: PlayerRow; o
   );
 }
 
-function GiftDialog({ api, player, onClose }: { api: Api; player: { id: string; name: string }; onClose: () => void }) {
+function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id: string; name: string }; catalog: Catalog; onClose: () => void }) {
   const packs = packDefinitions.filter((p) => p.releaseState === 'released');
-  const [kind, setKind] = useState<'rp' | 'pack'>('rp');
-  const [amount, setAmount] = useState(kind === 'rp' ? 25 : 1);
+  // Cards a player can hold: released cards, plus planned ones (those only arrive while the player is in demo mode).
+  const cards = useMemo(() => [...catalog.cards.values()].filter((c) => isCollectible(c, 'demo')).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber), [catalog]);
+  const [kind, setKind] = useState<'rp' | 'pack' | 'card'>('rp');
+  const [amount, setAmount] = useState(25);
   const [packDefId, setPackDefId] = useState(packs[0]?.packDefId ?? '');
+  const [search, setSearch] = useState('');
+  const shown = cards.filter((c) => !search.trim() || `${c.cardId} ${c.name} ${c.rarity} ${c.format}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const [cardId, setCardId] = useState(cards[0]?.cardId ?? '');
+  const card = catalog.cards.get(cardId);
   const [note, setNote] = useState('');
   const { busy, err, run } = useSubmit(onClose);
+  const max = kind === 'rp' ? 10000 : kind === 'card' ? 10 : 20;
+  const pick = (k: typeof kind) => { setKind(k); setAmount(k === 'rp' ? 25 : 1); };
   return (
     <Modal title={`Gift for ${player.name}`} onClose={onClose}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/grants`, { json: { kind, amount, packDefId: kind === 'pack' ? packDefId : undefined, note } })); }}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/grants`, { json: { kind, amount, packDefId: kind === 'pack' ? packDefId : undefined, cardId: kind === 'card' ? cardId : undefined, note } })); }}>
         <fieldset className="row gap"><legend className="sr-only">Gift type</legend>
-          <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'rp'} onChange={() => { setKind('rp'); setAmount(25); }} /> Research Points</label>
-          <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'pack'} onChange={() => { setKind('pack'); setAmount(1); }} /> Packs</label>
+          <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'rp'} onChange={() => pick('rp')} /> Research Points</label>
+          <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'pack'} onChange={() => pick('pack')} /> Packs</label>
+          <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'card'} onChange={() => pick('card')} /> A card</label>
         </fieldset>
         {kind === 'pack' && <div><label htmlFor="g-pack">Pack</label><select id="g-pack" value={packDefId} onChange={(e) => setPackDefId(e.target.value)}>{packs.map((p) => <option key={p.packDefId} value={p.packDefId}>{p.label} ({p.cost} RP value)</option>)}</select></div>}
-        <div><label htmlFor="g-amt">{kind === 'rp' ? 'How many RP' : 'How many packs'}</label><input id="g-amt" type="number" min={1} max={kind === 'rp' ? 10000 : 20} value={amount} onChange={(e) => setAmount(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></div>
+        {kind === 'card' && (
+          <div className="stack">
+            <div><label htmlFor="g-find">Find a card</label><input id="g-find" value={search} onChange={(e) => { setSearch(e.target.value); const first = cards.find((c) => `${c.cardId} ${c.name} ${c.rarity} ${c.format}`.toLowerCase().includes(e.target.value.trim().toLowerCase())); if (first) setCardId(first.cardId); }} placeholder="Name, number or rarity" /></div>
+            <div><label htmlFor="g-card">Card</label><select id="g-card" value={cardId} onChange={(e) => setCardId(e.target.value)}>{shown.map((c) => <option key={c.cardId} value={c.cardId}>{c.cardId} {c.name} · {c.rarity} · {c.format}{c.availability === 'planned' ? ' (not released: demo mode only)' : ''}</option>)}</select></div>
+            {card && <div style={{ maxWidth: 220 }}><CardFront card={card} catalog={catalog} /></div>}
+          </div>
+        )}
+        <div><label htmlFor="g-amt">{kind === 'rp' ? 'How many RP' : kind === 'card' ? 'How many copies' : 'How many packs'}</label><input id="g-amt" type="number" min={1} max={max} value={amount} onChange={(e) => setAmount(Math.min(max, Math.max(1, Math.floor(Number(e.target.value) || 1))))} /></div>
         <div><label htmlFor="g-note">Message (optional)</label><input id="g-note" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Great work on the chemistry unit" /></div>
-        <p className="small muted">It appears in {player.name}'s game next time it syncs. Packs open with cards from whichever collection they're using (DEMO cards while demo mode is on).</p>
+        <p className="small muted">It appears in {player.name}'s game next time it syncs. {kind === 'card' ? 'Each copy arrives as a one-card gift pack they open, so the card stays a surprise until then.' : 'Packs open with cards from whichever collection they\'re using (DEMO cards while demo mode is on).'}</p>
         {err && <p className="form-error" role="alert">{err}</p>}
-        <div className="row gap"><button className="btn primary" disabled={busy}>Send gift</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+        <div className="row gap"><button className="btn primary" disabled={busy || (kind === 'card' && !card)}>Send gift</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
       </form>
     </Modal>
   );
@@ -298,7 +314,7 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
       <div className="row gap" style={{ justifyContent: 'space-between' }}>
         <h1>{player.name}</h1>
         <div className="row gap-sm">
-          <button className="btn primary" onClick={() => setDialog(<GiftDialog api={api} player={player} onClose={close} />)}>Gift</button>
+          <button className="btn primary" onClick={() => setDialog(<GiftDialog api={api} player={player} catalog={catalog} onClose={close} />)}>Gift</button>
           <button className="btn" onClick={() => setDialog(<RenameDialog api={api} player={player} onClose={close} />)}>Rename</button>
           <button className="btn" onClick={() => setDialog(<PinDialog api={api} player={player} onClose={close} />)}>Reset PIN</button>
         </div>
@@ -328,7 +344,7 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
           <ul className="plain-list">
             {grants.map((g) => (
               <li key={g.id} className="row gap">
-                <span>{g.kind === 'rp' ? `${g.amount} RP` : `${g.amount} × ${packDefinitions.find((p) => p.packDefId === g.packDefId)?.label ?? g.packDefId}`}{g.note && <em> “{g.note}”</em>}</span>
+                <span>{g.kind === 'rp' ? `${g.amount} RP` : g.kind === 'card' ? `${g.amount} × ${catalog.cards.get(g.cardId ?? '')?.name ?? 'card'} (${g.cardId})` : `${g.amount} × ${packDefinitions.find((p) => p.packDefId === g.packDefId)?.label ?? g.packDefId}`}{g.note && <em> “{g.note}”</em>}</span>
                 <span className="small muted">{when(g.createdAt)} · {g.appliedAt ? `received ${when(g.appliedAt)}` : 'waiting'}</span>
                 {!g.appliedAt && <button className="btn ghost small" onClick={async () => { await callJson(api, 'DELETE', `/api/admin/grants/${g.id}`); load(); }}>Cancel</button>}
               </li>

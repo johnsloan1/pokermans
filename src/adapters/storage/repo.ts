@@ -392,11 +392,12 @@ export async function deleteUnitCascade(db: DB, unitId: string): Promise<{ quest
 }
 
 // ---------- gifts from the admin ----------
-export interface AdminGift { id: string; kind: 'rp' | 'pack'; amount: number; packDefId?: string | null; note?: string | null }
+export interface AdminGift { id: string; kind: 'rp' | 'pack' | 'card'; amount: number; packDefId?: string | null; cardId?: string | null; note?: string | null }
 
 /**
  * Applies one admin gift exactly once (keyed by the gift id): RP becomes a ledger
- * credit; packs become free unopened packs in the player's current inventory mode.
+ * credit; packs become free unopened packs in the player's current inventory mode;
+ * a card becomes a one-card gift pack (so it's revealed like any pack), one per copy.
  * Returns false if it was already applied.
  */
 export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, mode: InventoryMode, rand: () => number, now = new Date()): Promise<boolean> {
@@ -407,12 +408,22 @@ export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, 
     await tx.done;
     return added.length > 0;
   }
-  const def = packDefinitions.find((p) => p.packDefId === gift.packDefId);
-  if (!def) throw new UserFacingError('A gifted pack is no longer available.');
-  const cards = eligibleCards(catalog, def.setIds, mode);
+  let label: string, packDefId: string, packDefVersion: number;
   const draws: string[][] = [];
-  for (let i = 0; i < gift.amount; i++) {
-    try { draws.push(drawPack(def, cards, rand)); } catch (e) { throw new UserFacingError((e as Error).message); }
+  if (gift.kind === 'card') {
+    const card = gift.cardId ? catalog.cards.get(gift.cardId) : undefined;
+    // Not yet collectible here (e.g. a planned card outside demo mode): stays pending.
+    if (!card || !isCollectible(card, mode)) throw new UserFacingError('That gifted card is not available yet.');
+    for (let i = 0; i < gift.amount; i++) draws.push([card.cardId]);
+    label = 'Gift card from the admin'; packDefId = 'gift-card'; packDefVersion = 1;
+  } else {
+    const def = packDefinitions.find((p) => p.packDefId === gift.packDefId);
+    if (!def) throw new UserFacingError('A gifted pack is no longer available.');
+    const cards = eligibleCards(catalog, def.setIds, mode);
+    for (let i = 0; i < gift.amount; i++) {
+      try { draws.push(drawPack(def, cards, rand)); } catch (e) { throw new UserFacingError((e as Error).message); }
+    }
+    label = `${def.label} (gift)`; packDefId = def.packDefId; packDefVersion = def.version;
   }
   const tx = db.transaction(['packs'], 'readwrite');
   const store = tx.objectStore('packs');
@@ -422,7 +433,7 @@ export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, 
     if (await store.index('requestId').get(requestId)) continue;
     const cardIds = draws[i];
     await store.add({
-      id: uid('P-'), requestId, packDefId: def.packDefId, packDefVersion: def.version, label: `${def.label} (gift)`, mode, cost: 0, cardIds,
+      id: uid('P-'), requestId, packDefId, packDefVersion, label, mode, cost: 0, cardIds,
       revealed: cardIds.map(() => false), granted: cardIds.map(() => false), wasNew: cardIds.map(() => null), status: 'unopened', acquiredAt: nowIso(now),
     } satisfies PackInstance);
     added = true;
