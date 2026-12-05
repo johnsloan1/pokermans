@@ -137,3 +137,7 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 
 - **Owner direction:** players shouldn't get rich on flashcards, but should always get something; missed cards should come back more often; flashcards default to all cards for a baseline; the quiz is multiple choice only, with a Practice Test for every question type.
 - **How:** a daily count of first-in-cycle flashcard reviews (meta `flashcardDay`, local day) drives `flashcardTaper` in `rewards.v1.json`: 1 RP each for the first 20, 1 per 2 through 60, then 1 per 5. The flashcard session bonus is keyed per day (`session-flashcards:<day>`). Ordering and second showings: `flashcardRank` / `flashcardRepeats` in `session.ts`.
+
+## 2026-12-05 — Snorelax renamed Napocalypse
+
+- **Owner decision**, confirmed directly in the game session: creature PM-C0006 and its cards FM-006/027/048 are named "Napocalypse". Only the `name` fields in the supplied catalogs changed; all IDs stay the same.
