@@ -25,14 +25,37 @@ export type Grant = Omit<LedgerEntry, 'id' | 'ts'>;
  * reloads, retries, replays and repeated practice can never grant twice.
  * Incorrect answers grant the attempt point and never deduct anything.
  */
-export function grantsForAttempt(a: Attempt, activity: Activity, recovered: boolean, cfg: RewardsConfig = rewardsConfig): Grant[] {
+/**
+ * Flashcard taper: is the nth counted flashcard review of the day (1-based) one that
+ * earns a point? Every review in the first tier does; later tiers pay every 2nd, every 5th…
+ */
+export function flashcardPointDue(nth: number, cfg: RewardsConfig = rewardsConfig): boolean {
+  let start = 0;
+  for (const t of cfg.flashcardTaper.tiers as { through?: number; every: number }[]) {
+    if (t.through === undefined || nth <= t.through) return (nth - start) % t.every === 0;
+    start = t.through;
+  }
+  return false;
+}
+
+/** Self-rated reviews (flashcards, or a self-checked answer) count toward the flashcard taper. */
+export const isFlashcardReview = (a: Pick<Attempt, 'result' | 'gradingOrigin'>, activity: Activity) =>
+  a.result !== 'skipped' && (activity === 'flashcards' || a.result.startsWith('self_') || (a.result === 'dont_know' && a.gradingOrigin === 'self'));
+
+/**
+ * `flashcardNth`: for a flashcard review that is the first in its cycle, its number among
+ * today's counted flashcard reviews (see flashcardPointDue). Leave it out for no taper.
+ */
+export function grantsForAttempt(a: Attempt, activity: Activity, recovered: boolean, cfg: RewardsConfig = rewardsConfig, flashcardNth?: number): Grant[] {
   const g: Grant[] = [];
   const rv = cfg.rulesVersion;
   const base = `${a.questionId}:c${a.cycle}`;
   if (a.result === 'skipped') return g;
   const isSelf = a.result.startsWith('self_') || (a.result === 'dont_know' && a.gradingOrigin === 'self');
   if (activity === 'flashcards' || isSelf) {
-    // Meaningful review = reveal + a submitted rating.
+    // Meaningful review = reveal + a submitted rating, the first in this card's cycle,
+    // and (with the daily taper) one of the reviews that earns a point.
+    if (flashcardNth !== undefined && (!a.firstInCycle || !flashcardPointDue(flashcardNth, cfg))) return g;
     g.push({ key: `fc:${base}`, delta: cfg.events.flashcardReview, reason: 'flashcard_review', label: 'Flashcard reviewed', rulesVersion: rv, attemptId: a.id, sessionId: a.sessionId });
     return g;
   }
@@ -73,11 +96,13 @@ export function sessionStats(attempts: Attempt[], opts: { finishedSelection: boo
   return { distinctValid: valid.size, distinctFresh: fresh.size, ...opts };
 }
 
-export function sessionBonus(sessionId: string, st: SessionStats, cfg: RewardsConfig = rewardsConfig): Grant | null {
+/** `flashcardDay`: for a flashcard session, the local day (YYYY-MM-DD); its bonus is then paid once a day. */
+export function sessionBonus(sessionId: string, st: SessionStats, cfg: RewardsConfig = rewardsConfig, flashcardDay?: string): Grant | null {
   const complete = st.finishedSelection || (st.openEnded && st.endedVoluntarily);
   if (!complete) return null;
   if (st.distinctValid < cfg.session.minDistinctAttempts) return null;
   if (st.distinctFresh < cfg.session.minFreshAttempts) return null;
+  if (flashcardDay) return { key: `session-flashcards:${flashcardDay}`, delta: cfg.events.sessionComplete, reason: 'session_complete', label: 'Flashcard session completed (once a day)', rulesVersion: cfg.rulesVersion, sessionId };
   return { key: `session:${sessionId}`, delta: cfg.events.sessionComplete, reason: 'session_complete', label: 'Session completed', rulesVersion: cfg.rulesVersion, sessionId };
 }
 

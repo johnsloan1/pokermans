@@ -81,13 +81,22 @@ describe('typed short answers are optional', () => {
   const qs = [q('s1', 'cells', 'short', 'Nucleus'), q('c1', 'cells', 'cloze', 'Ribosome'), q('f1', 'cells', 'flashcard', 'Mitochondria'), q('m1', 'cells', 'mcq', 'Golgi', { choices: ['Golgi', 'Vacuole', 'Wall', 'Lysosome'] })];
   const input = { questions: qs, units, states: new Map(), now: new Date() };
   const ids = (sel: Parameters<typeof selectPool>[0], a: Parameters<typeof selectPool>[1]) => selectPool(sel, a, input).map((x) => x.id).sort();
-  it('quiz and adaptive review leave them out unless asked', () => {
-    expect(ids({ kind: 'all' }, 'quiz')).toEqual(['c1', 'm1']);
-    expect(ids({ kind: 'all', includeShort: true }, 'quiz')).toEqual(['c1', 'm1', 's1']);
+  it('adaptive review leaves them out unless asked; the Practice Test always includes them', () => {
     expect(ids({ kind: 'all' }, 'review')).toEqual(['c1', 'f1', 'm1']);
+    expect(ids({ kind: 'all', includeShort: true }, 'review')).toEqual(['c1', 'f1', 'm1', 's1']);
+    expect(ids({ kind: 'all' }, 'test')).toEqual(['c1', 'm1', 's1']);
   });
-  it('flashcards keep them (nothing is typed), and so does a hand-picked retry', () => {
+  it('the quiz is multiple choice only: short answers and cards are turned into multiple choice, nothing is typed', () => {
+    const quiz = selectPool({ kind: 'all' }, 'quiz', input);
+    expect(quiz.map((x) => x.id).sort()).toEqual(['c1', 'f1', 'm1', 's1']);
+    for (const x of quiz) expect(asChoiceQuestion(x, siblingsFor(x, qs, units))?.mode).toBe('mcq');
+    const tf = q('t1', 'cells', 'tf', 'true');
+    expect(selectPool({ kind: 'all' }, 'quiz', { ...input, questions: [...qs, tf] }).map((x) => x.id)).not.toContain('t1');
+    expect(selectPool({ kind: 'all' }, 'test', { ...input, questions: [...qs, tf] }).map((x) => x.id)).toContain('t1');
+    expect(ids({ kind: 'all' }, 'quiz')).toEqual(ids({ kind: 'all' }, 'choice')); // older sessions
+  });
+  it('flashcards keep them (nothing is typed), and so does a hand-picked retry in review', () => {
     expect(ids({ kind: 'all' }, 'flashcards')).toContain('s1');
-    expect(ids({ kind: 'custom', questionIds: ['s1'] }, 'quiz')).toEqual(['s1']);
+    expect(ids({ kind: 'custom', questionIds: ['s1'] }, 'review')).toEqual(['s1']);
   });
 });

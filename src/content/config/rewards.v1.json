@@ -1,6 +1,9 @@
 {
-  "rulesVersion": "rewards-1",
-  "currency": { "label": "Research Points", "short": "RP" },
+  "rulesVersion": "rewards-2",
+  "currency": {
+    "label": "Research Points",
+    "short": "RP"
+  },
   "events": {
     "flashcardReview": 1,
     "quizAttempt": 1,
@@ -14,7 +17,33 @@
     "_note": "minFreshAttempts: attempts that were the first in their review cycle. Stops replaying the same five easy items for repeated session bonuses."
   },
   "shop": {
-    "directPrice": { "standard": 20, "holo": 30, "illustration_rare": 45, "_default": 30 },
-    "exchangeValue": { "standard": 4, "holo": 8, "illustration_rare": 12, "_default": 4 }
+    "directPrice": {
+      "standard": 20,
+      "holo": 30,
+      "illustration_rare": 45,
+      "_default": 30
+    },
+    "exchangeValue": {
+      "standard": 4,
+      "holo": 8,
+      "illustration_rare": 12,
+      "_default": 4
+    }
+  },
+  "flashcardTaper": {
+    "_note": "Flashcard points get smaller the more cards you do in one day (your local day), so flashcards can't be farmed. Only the first review of a card in its review cycle counts. The first 20 cards a day earn 1 RP each, cards 21-60 earn 1 RP for every 2, and after that 1 RP for every 5. The flashcard session bonus is paid once a day.",
+    "tiers": [
+      {
+        "through": 20,
+        "every": 1
+      },
+      {
+        "through": 60,
+        "every": 2
+      },
+      {
+        "every": 5
+      }
+    ]
   }
 }

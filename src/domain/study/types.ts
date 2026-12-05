@@ -41,8 +41,17 @@ export interface Subject { id: string; name: string; archived?: boolean; demo?: 
 export interface Unit { id: string; subjectId: string; name: string; /** This unit's test (YYYY-MM-DD). */ examDate?: string; /** Per-unit choice for the subject's midterm/final; unset = the default rule in exams.ts. */ exams?: { midterm?: boolean; final?: boolean }; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
 export interface Concept { id: string; unitId: string; title: string; objectives?: string[]; evidenceRefs?: SourceRef[]; createdAt: string }
 
-/** 'choice' = multiple choice only (see choices.ts). */
-export type Activity = 'flashcards' | 'quiz' | 'choice' | 'review';
+/**
+ * - flashcards: front and back, rate yourself.
+ * - quiz: multiple choice only (fill-ins and short cards become multiple choice; see choices.ts).
+ * - test: Practice Test, every gradable type (multiple choice, true/false, fill-in, short answer).
+ * - review: adaptive review.
+ * - choice: older name for the multiple-choice quiz; old sessions still open as a quiz.
+ */
+export type Activity = 'flashcards' | 'quiz' | 'test' | 'review' | 'choice';
+export const ACTIVITY_LABEL: Record<Activity, string> = { flashcards: 'Flashcards', quiz: 'Quiz', choice: 'Quiz', test: 'Practice Test', review: 'Adaptive review' };
+/** Multiple-choice quiz (including old 'choice' sessions). */
+export const isChoiceQuiz = (a: Activity) => a === 'quiz' || a === 'choice';
 export type Rating = 'known' | 'unsure' | 'missed';
 export type AttemptResult = 'correct' | 'incorrect' | 'skipped' | 'self_known' | 'self_unsure' | 'self_missed' | 'dont_know';
 

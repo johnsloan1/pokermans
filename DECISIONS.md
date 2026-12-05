@@ -132,3 +132,8 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 - **Questions go into play automatically** when they pass the automatic checks (answer among the choices, true/false answers, blanks present, the cited page exists and the quoted line is on it). Failing ones are kept aside for an optional look. "Let me look over the questions before they count" keeps the old approve-first behaviour.
 - **Claude writes the questions** when the player is signed in, Claude is set up, and they've agreed. Otherwise the on-device pattern-matcher is used and labelled "not AI". There is no silent switch from Claude to the mock: if Claude fails, the player sees why and can choose the on-device generator.
 - **What is sent:** the unit name and page text (and photos of pages that still need reading). No player name or game data. Server-side only; the key is a Worker secret. Every request is recorded with token counts and cost only, and counts toward the owner's monthly cap and the per-player daily limit.
+
+## 2026-12-05 — Flashcard points taper; quiz is multiple choice
+
+- **Owner direction:** players shouldn't get rich on flashcards, but should always get something; missed cards should come back more often; flashcards default to all cards for a baseline; the quiz is multiple choice only, with a Practice Test for every question type.
+- **How:** a daily count of first-in-cycle flashcard reviews (meta `flashcardDay`, local day) drives `flashcardTaper` in `rewards.v1.json`: 1 RP each for the first 20, 1 per 2 through 60, then 1 per 5. The flashcard session bonus is keyed per day (`session-flashcards:<day>`). Ordering and second showings: `flashcardRank` / `flashcardRepeats` in `session.ts`.

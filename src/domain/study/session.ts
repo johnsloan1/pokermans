@@ -1,4 +1,4 @@
-import type { Activity, Question, ReviewState, SessionSelection, StudySession, Subject, Unit } from './types';
+import { isChoiceQuiz, type Activity, type Question, type ReviewState, type SessionSelection, type StudySession, type Subject, type Unit } from './types';
 import { QUIZ_MODES } from './grading';
 import { isDue } from './scheduler';
 import { examStudyUnits, interleaveBySubject } from './exams';
@@ -13,17 +13,20 @@ export interface PoolInput {
   now: Date;
 }
 
-/** Activities that would ask for a typed short answer (flashcards and multiple choice never do). */
-export const usesTypedShort = (a: Activity) => a === 'quiz' || a === 'review';
+/**
+ * Adaptive review leaves typed short answers out unless asked. Flashcards and the
+ * multiple-choice quiz never ask you to type; the Practice Test always includes them.
+ */
+export const usesTypedShort = (a: Activity) => a === 'review';
 
 /** Questions eligible for graded practice: approved only, in non-archived units. */
 export function selectPool(sel: SessionSelection, activity: Activity, input: PoolInput): Question[] {
   const activeUnits = new Set(input.units.filter((u) => !u.archived).map((u) => u.id));
   let qs = input.questions.filter((q) => q.status === 'approved' && activeUnits.has(q.unitId));
-  if (activity === 'quiz') qs = qs.filter((q) => QUIZ_MODES.has(q.mode));
+  if (activity === 'test') qs = qs.filter((q) => QUIZ_MODES.has(q.mode));
   // Typed short answers are hard to get exactly right: left out unless asked for (or picked one by one).
   if (usesTypedShort(activity) && !sel.includeShort && sel.kind !== 'custom') qs = qs.filter((q) => q.mode !== 'short');
-  if (activity === 'choice') { const approved = qs; qs = qs.filter((q) => canBeChoice(q, siblingsFor(q, approved, input.units))); }
+  if (isChoiceQuiz(activity)) { const approved = qs; qs = qs.filter((q) => canBeChoice(q, siblingsFor(q, approved, input.units))); }
   switch (sel.kind) {
     case 'units': { const s = new Set(sel.unitIds ?? []); qs = qs.filter((q) => s.has(q.unitId)); break; }
     case 'subject': {
@@ -44,13 +47,39 @@ export function selectPool(sel: SessionSelection, activity: Activity, input: Poo
   return qs;
 }
 
-/** Review activity orders due/missed first, then new, then the rest. Others shuffle. */
+/** Share of a card's answers so far that were misses (0 when never seen). */
+export function missRate(s: ReviewState | undefined): number {
+  if (!s) return 0;
+  const e = s.evidence;
+  const miss = e.selfMissed + e.gradedIncorrect;
+  const all = miss + e.selfKnown + e.selfUnsure + e.gradedCorrect;
+  return all ? miss / all : 0;
+}
+
+/**
+ * Flashcards: cards you missed last time first, then unsure ones, then the rest
+ * with the most-often-missed earlier. (Cards not seen yet sit before cards you know.)
+ */
+export function flashcardRank(s: ReviewState | undefined): number {
+  if (s?.cycleOutcome === 'miss') return 0;
+  if (s?.cycleOutcome === 'unsure') return 1;
+  if (!s?.lastReview) return 2;
+  return 3 - missRate(s); // 2..3: higher miss rate comes sooner
+}
+
+/** Cards you missed last time: shown a second time near the end of a flashcard session. */
+export function flashcardRepeats(qs: Question[], states: Map<string, ReviewState>): string[] {
+  return qs.filter((q) => states.get(q.id)?.cycleOutcome === 'miss').map((q) => q.id);
+}
+
+/** Review orders due/missed first, then new, then the rest; flashcards put missed cards first. Others shuffle. */
 export function orderPool(qs: Question[], activity: Activity, states: Map<string, ReviewState>, now: Date, rand: () => number): Question[] {
   const shuffled = [...qs];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
+  if (activity === 'flashcards') return shuffled.sort((a, b) => flashcardRank(states.get(a.id)) - flashcardRank(states.get(b.id)));
   if (activity !== 'review') return shuffled;
   const rank = (q: Question) => {
     const s = states.get(q.id);
@@ -92,6 +121,12 @@ export function progressOf(s: StudySession): { done: number; total: number | nul
 export function orderSession(qs: Question[], sel: SessionSelection, activity: Activity, units: Unit[], states: Map<string, ReviewState>, now: Date, rand: () => number): Question[] {
   const ordered = orderPool(qs, activity, states, now, rand);
   if (sel.kind !== 'all') return ordered;
+  if (activity === 'flashcards') {
+    // Keep missed cards first, mixing subjects within each group.
+    const groups = new Map<number, Question[]>();
+    for (const q of ordered) { const r = Math.min(3, Math.floor(flashcardRank(states.get(q.id)))); groups.set(r, [...(groups.get(r) ?? []), q]); }
+    return [0, 1, 2, 3].flatMap((r) => interleaveBySubject(groups.get(r) ?? [], units));
+  }
   if (activity !== 'review') return interleaveBySubject(ordered, units);
   const band = (q: Question) => {
     const st = states.get(q.id);

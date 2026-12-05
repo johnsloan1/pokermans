@@ -1,3 +1,4 @@
+import { ACTIVITY_LABEL } from '../../domain/study/types';
 import { useApp, useData } from '../../app/store';
 import { href } from '../../app/router';
 import { loadStudy, loadPacks, activeSessions } from '../../adapters/storage/queries';
@@ -68,7 +69,7 @@ export function Home() {
               <h3>Continue where you left off</h3>
               <ul className="plain">
                 {active.slice(0, 3).map((s) => (
-                  <li key={s.id}><a href={href(`session/${s.id}`)}>{s.activity} · {s.cursor} done{s.length ? ` of ${s.questionIds.length}` : ''}</a> <span className="muted small">started {new Date(s.startedAt).toLocaleString()}</span></li>
+                  <li key={s.id}><a href={href(`session/${s.id}`)}>{ACTIVITY_LABEL[s.activity] ?? s.activity} · {s.cursor} done{s.length ? ` of ${s.questionIds.length}` : ''}</a> <span className="muted small">started {new Date(s.startedAt).toLocaleString()}</span></li>
                 ))}
               </ul>
             </div>
@@ -92,7 +93,7 @@ export function Home() {
           <p>{due.length > 0 && <>{due.length} question(s) are ready for review. </>}{missed.length > 0 && <>{missed.length} missed question(s) could use another look. </>}Totally optional.</p>
           <div className="row gap">
             {due.length > 0 && <a className="btn" href={href('study?kind=due&activity=review')}>Review due items</a>}
-            {missed.length > 0 && <a className="btn" href={href('study?kind=missed&activity=quiz')}>Retry missed</a>}
+            {missed.length > 0 && <a className="btn" href={href('study?kind=missed&activity=review')}>Retry missed</a>}
           </div>
         </section>
       )}

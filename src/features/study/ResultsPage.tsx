@@ -33,7 +33,9 @@ export function ResultsPage({ sessionId }: { sessionId: string }) {
   const bonus = ledger.some((e) => e.reason === 'session_complete');
 
   async function reviewMissed() {
-    const s = await repo.createSession(db, { activity: 'quiz', selection: { kind: 'custom', questionIds: missedIds }, length: missedIds.length, feedback: 'immediate', questionIds: missedIds });
+    // Retry the same way: flashcards as flashcards, a quiz as a quiz, and so on.
+    const was = data!.session!.activity;
+    const s = await repo.createSession(db, { activity: was === 'choice' ? 'quiz' : was, selection: { kind: 'custom', questionIds: missedIds }, length: missedIds.length, feedback: 'immediate', questionIds: missedIds });
     navigate(`session/${s.id}`);
   }
 

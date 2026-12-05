@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 — 2026-12-05
+
+### Changed
+- **Flashcards are a card you flip.** The front shows the question; tap the card (or **Reveal**) to flip it to the answer, then pick **Got it!**, **Unsure** or **Missed it!** and the next card comes up. The optional "type your recall" box is gone.
+- **Flashcards default to All** of the chosen cards (a new "All (N)" length), so a first round gives a baseline of what you know and what you miss. Quiz and Adaptive review default to 10, the Practice Test to 20.
+- **Missed cards come back more often.** Flashcard rounds start with the cards you missed last time, then ones you were unsure of, then cards not seen yet, then the rest (most-often-missed sooner). Cards missed last time are shown a second time at the end of the round, and a card you miss now comes back once later in the same round.
+- **Quiz is multiple choice only.** Fill-ins, short answers and short cards become multiple choice, with wrong choices from your own material. The separate "Multiple choice" activity is gone (old sessions open as a Quiz).
+- **New: Practice Test**, the extra challenge: every kind of question mixed — multiple choice, true/false, fill-in-the-blank and short answers you type.
+- "Review these now" on the results page retries the missed questions the same way (flashcards as flashcards, and so on); "Retry missed" on the home page uses Adaptive review.
+- **Flashcard points taper off** (rules `rewards-2`), so flashcards can't be farmed but always pay something. Only the first review of a card in its review cycle counts (as before). In one day, the first 20 cards earn 1 RP each, cards 21–60 earn 1 RP per 2 cards, and after that 1 RP per 5 cards. The flashcard session bonus (+5) is paid once a day. Quiz, Practice Test and review points are unchanged.
+
 ## 0.8.1 — 2026-12-05
 
 ### Added

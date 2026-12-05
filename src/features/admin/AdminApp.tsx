@@ -1,3 +1,4 @@
+import { ACTIVITY_LABEL } from '../../domain/study/types';
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, call, callJson, gunzip, type Api } from '../../adapters/sync/api';
 import type { PlayerSummary } from '../../adapters/sync/sync';
@@ -412,7 +413,7 @@ function ActivityView({ data }: { data: SaveData }) {
             {sessions.map((s) => {
               const at = data.attempts.filter((a) => a.sessionId === s.id);
               const ok = at.filter((a) => a.result === 'correct' || a.result === 'self_known').length;
-              return <li key={s.id}><strong>{s.activity}</strong> · {when(s.startedAt)} · {at.length} answered, {pct(ok, at.length)} correct <span className="small muted">({s.status})</span></li>;
+              return <li key={s.id}><strong>{ACTIVITY_LABEL[s.activity] ?? s.activity}</strong> · {when(s.startedAt)} · {at.length} answered, {pct(ok, at.length)} correct <span className="small muted">({s.status})</span></li>;
             })}
           </ul>
         )}

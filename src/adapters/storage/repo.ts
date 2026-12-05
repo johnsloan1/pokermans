@@ -3,7 +3,8 @@ import { nowIso, uid } from './db';
 import type { Attempt, AttemptResult, Concept, Question, ReviewState, StudySession, Subject, Unit } from '../../domain/study/types';
 import { applyAttempt } from '../../domain/study/scheduler';
 import { advance, isFinished } from '../../domain/study/session';
-import { grantsForAttempt, grantsForCorrection, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, rewardsConfig, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
+import { localDay } from '../../domain/study/exams';
+import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, rewardsConfig, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
 import { drawPack, packDefinitions, eligibleCards, isCollectible, type InventoryMode } from '../../domain/economy/packs';
 import type { Catalog } from '../../domain/catalog/types';
 import { DEFAULT_SETTINGS, type Settings } from '../../domain/settings';
@@ -150,8 +151,10 @@ async function txBalance(tx: AnyTx): Promise<number> {
 }
 
 // ---------- study ----------
-export async function createSession(db: DB, s: Omit<StudySession, 'id' | 'cursor' | 'requeue' | 'status' | 'startedAt' | 'rewardsRulesVersion'>, now = new Date()): Promise<StudySession> {
-  const session: StudySession = { ...s, id: uid('S-'), cursor: 0, requeue: [], status: 'active', startedAt: nowIso(now), rewardsRulesVersion: rewardsConfig.rulesVersion };
+/** `repeat`: questions to show a second time after the main pass (flashcards: cards missed last time). */
+export async function createSession(db: DB, s: Omit<StudySession, 'id' | 'cursor' | 'requeue' | 'status' | 'startedAt' | 'rewardsRulesVersion'> & { repeat?: string[] }, now = new Date()): Promise<StudySession> {
+  const { repeat, ...rest } = s;
+  const session: StudySession = { ...rest, id: uid('S-'), cursor: 0, requeue: (repeat ?? []).filter((id) => rest.questionIds.includes(id)), status: 'active', startedAt: nowIso(now), rewardsRulesVersion: rewardsConfig.rulesVersion };
   await db.put('sessions', session);
   return session;
 }
@@ -174,7 +177,7 @@ export interface AttemptOutcome { attempt: Attempt; granted: LedgerEntry[]; stat
  * advances the session — atomically, in one transaction.
  */
 export async function recordAttempt(db: DB, input: AttemptInput, now = new Date()): Promise<AttemptOutcome> {
-  const tx = db.transaction(['sessions', 'questions', 'attempts', 'reviewStates', 'ledger'], 'readwrite');
+  const tx = db.transaction(['sessions', 'questions', 'attempts', 'reviewStates', 'ledger', 'meta'], 'readwrite');
   const session = (await tx.objectStore('sessions').get(input.sessionId)) as StudySession | undefined;
   const q = (await tx.objectStore('questions').get(input.questionId)) as Question | undefined;
   if (!session || !q) { abortTx(tx); throw new UserFacingError('That session or question no longer exists.'); }
@@ -188,7 +191,16 @@ export async function recordAttempt(db: DB, input: AttemptInput, now = new Date(
   };
   await tx.objectStore('attempts').add(attempt);
   await tx.objectStore('reviewStates').put(applied.state);
-  const granted = await appendGrants(tx, grantsForAttempt(attempt, session.activity, applied.recovered), now);
+  // Flashcard taper: count today's first-in-cycle flashcard reviews (local day).
+  let nth: number | undefined;
+  if (isFlashcardReview(attempt, session.activity)) {
+    const day = localDay(now);
+    const prevCount = (await tx.objectStore('meta').get('flashcardDay')) as { key: string; day: string; count: number } | undefined;
+    const count = prevCount?.day === day ? prevCount.count : 0;
+    nth = attempt.firstInCycle ? count + 1 : count;
+    if (attempt.firstInCycle) await tx.objectStore('meta').put({ key: 'flashcardDay', day, count: nth });
+  }
+  const granted = await appendGrants(tx, grantsForAttempt(attempt, session.activity, applied.recovered, rewardsConfig, nth), now);
   const nextSession = advance(session, !!input.requeue);
   await tx.objectStore('sessions').put(nextSession);
   await tx.done;
@@ -203,7 +215,7 @@ export async function endSession(db: DB, sessionId: string, now = new Date()): P
   const attempts = (await tx.objectStore('attempts').index('sessionId').getAll(sessionId)) as Attempt[];
   const finished = isFinished(s);
   const st = sessionStats(attempts, { finishedSelection: finished, endedVoluntarily: true, openEnded: s.length === null });
-  const g = sessionBonus(s.id, st);
+  const g = sessionBonus(s.id, st, rewardsConfig, s.activity === 'flashcards' ? localDay(now) : undefined);
   const granted = g ? await appendGrants(tx, [g], now) : [];
   const next: StudySession = s.status === 'active' ? { ...s, status: finished ? 'completed' : 'ended', endedAt: nowIso(now) } : s;
   await tx.objectStore('sessions').put(next);

@@ -9,7 +9,7 @@ import { asChoiceQuestion, siblingsFor } from '../../domain/study/choices';
 import { reportQuestion, REPORT_REASONS } from '../../adapters/reportQuestion';
 import { claudeFixer, CLAUDE_WRITER_ID } from '../../adapters/ai/claude';
 import { browserApi, sendToOwner } from '../../adapters/sync/api';
-import type { Attempt, AttemptResult, Question, StudySession, Unit } from '../../domain/study/types';
+import { ACTIVITY_LABEL, isChoiceQuiz, type Attempt, type AttemptResult, type Question, type StudySession, type Unit } from '../../domain/study/types';
 import type { LedgerEntry } from '../../domain/economy/rewards';
 import type { SourcePage } from '../../domain/sources/types';
 import { Modal } from '../../components/cards/CardInspect';
@@ -53,7 +53,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         sib = siblingsFor(x, ((await db.getAll('questions')) as Question[]).filter((o) => unitIds.has(o.unitId)), units);
       }
       setOthers(sib);
-      setQ(x ? (session?.activity === 'choice' ? asChoiceQuestion(x, sib) ?? x : x) : null);
+      setQ(x ? (session && isChoiceQuiz(session.activity) ? asChoiceQuestion(x, sib) ?? x : x) : null);
       setPhase('answer'); setResponse(''); setHint(false); setLast(null); setSpelling(false);
       requestAnimationFrame(() => headingRef.current?.focus());
     })();
@@ -163,7 +163,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   return (
     <div className="study-card">
       <div className="row spread">
-        <span className="small muted"><AssetImage catalog={catalog} assetId="SHARED-QUESTIONABALL" alt="" className="qball" eager fallback={null} />{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : session.activity === 'choice' ? 'Multiple choice' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}{where && <span className="q-where">{where}</span>}</span>
+        <span className="small muted"><AssetImage catalog={catalog} assetId="SHARED-QUESTIONABALL" alt="" className="qball" eager fallback={null} />{ACTIVITY_LABEL[session.activity] ?? session.activity} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}{where && <span className="q-where">{where}</span>}</span>
         <div className="row gap">
           <button className="btn ghost" onClick={() => navigate('')}>Pause</button>
           <button className="btn" onClick={finish}>End session</button>
@@ -172,30 +172,36 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
       {prog.total !== null && <div className="progress-line" aria-hidden="true"><div style={{ width: `${(prog.done / Math.max(prog.total, 1)) * 100}%` }} /></div>}
 
       <section className="panel stack" aria-live="polite">
-        <h1 className="prompt" tabIndex={-1} ref={headingRef}>{q.prompt}</h1>
-        {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
-
-        {/* ---------- Flashcard ---------- */}
-        {isFlash && phase === 'answer' && (
-          <div className="stack">
-            <label htmlFor="recall" className="muted small">Optional: type your recall first</label>
-            <textarea id="recall" rows={2} value={response} onChange={(e) => setResponse(e.target.value)} />
-            <div className="row gap">
-              <button className="btn primary big" onClick={() => setPhase('revealed')}>Reveal answer</button>
-              {q.hint && !hint && <button className="btn" onClick={() => setHint(true)}>Hint</button>}
-            </div>
-          </div>
-        )}
-        {isFlash && phase === 'revealed' && (
-          <div className="stack">
-            <div className="answer-box neutral"><strong>Answer:</strong> {q.answer}{q.rationale && <p className="small">{q.rationale}</p>}</div>
-            <p>How did you do? (Your own rating.)</p>
-            <div className="row gap">
-              <button className="btn" disabled={busy || !!last} onClick={() => rateCard('self_known', false, true)}>I knew it</button>
-              <button className="btn" disabled={busy || !!last} onClick={() => rateCard('self_unsure', true, null)}>Unsure</button>
-              <button className="btn" disabled={busy || !!last} onClick={() => rateCard('self_missed', true, false)}>Missed it</button>
-            </div>
-          </div>
+        {isFlash ? (
+          <>
+            {/* ---------- Flashcard: front, tap to flip, back ---------- */}
+            <button type="button" className={`flashcard ${phase === 'revealed' ? 'is-flipped' : ''}`} onClick={() => { if (phase === 'answer') setPhase('revealed'); }} aria-label={phase === 'answer' ? 'Flashcard front. Tap to flip.' : 'Flashcard back'} disabled={phase !== 'answer'}>
+              <span className="flashcard-side">{phase === 'answer' ? 'Front' : 'Back'}</span>
+              {phase === 'answer'
+                ? <h1 className="prompt" tabIndex={-1} ref={headingRef}>{q.prompt}</h1>
+                : <span className="flashcard-back"><span className="flashcard-answer">{q.answer}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<span className="small muted flashcard-front-again">{q.prompt}</span></span>}
+              {phase === 'answer' && <span className="small muted flashcard-tap">Tap the card to flip it</span>}
+            </button>
+            {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
+            {phase === 'answer' && (
+              <div className="row gap">
+                <button className="btn primary big" onClick={() => setPhase('revealed')}>Reveal</button>
+                {q.hint && !hint && <button className="btn" onClick={() => setHint(true)}>Hint</button>}
+              </div>
+            )}
+            {phase === 'revealed' && (
+              <div className="row gap flashcard-rate" role="group" aria-label="How did you do?">
+                <button className="btn big good" disabled={busy || !!last} onClick={() => rateCard('self_known', false, true)}>Got it!</button>
+                <button className="btn big" disabled={busy || !!last} onClick={() => rateCard('self_unsure', true, null)}>Unsure</button>
+                <button className="btn big miss" disabled={busy || !!last} onClick={() => rateCard('self_missed', true, false)}>Missed it!</button>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <h1 className="prompt" tabIndex={-1} ref={headingRef}>{q.prompt}</h1>
+            {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
+          </>
         )}
 
         {/* ---------- Quiz ---------- */}

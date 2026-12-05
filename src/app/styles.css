@@ -316,3 +316,19 @@ mark { background: #ffe58a; }
 .chip.warn { background: #ffe3c2; color: #6b3500; font-weight: 700; }
 .inbox-item.is-done { opacity: 0.65; }
 .feedback-btn { width: 100%; margin-top: 8px; }
+
+/* Flashcards: a card you tap to flip */
+.flashcard { all: unset; box-sizing: border-box; width: 100%; display: grid; gap: 10px; align-content: center; justify-items: center; text-align: center; min-height: 240px; padding: 28px 22px 18px; border-radius: 18px; background: #fffdf6; border: 2px solid #e7dcb8; box-shadow: 0 6px 18px rgba(43, 37, 96, 0.12); cursor: pointer; position: relative; transition: transform 0.25s ease, background 0.2s; }
+.flashcard:not(:disabled):hover { transform: translateY(-2px); }
+.flashcard:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 4px; }
+.flashcard:disabled { cursor: default; color: inherit; }
+.flashcard.is-flipped { background: #f2efff; border-color: #c9c1f2; animation: card-flip 0.3s ease; }
+.flashcard .prompt { margin: 0; }
+.flashcard-side { position: absolute; top: 10px; left: 14px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #8a7f5a; }
+.flashcard-back { display: grid; gap: 8px; }
+.flashcard-answer { font-size: 1.6rem; font-weight: 800; color: var(--brand); }
+.flashcard-front-again { margin-top: 6px; }
+.flashcard-rate .btn.good { background: #d8f5df; border-color: #8fd3a0; }
+.flashcard-rate .btn.miss { background: #ffe1db; border-color: #f0a596; }
+@keyframes card-flip { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .flashcard, .flashcard.is-flipped { animation: none; transition: none; } }

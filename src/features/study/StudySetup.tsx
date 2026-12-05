@@ -3,7 +3,7 @@ import { useApp, useData, cryptoRand } from '../../app/store';
 import { navigate, href } from '../../app/router';
 import { loadStudy } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
-import { selectPool, orderSession, usesTypedShort } from '../../domain/study/session';
+import { selectPool, orderSession, usesTypedShort, flashcardRepeats } from '../../domain/study/session';
 import { examStudyUnits, formatDay, pastTests, upcoming, type ExamKind, type UpcomingItem } from '../../domain/study/exams';
 import type { Activity, SessionSelection } from '../../domain/study/types';
 import { HostLine } from '../../components/Host';
@@ -20,8 +20,14 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
   const [exam, setExam] = useState<ExamKind>(query.get('exam') === 'midterm' ? 'midterm' : 'final');
   const [includeUpcoming, setIncludeUpcoming] = useState(false);
   const [includeShort, setIncludeShort] = useState(false);
-  const [activity, setActivity] = useState<Activity>((query.get('activity') as Activity) || 'flashcards');
-  const [length, setLength] = useState<string>('10');
+  const askedActivity = query.get('activity') as Activity | null;
+  const [activity, setActivityRaw] = useState<Activity>(askedActivity === 'choice' ? 'quiz' : askedActivity || 'flashcards');
+  // Flashcards default to every card (a baseline of what you know and miss); the others to 10 or 20.
+  const defaultLength = (a: Activity) => (a === 'flashcards' ? 'all' : a === 'test' ? '20' : '10');
+  const [length, setLength] = useState<string>(defaultLength(activity));
+  const [lengthTouched, setLengthTouched] = useState(false);
+  const setActivity = (a: Activity) => { setActivityRaw(a); if (!lengthTouched) setLength(defaultLength(a)); };
+  const pickLength = (l: string) => { setLength(l); setLengthTouched(true); };
   const [custom, setCustom] = useState(15);
   const [feedback, setFeedback] = useState(settings.feedbackDefault);
   if (!data) return null;
@@ -39,12 +45,13 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
   };
   const examSubject = data.subjects.find((s) => s.id === subjectId);
   const examSplit = kind === 'exam' && examSubject ? examStudyUnits(examSubject, data.units, exam, now) : { included: [], notYet: [] };
-  const n = length === 'open' ? null : length === 'custom' ? custom : Number(length);
+  const n = length === 'open' ? null : length === 'all' ? pool.length : length === 'custom' ? custom : Number(length);
 
   async function start() {
     const ordered = orderSession(pool, sel, activity, data!.units, data!.states, now, cryptoRand());
     const ids = (n === null ? ordered : ordered.slice(0, n)).map((q) => q.id);
-    const s = await repo.createSession(db, { activity, selection: sel, length: n, feedback: activity === 'flashcards' ? 'immediate' : feedback, questionIds: ids });
+    const repeat = activity === 'flashcards' ? flashcardRepeats(pool, data!.states) : [];
+    const s = await repo.createSession(db, { activity, selection: sel, length: n, feedback: activity === 'flashcards' ? 'immediate' : feedback, questionIds: ids, repeat });
     navigate(`session/${s.id}`);
   }
 
@@ -134,10 +141,14 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
           <div className="choice-list">
             <label><input type="radio" name="act" checked={activity === 'flashcards'} onChange={() => setActivity('flashcards')} /><span>Flashcards</span></label>
             <label><input type="radio" name="act" checked={activity === 'quiz'} onChange={() => setActivity('quiz')} /><span><AssetImage catalog={catalog} assetId="UI-ICON-NAV-QUIZ" alt="" className="choice-ico" eager fallback={null} />Quiz</span></label>
-            <label><input type="radio" name="act" checked={activity === 'choice'} onChange={() => setActivity('choice')} /><span>Multiple choice</span></label>
+            <label><input type="radio" name="act" checked={activity === 'test'} onChange={() => setActivity('test')} /><span>Practice Test</span></label>
             <label><input type="radio" name="act" checked={activity === 'review'} onChange={() => setActivity('review')} /><span>Adaptive review</span></label>
           </div>
-          <p className="muted small">{activity === 'flashcards' ? 'Recall, reveal, rate yourself.' : activity === 'quiz' ? 'Multiple choice, true/false and fill-in-the-blank, graded automatically.' : activity === 'choice' ? 'Pick the right answer from four. Cards and fill-ins with short answers become multiple choice too, with wrong choices taken from your own material.' : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>
+          <p className="muted small">{activity === 'flashcards'
+            ? 'Read the front, tap the card to flip it, then say how you did. Cards you missed come first and come back again at the end. Points: 1 per card for your first 20 cards a day, then they get smaller (1 per 2 cards, then 1 per 5).'
+            : activity === 'quiz' ? 'Multiple choice: pick the right answer from four. Fill-ins and short cards become multiple choice too, with wrong choices taken from your own material.'
+            : activity === 'test' ? 'The extra challenge: every kind of question, mixed — multiple choice, true/false, fill-in-the-blank and short answers you type.'
+            : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>
           {usesTypedShort(activity) && shortCount > 0 && (
             <label className="row gap-sm small"><input type="checkbox" checked={includeShort} onChange={(e) => setIncludeShort(e.target.checked)} /> Also ask the {shortCount} short-answer question{shortCount === 1 ? '' : 's'} (you type the answer)</label>
           )}
@@ -145,9 +156,10 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
         <fieldset>
           <legend>Length</legend>
           <div className="choice-list">
-            {LENGTHS.map((l) => <label key={l}><input type="radio" name="len" checked={length === String(l)} onChange={() => setLength(String(l))} /><span>{l}</span></label>)}
-            <label><input type="radio" name="len" checked={length === 'custom'} onChange={() => setLength('custom')} /><span>Custom</span></label>
-            <label><input type="radio" name="len" checked={length === 'open'} onChange={() => setLength('open')} /><span>Open-ended</span></label>
+            <label><input type="radio" name="len" checked={length === 'all'} onChange={() => pickLength('all')} /><span>All ({pool.length})</span></label>
+            {LENGTHS.map((l) => <label key={l}><input type="radio" name="len" checked={length === String(l)} onChange={() => pickLength(String(l))} /><span>{l}</span></label>)}
+            <label><input type="radio" name="len" checked={length === 'custom'} onChange={() => pickLength('custom')} /><span>Custom</span></label>
+            <label><input type="radio" name="len" checked={length === 'open'} onChange={() => pickLength('open')} /><span>Open-ended</span></label>
           </div>
           {length === 'custom' && <input type="number" aria-label="Number of questions" min={1} max={500} value={custom} onChange={(e) => setCustom(Math.max(1, Number(e.target.value) || 1))} style={{ marginTop: 8, maxWidth: 140 }} />}
         </fieldset>
