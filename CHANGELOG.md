@@ -5,7 +5,11 @@
 ### Added
 - **Multiple choice** as a study activity (next to Flashcards, Quiz and Adaptive review). It uses questions written as multiple choice, and turns flashcards, short-answer and fill-in-the-blank questions with short answers into four choices. The wrong choices are answers from other questions in the same unit (or, if the unit is small, the same subject), so they all come from your own material. The same question always shows the same choices.
 - **Forgiving spelling** in typed answers (fill-in-the-blank and short answer). Small typing mistakes count as correct, with "Close enough! It's spelled …". Short words (4 letters or fewer) must be exact. Answers with numbers are never fuzzy. A response that is (or is closer to) another answer from the same subject, like "meiosis" for "mitosis", is not treated as a typo. The first letter must match.
-- 6 tests (`tests/choices.test.ts`; 144 total).
+- When new questions are made for a source, earlier on-device (not AI) questions from it that were never edited are archived, so a Claude run replaces them instead of mixing with them. Edited questions and practice history are kept.
+- 8 tests (`tests/choices.test.ts`, 2 in `tests/autobuild.test.ts`; 146 total).
+
+### Fixed
+- The on-device generator (not AI) no longer turns a study guide's own review prompts and instructions ("Name the two halves of…", "Why did…?", "Explain how…") into fill-in-the-blank questions. It reads guides line by line (bullets, numbered items, lines wrapped mid-sentence) and turns "Term: meaning" / "Term – meaning" lines into flashcards. Version `mock-gen-2`.
 
 ## 0.7.0 — 2026-12-05
 

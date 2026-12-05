@@ -7,16 +7,48 @@ import { MAX_PAGE_TEXT, ProviderError } from './provider';
  * come back flagged as needing text. Drafts are produced from text with simple
  * sentence patterns so the review workflow can be exercised end to end.
  */
-export const MOCK_PROMPT_VERSION = 'mock-gen-1';
+export const MOCK_PROMPT_VERSION = 'mock-gen-2';
 
 const STOP = new Set('the a an and or of to in on for with by from as at is are was were be been it its this that these those which who whom their there they he she we you i not no but if then than so such into also can may will would should has have had do does did'.split(' '));
 
+const BULLET = /^\s*(?:[-•*▪◦–—]|\(?\d{1,2}[.)]|\(?[a-z][.)])\s+/i;
+
+/** Lines, with bullets removed; a line wrapped mid-sentence (next starts lowercase) is joined back up. */
+export function splitLines(text: string): string[] {
+  const lines: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const bullet = BULLET.test(raw);
+    const line = raw.replace(BULLET, '').replace(/\s+/g, ' ').trim();
+    if (!line) continue;
+    const prev = lines[lines.length - 1];
+    if (prev !== undefined && !bullet && /^[a-z(]/.test(line) && !/[.!?:]$/.test(prev)) lines[lines.length - 1] = `${prev} ${line}`;
+    else lines.push(line);
+  }
+  return lines;
+}
+
 export function splitSentences(text: string): string[] {
-  return text
-    .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/)
+  return splitLines(text)
+    .flatMap((l) => l.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/))
     .map((s) => s.trim())
     .filter((s) => s.length >= 25 && s.length <= 300 && /[a-z]/i.test(s));
+}
+
+const ASKS = /^(?:name|list|explain|describe|compare|contrast|identify|define|discuss|summari[sz]e|why|how|what|which|who|whom|whose|when|where|give|state|outline|write|consider|think|note|remember|review|be able|know|make sure|study|look|read|answer|complete|fill|match|label|draw|trace|analy[sz]e|evaluate|predict|recall|choose|circle|underline|use|try|practice|focus|pay attention)\b/i;
+
+/** A study-guide prompt or instruction ("Name the two halves of…", "Why did…?"), not a fact to quiz on. */
+export function isPromptLike(s: string): boolean {
+  const t = s.trim();
+  return /\?\s*$/.test(t) || ASKS.test(t) || /_{2,}/.test(t);
+}
+
+/** "Term: meaning" or "Term – meaning" lines, common in study guides. */
+export function termLine(line: string): { term: string; def: string } | null {
+  const m = line.match(/^([A-Z0-9][\w'’ ()-]{0,40}?)\s*(?::|\s[–—-]\s)\s*(.{8,220})$/);
+  if (!m) return null;
+  const term = m[1].trim();
+  if (term.split(/\s+/).length > 5 || ASKS.test(term) || isPromptLike(m[2])) return null;
+  return { term, def: m[2].trim().replace(/[.;]$/, '') };
 }
 
 function keyTerm(sentence: string): string | null {
@@ -64,12 +96,16 @@ export class MockProvider implements AiProvider {
     const seenPrompts = new Set<string>();
     for (const page of input.pages) {
       if (signal?.aborted) throw new ProviderError('Cancelled', 'cancelled');
-      const sentences = splitSentences(page.text.slice(0, MAX_PAGE_TEXT));
+      const text = page.text.slice(0, MAX_PAGE_TEXT);
+      // "Term: meaning" lines become flashcards; everything else is split into sentences.
+      const termLines = splitLines(text).map((l) => ({ l, d: termLine(l) })).filter((x) => x.d);
+      const termSet = new Set(termLines.map((x) => x.l));
+      const sentences = [...termLines.map((x) => x.l), ...splitSentences(text).filter((s) => !termSet.has(s) && !isPromptLike(s))];
       if (!sentences.length) { warnings.push(`Page ${page.index}: no usable sentences.`); continue; }
       // Scale with the material: about one question per usable sentence, capped per page.
-      for (const s of sentences.slice(0, 12)) {
+      for (const s of sentences.slice(0, 20)) {
         const ref = { sourceId: page.sourceId, pageId: page.pageId, excerpt: s.slice(0, 200) };
-        const d = definition(s);
+        const d = termLine(s) ?? definition(s);
         const term = d?.term ?? keyTerm(s);
         if (!term) continue;
         const conceptKey = `${page.pageId}:${term.toLowerCase()}`;

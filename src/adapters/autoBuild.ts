@@ -2,6 +2,7 @@ import type { DB } from './storage/db';
 import type { AiProvider } from './ai/provider';
 import type { Question } from '../domain/study/types';
 import { approveDrafts, pagesOf, runIngestion, setPageReadText } from './ingest';
+import { nowIso } from './storage/db';
 
 /**
  * One step from an uploaded study guide to study material:
@@ -32,6 +33,8 @@ export interface BuildResult {
   needsLook: number;
   pagesUsed: number;
   pagesWithoutText: number[];
+  /** Older on-device (not AI) questions from this source that the new ones replaced. */
+  replaced: number;
   notes: string[];
   cancelled: boolean;
 }
@@ -44,7 +47,7 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
   let reader = o.reader;
   const toRead = (await pagesOf(db, sourceId)).filter((p) => p.imageBlobId && (!p.text.trim() || p.status === 'needs_text') && p.textOrigin !== 'manual');
   for (const [i, p] of toRead.entries()) {
-    if (o.signal?.aborted) return { ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], notes, cancelled: true };
+    if (o.signal?.aborted) return { ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, notes, cancelled: true };
     const label = `Reading page ${p.index}${toRead.length > 1 ? ` (${i + 1} of ${toRead.length})` : ''}…`;
     say(label);
     const rec = (await db.get('blobs', p.imageBlobId!)) as { blob: Blob } | undefined;
@@ -71,12 +74,27 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
   const fresh = qs.filter((q): q is Question => !!q && (q.status === 'draft' || q.status === 'flagged'));
   const ok = fresh.filter((q) => q.status === 'draft');
   if (!o.reviewFirst && ok.length) await approveDrafts(db, ok.map((q) => q.id));
+
+  // 4. New questions replace earlier on-device (not AI) ones from this source.
+  // Only untouched ones (never edited) are archived; edited ones and practice history stay.
+  let replaced = 0;
+  if (fresh.length) {
+    const all = (await db.getAll('questions')) as Question[];
+    const old = all.filter((q) => q.origin.kind === 'mock-ai' && q.origin.jobId !== job.id && q.revision === 1 && q.status !== 'archived' && q.sourceRefs.some((r) => r.sourceId === sourceId));
+    if (old.length) {
+      const tx = db.transaction('questions', 'readwrite');
+      for (const q of old) await tx.store.put({ ...q, status: 'archived', updatedAt: nowIso() });
+      await tx.done;
+      replaced = old.length;
+    }
+  }
   const pages = await pagesOf(db, sourceId);
   return {
     ready: o.reviewFirst ? 0 : ok.length,
     needsLook: o.reviewFirst ? fresh.length : fresh.length - ok.length,
     pagesUsed: job.pagesGenerated.length,
     pagesWithoutText: pages.filter((p) => !p.text.trim()).map((p) => p.index),
+    replaced,
     notes,
     cancelled,
   };

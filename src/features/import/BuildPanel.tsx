@@ -75,7 +75,7 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
       });
       setResult({ ...r, writer: w });
     } catch (e) {
-      setResult({ ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], notes: [(e as Error).message], cancelled: false, writer: w });
+      setResult({ ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, notes: [(e as Error).message], cancelled: false, writer: w });
     } finally {
       setBusy(null);
       refresh();
@@ -119,7 +119,7 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
       )}
       {result && !busy && (
         <div className="stack">
-          {result.ready > 0 && <p className="build-ready"><strong>Ready to study: {result.ready} question{result.ready === 1 ? '' : 's'}</strong> from {result.pagesUsed} page{result.pagesUsed === 1 ? '' : 's'}.{result.writer === 'device' && ' Made on this device by the pattern-matcher (not AI), so expect some rough ones.'}</p>}
+          {result.ready > 0 && <p className="build-ready"><strong>Ready to study: {result.ready} question{result.ready === 1 ? '' : 's'}</strong> from {result.pagesUsed} page{result.pagesUsed === 1 ? '' : 's'}.{result.writer === 'device' && ' Made on this device by the pattern-matcher (not AI), so expect some rough ones.'}{result.replaced > 0 && ` They replace ${result.replaced} earlier on-device question${result.replaced === 1 ? '' : 's'}.`}</p>}
           {result.ready === 0 && result.needsLook === 0 && !result.cancelled && <p className="notice">No new questions this time.{result.pagesUsed === 0 ? ' No page had readable text yet.' : ' Every page was already done.'}</p>}
           {result.cancelled && <p className="notice small">Stopped. Pages already done are kept; press the button again to carry on.</p>}
           <div className="row gap">

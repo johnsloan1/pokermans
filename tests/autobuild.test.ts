@@ -159,3 +159,47 @@ describe('one-step study material', () => {
     expect((await allQs(db)).every((q) => q.origin.kind === 'mock-ai')).toBe(true);
   });
 });
+
+describe('on-device generator on a study guide', () => {
+  // Synthetic guide in the usual shape: headings, term lines, review prompts, a wrapped line.
+  const GUIDE = [
+    'Unit 3 Review Guide',
+    'Key terms',
+    '- Saidin: the male half of the power that channelers draw on',
+    '- Saidar – the female half of the power, used by many orders of scholars',
+    'Review questions',
+    '1. Name the two halves of the True Source and their respective users.',
+    '2. Why did the old capital fall during the Long War?',
+    'Explain how the treaty changed trade between the river towns.',
+    'The river towns signed the Treaty of Lowmere in the third year of the war, which reopened',
+    'trade along the eastern road.',
+  ].join('\n');
+
+  it('skips review prompts and instructions, and turns "Term: meaning" lines into cards', async () => {
+    const out = await mockProvider.generateDrafts({ unitName: 'U', scope: 'source_only', pages: [{ sourceId: 's', pageId: 'p', index: 1, text: GUIDE }] });
+    const prompts = out.questions.map((q) => q.prompt);
+    expect(prompts.some((p) => /Name the two halves|Why did|Explain how/.test(p))).toBe(false);
+    expect(out.questions.find((q) => q.mode === 'flashcard' && /Saidin/.test(q.prompt))?.answer).toBe('the male half of the power that channelers draw on');
+    expect(out.questions.some((q) => /Saidar/.test(q.prompt))).toBe(true);
+    // The wrapped sentence is joined back up before it's used.
+    expect(out.questions.some((q) => q.mode === 'cloze' && /reopened trade along the eastern road/.test(q.prompt))).toBe(true);
+  });
+
+  it('a later Claude run replaces untouched on-device questions, keeping edited ones', async () => {
+    const fake = fakeClaude(writerReply);
+    const { player } = await setup({ ANTHROPIC_API_KEY: 'test-key', AI_FETCH: fake.fetch });
+    const { db, src } = await localGuide([{ text: GUIDE }]);
+    const first = await buildStudyMaterial(db, src.id, { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader });
+    expect(first.ready).toBeGreaterThan(1);
+    const mine = (await allQs(db)).find((q) => q.origin.kind === 'mock-ai')!;
+    await db.put('questions', { ...mine, revision: 2, prompt: 'My own edit' });
+
+    await repo.saveSettings(db, { aiConsent: { [CLAUDE_WRITER_ID]: 'x' } });
+    const r = await buildStudyMaterial(db, src.id, { writer: claudeWriter(player), promptVersion: CLAUDE_PROMPT_VERSION, reader: noReader });
+    expect(r.replaced).toBe(first.ready + first.needsLook - 1);
+    const live = (await allQs(db)).filter((q) => q.status === 'approved');
+    expect(live.filter((q) => q.origin.kind === 'mock-ai').map((q) => q.prompt)).toEqual(['My own edit']);
+    expect(live.filter((q) => q.origin.kind === 'ai')).toHaveLength(3);
+  });
+});
+const noReader: PageReader = async () => { throw new Error('should not read'); };
