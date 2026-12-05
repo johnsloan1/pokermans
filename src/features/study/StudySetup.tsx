@@ -3,7 +3,7 @@ import { useApp, useData, cryptoRand } from '../../app/store';
 import { navigate, href } from '../../app/router';
 import { loadStudy } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
-import { selectPool, orderSession } from '../../domain/study/session';
+import { selectPool, orderSession, usesTypedShort } from '../../domain/study/session';
 import { examStudyUnits, formatDay, pastTests, upcoming, type ExamKind, type UpcomingItem } from '../../domain/study/exams';
 import type { Activity, SessionSelection } from '../../domain/study/types';
 import { HostLine } from '../../components/Host';
@@ -19,15 +19,17 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
   const [subjectId, setSubjectId] = useState(query.get('subject') ?? '');
   const [exam, setExam] = useState<ExamKind>(query.get('exam') === 'midterm' ? 'midterm' : 'final');
   const [includeUpcoming, setIncludeUpcoming] = useState(false);
+  const [includeShort, setIncludeShort] = useState(false);
   const [activity, setActivity] = useState<Activity>((query.get('activity') as Activity) || 'flashcards');
   const [length, setLength] = useState<string>('10');
   const [custom, setCustom] = useState(15);
   const [feedback, setFeedback] = useState(settings.feedbackDefault);
   if (!data) return null;
 
-  const sel: SessionSelection = kind === 'exam' ? { kind, subjectId, exam, includeUpcoming } : { kind, unitIds, subjectId };
+  const sel: SessionSelection = kind === 'exam' ? { kind, subjectId, exam, includeUpcoming, includeShort } : { kind, unitIds, subjectId, includeShort };
   const now = new Date();
   const pool = selectPool(sel, activity, { questions: data.questions, units: data.units, subjects: data.subjects, states: data.states, now });
+  const shortCount = usesTypedShort(activity) ? selectPool({ ...sel, includeShort: true }, activity, { questions: data.questions, units: data.units, subjects: data.subjects, states: data.states, now }).filter((q) => q.mode === 'short').length : 0;
   const soon = upcoming(data.subjects, data.units, now).slice(0, 5);
   const past = pastTests(data.subjects, data.units, now);
   const prepFor = (it: UpcomingItem) => {
@@ -135,7 +137,10 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
             <label><input type="radio" name="act" checked={activity === 'choice'} onChange={() => setActivity('choice')} /><span>Multiple choice</span></label>
             <label><input type="radio" name="act" checked={activity === 'review'} onChange={() => setActivity('review')} /><span>Adaptive review</span></label>
           </div>
-          <p className="muted small">{activity === 'flashcards' ? 'Recall, reveal, rate yourself.' : activity === 'quiz' ? 'Multiple choice, true/false, fill-in and short answer, graded automatically.' : activity === 'choice' ? 'Pick the right answer from four. Cards and fill-ins with short answers become multiple choice too, with wrong choices taken from your own material.' : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>
+          <p className="muted small">{activity === 'flashcards' ? 'Recall, reveal, rate yourself.' : activity === 'quiz' ? 'Multiple choice, true/false and fill-in-the-blank, graded automatically.' : activity === 'choice' ? 'Pick the right answer from four. Cards and fill-ins with short answers become multiple choice too, with wrong choices taken from your own material.' : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>
+          {usesTypedShort(activity) && shortCount > 0 && (
+            <label className="row gap-sm small"><input type="checkbox" checked={includeShort} onChange={(e) => setIncludeShort(e.target.checked)} /> Also ask the {shortCount} short-answer question{shortCount === 1 ? '' : 's'} (you type the answer)</label>
+          )}
         </fieldset>
         <fieldset>
           <legend>Length</legend>

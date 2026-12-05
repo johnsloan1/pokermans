@@ -6,11 +6,14 @@
 - **Clear progress after an upload.** "Make study material" now opens a progress screen over the page. It says "Please wait — you don't need to do anything", lists the three steps (read the pages, write the questions, check them) with ✓ as each finishes, shows a progress bar and an estimate of time left (from this run's own speed), and offers Stop. When it's done the same screen says "Ready to study!" with **Start studying**, or "Stay on this page".
 - **Typed answers are a word or two.** Claude's instructions (`claude-writer-3`) keep short-answer and fill-in answers to one word, a name or a number (at most three words), with other spellings in "accepted". Any longer typed answer becomes a flashcard you mark yourself, also for questions rewritten after a report.
 - Answers of 2–4 words accept the key words in any order, each with a small typo allowed ("Moridin and Ishamael" for "Ishamael and Moridin").
+- **Short-answer questions are optional.** Quiz and Adaptive review leave out questions where you type a short answer; a checkbox on the Study page ("Also ask the N short-answer questions") adds them back. Flashcards and Multiple choice still use them (nothing is typed there), and "retry missed" keeps exactly the questions you missed.
+- **Flashcards: rating is the last step.** After "I knew it", "Unsure" or "Missed it" the next card comes up straight away; the extra "Next" button is gone. Points still count (shown in the sidebar total).
+- The on-device generator says "What is osmosis?" rather than "What are osmosis?".
 - **Shop: "Pick a specific card"** shows cards you don't have face down, with only the character's name, rarity and kind (standard, holo, illustration rare). A card is revealed once it's yours, from a purchase, a pack or a gift.
 
 ### Docs
 - Full-art (illustration rare) text-safe zones, measured on the live card layout, added to `docs/spec/CARD_DESIGN_STANDARD.md` and `docs/ART_WORKFLOW.md`, and logged for the art pipeline in the production log. The subject belongs in the 17–60% band; the top 16% and bottom 38% hold card text. New full-art illustrations only; existing ones unchanged for now.
-- 4 tests (154 total).
+- 6 tests (156 total).
 
 ## 0.8.0 — 2026-12-05
 

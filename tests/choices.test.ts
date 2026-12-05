@@ -76,3 +76,18 @@ describe('answers of a few words', () => {
     expect(gradeDetail(pair, 'Ishamael and Rand').outcome).toBe('incorrect');
   });
 });
+
+describe('typed short answers are optional', () => {
+  const qs = [q('s1', 'cells', 'short', 'Nucleus'), q('c1', 'cells', 'cloze', 'Ribosome'), q('f1', 'cells', 'flashcard', 'Mitochondria'), q('m1', 'cells', 'mcq', 'Golgi', { choices: ['Golgi', 'Vacuole', 'Wall', 'Lysosome'] })];
+  const input = { questions: qs, units, states: new Map(), now: new Date() };
+  const ids = (sel: Parameters<typeof selectPool>[0], a: Parameters<typeof selectPool>[1]) => selectPool(sel, a, input).map((x) => x.id).sort();
+  it('quiz and adaptive review leave them out unless asked', () => {
+    expect(ids({ kind: 'all' }, 'quiz')).toEqual(['c1', 'm1']);
+    expect(ids({ kind: 'all', includeShort: true }, 'quiz')).toEqual(['c1', 'm1', 's1']);
+    expect(ids({ kind: 'all' }, 'review')).toEqual(['c1', 'f1', 'm1']);
+  });
+  it('flashcards keep them (nothing is typed), and so does a hand-picked retry', () => {
+    expect(ids({ kind: 'all' }, 'flashcards')).toContain('s1');
+    expect(ids({ kind: 'custom', questionIds: ['s1'] }, 'quiz')).toEqual(['s1']);
+  });
+});

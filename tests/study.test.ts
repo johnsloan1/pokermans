@@ -106,7 +106,7 @@ describe('session queue', () => {
   });
   it('only approved questions are used for graded practice', () => {
     const qs = [q({ id: '1' }), q({ id: '2', status: 'draft' }), q({ id: '3', mode: 'flashcard' })];
-    const pool = selectPool({ kind: 'all' }, 'quiz', { questions: qs, units: [{ id: 'u', subjectId: 's', name: '', createdAt: '', updatedAt: '' }], states: new Map(), now: new Date() });
+    const pool = selectPool({ kind: 'all', includeShort: true }, 'quiz', { questions: qs, units: [{ id: 'u', subjectId: 's', name: '', createdAt: '', updatedAt: '' }], states: new Map(), now: new Date() });
     expect(pool.map((x) => x.id)).toEqual(['1']);
   });
 });

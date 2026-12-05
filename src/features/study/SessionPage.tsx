@@ -113,6 +113,12 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
 
   const next = () => advanceAfter();
 
+  /** Flashcards: the rating is the last step; go straight on to the next card. */
+  async function rateCard(result: AttemptResult, requeue: boolean, correct: boolean | null) {
+    await record(result, 'self', requeue, correct); // points show in the sidebar total
+    await advanceAfter();
+  }
+
   async function submitQuiz() {
     const { outcome: g, spelling: typo } = gradeDetail(question, response, others.map((o) => o.answer));
     setSpelling(typo);
@@ -178,18 +184,12 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         {isFlash && phase === 'revealed' && (
           <div className="stack">
             <div className="answer-box neutral"><strong>Answer:</strong> {q.answer}{q.rationale && <p className="small">{q.rationale}</p>}</div>
-            {!last ? (
-              <>
-                <p>How did you do? (Your own rating.)</p>
-                <div className="row gap">
-                  <button className="btn" disabled={busy} onClick={() => record('self_known', 'self', false, true)}>I knew it</button>
-                  <button className="btn" disabled={busy} onClick={() => record('self_unsure', 'self', true, null)}>Unsure</button>
-                  <button className="btn" disabled={busy} onClick={() => record('self_missed', 'self', true, false)}>Missed it</button>
-                </div>
-              </>
-            ) : (
-              <div className="row gap spread">{reward}<button className="btn primary" onClick={next}>Next</button></div>
-            )}
+            <p>How did you do? (Your own rating.)</p>
+            <div className="row gap">
+              <button className="btn" disabled={busy || !!last} onClick={() => rateCard('self_known', false, true)}>I knew it</button>
+              <button className="btn" disabled={busy || !!last} onClick={() => rateCard('self_unsure', true, null)}>Unsure</button>
+              <button className="btn" disabled={busy || !!last} onClick={() => rateCard('self_missed', true, false)}>Missed it</button>
+            </div>
           </div>
         )}
 

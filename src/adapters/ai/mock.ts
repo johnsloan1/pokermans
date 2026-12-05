@@ -112,7 +112,7 @@ export class MockProvider implements AiProvider {
         if (!concepts.some((c) => c.key === conceptKey)) concepts.push({ key: conceptKey, title: term, refs: [ref] });
         let q: DraftQuestion;
         if (d) {
-          q = { conceptKey, mode: 'flashcard', prompt: `What ${/s$/.test(d.term) ? 'are' : 'is'} ${d.term}?`, answer: d.def, rationale: s, refs: [ref], confidence: 0.75, difficulty: 1 };
+          q = { conceptKey, mode: 'flashcard', prompt: `What ${/s$/.test(d.term) && !/(ss|is|us)$/i.test(d.term) ? 'are' : 'is'} ${d.term}?`, answer: d.def, rationale: s, refs: [ref], confidence: 0.75, difficulty: 1 };
         } else {
           const re = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
           if (!re.test(s)) continue;

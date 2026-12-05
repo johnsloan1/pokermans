@@ -13,11 +13,16 @@ export interface PoolInput {
   now: Date;
 }
 
+/** Activities that would ask for a typed short answer (flashcards and multiple choice never do). */
+export const usesTypedShort = (a: Activity) => a === 'quiz' || a === 'review';
+
 /** Questions eligible for graded practice: approved only, in non-archived units. */
 export function selectPool(sel: SessionSelection, activity: Activity, input: PoolInput): Question[] {
   const activeUnits = new Set(input.units.filter((u) => !u.archived).map((u) => u.id));
   let qs = input.questions.filter((q) => q.status === 'approved' && activeUnits.has(q.unitId));
   if (activity === 'quiz') qs = qs.filter((q) => QUIZ_MODES.has(q.mode));
+  // Typed short answers are hard to get exactly right: left out unless asked for (or picked one by one).
+  if (usesTypedShort(activity) && !sel.includeShort && sel.kind !== 'custom') qs = qs.filter((q) => q.mode !== 'short');
   if (activity === 'choice') { const approved = qs; qs = qs.filter((q) => canBeChoice(q, siblingsFor(q, approved, input.units))); }
   switch (sel.kind) {
     case 'units': { const s = new Set(sel.unitIds ?? []); qs = qs.filter((q) => s.has(q.unitId)); break; }

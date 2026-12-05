@@ -100,6 +100,8 @@ export interface SessionSelection {
   exam?: 'midterm' | 'final';
   /** kind 'exam': also include units whose own test hasn't happened yet. */
   includeUpcoming?: boolean;
+  /** Quiz and adaptive review: also use typed short-answer questions (left out by default). */
+  includeShort?: boolean;
   questionIds?: string[];
 }
 
