@@ -4,7 +4,7 @@
 
 ### Added
 - Card faces use delivered art for type icons (`UI-TYPE-*`), rarity icons (`UI-RARITY-*`, label kept for screen readers) and the holo texture (`FX-HOLO-RAINBOW`, blended over the art only). Until each is approved, the drawn glyph, text symbol or CSS gradient shows.
-- Fire and water type icons installed (cards, attack costs, weakness, PokerDex).
+- Type icons installed: fire, water, electric, grass (cards, attack costs, weakness, PokerDex). Rarity icons: common, rare, ultra rare. Holo texture `FX-HOLO-RAINBOW` (shipped as a 512 px JPEG).
 - 20 manifest slots for type, rarity and holo art (182 asset rows in total).
 - Chickapu card art for all three of his cards: standard (FM-001), holo (FM-022) and illustration-rare full art (FM-043). Host portraits for Ash Ketchup and Professor Oatmeal (shipped at 384 px on a warm backdrop).
 
