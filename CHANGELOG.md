@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 — 2026-12-05
+
+### Added
+- Art: Psyduh's standard card (FM-007), which makes it a real prize. Also turnaround sheets for Psyduh (PM-C0007-MASTER) and Bulbasore (PM-C0004-MASTER, revision 2: the owner-approved red, head-cold design; the green revision 1 was never installed). The sheets show on the PokerDex once a player owns all of that creature's cards.
+
 ## 0.9.0 — 2026-12-05
 
 ### Changed
