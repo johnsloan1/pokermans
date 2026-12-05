@@ -5,7 +5,7 @@ import { browserApi } from '../../adapters/sync/api';
 import { claudeStatus, readWithClaude, CLAUDE_READER_ID, type ClaudeStatus } from '../../adapters/ocr/claude';
 import { claudeWriter, CLAUDE_PROMPT_VERSION, CLAUDE_WRITER_ID } from '../../adapters/ai/claude';
 import { mockProvider, MOCK_PROMPT_VERSION } from '../../adapters/ai/mock';
-import { buildStudyMaterial, countGenerated, startOver, type BuildResult, type PageReader } from '../../adapters/autoBuild';
+import { buildStudyMaterial, countGenerated, startOver, type BuildProgress, type BuildResult, type PageReader } from '../../adapters/autoBuild';
 import { Confirm } from '../../components/ui';
 import type { Source } from '../../domain/sources/types';
 
@@ -30,7 +30,7 @@ const claudeReader: PageReader = async (image) => {
  * player is signed in, it's set up, and they've agreed; otherwise the on-device
  * generator (not AI) is used and labelled as such.
  */
-export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boolean; onDone?: () => void }) {
+export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source; auto: boolean; pageCount: number; onDone?: () => void }) {
   const { db, settings, updateSettings, refresh, account } = useApp();
   const [claude, setClaude] = useState<ClaudeStatus | null>(null);
   const [writer, setWriter] = useState<Writer | null>(null);
@@ -39,6 +39,10 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
   const [result, setResult] = useState<(BuildResult & { writer: Writer }) | null>(null);
   const [askConsent, setAskConsent] = useState(false);
   const [askRestart, setAskRestart] = useState<number | null>(null);
+  const [step, setStep] = useState<(BuildProgress & { since: number; writer: Writer; photos: number }) | null>(null);
+  const [overlay, setOverlay] = useState(false);
+  const [, tick] = useState(0);
+  useEffect(() => { if (!busy) return; const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, [busy]);
   const abort = useRef<AbortController | null>(null);
   const started = useRef(false);
 
@@ -63,6 +67,8 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
     setResult(null);
     abort.current = new AbortController();
     setBusy('Starting…');
+    setOverlay(true);
+    setStep(null);
     try {
       const useClaude = w === 'claude';
       const r = await buildStudyMaterial(db, source.id, {
@@ -73,6 +79,7 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
         reviewFirst,
         signal: abort.current.signal,
         onProgress: setBusy,
+        onStep: (p) => setStep((prev) => ({ ...p, writer: w, photos: p.stage === 'reading' ? p.total : prev?.photos ?? 0, since: prev && prev.stage === p.stage ? prev.since : Date.now() })),
       });
       setResult({ ...r, writer: w });
     } catch (e) {
@@ -118,7 +125,39 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
       {busy && (
         <div className="row gap">
           <p role="status" style={{ margin: 0 }}>{busy}</p>
-          <button className="btn danger" onClick={() => abort.current?.abort()}>Stop</button>
+          <button className="btn" onClick={() => setOverlay(true)}>Show progress</button>
+        </div>
+      )}
+      {overlay && (busy || result) && (
+        <div className="build-overlay" role="dialog" aria-modal="true" aria-labelledby="bo-h">
+          <div className="build-card stack">
+            {busy ? (
+              <>
+                <h2 id="bo-h">Making your study material…</h2>
+                <p><strong>Please wait — you don't need to do anything.</strong> {timeLeft(step, pageCount)} Keep this page open; the next step opens here when it's done.</p>
+                <ol className="build-steps">
+                  {stepRow('Read the pages', step, 'reading', step?.photos ? `${Math.min(step.stage === 'reading' ? step.done + 1 : step.photos, step.photos)} of ${step.photos} photo${step.photos === 1 ? '' : 's'}` : 'text already there')}
+                  {stepRow(writer === 'claude' || step?.writer === 'claude' ? 'Claude writes the questions' : 'Write the questions (on this device)', step, 'writing', step?.stage === 'writing' ? `${step.done} of ${step.total} page${step.total === 1 ? '' : 's'} done` : '')}
+                  {stepRow('Check them and get them ready', step, 'finishing', '')}
+                </ol>
+                <div className="progress-line" aria-hidden="true"><div style={{ width: `${overall(step)}%` }} /></div>
+                <p className="small muted" role="status">{busy}</p>
+                <div className="row gap"><button className="btn danger" onClick={() => abort.current?.abort()}>Stop</button></div>
+              </>
+            ) : result && (
+              <>
+                <h2 id="bo-h">{result.ready > 0 ? 'Ready to study!' : result.cancelled ? 'Stopped' : result.needsLook > 0 ? 'Questions are waiting for you' : 'Done'}</h2>
+                {result.ready > 0 && <p><strong>{result.ready} question{result.ready === 1 ? '' : 's'}</strong> from {result.pagesUsed} page{result.pagesUsed === 1 ? '' : 's'}.{result.writer === 'device' && ' Made on this device by the pattern-matcher (not AI), so expect some rough ones.'}</p>}
+                {result.ready === 0 && result.needsLook === 0 && !result.cancelled && <p>No new questions this time.{result.pagesUsed === 0 ? ' No page had readable text yet.' : ' Every page was already done.'}</p>}
+                {result.notes.length > 0 && result.ready === 0 && <p className="notice small">{result.notes[0]}</p>}
+                <div className="row gap">
+                  {result.ready > 0 && <a className="btn primary big" autoFocus href={href(unitStudy)}>Start studying</a>}
+                  {result.needsLook > 0 && <a className="btn" href={href(`review/${source.unitId}`)}>{reviewFirst ? `Look over ${result.needsLook} question(s)` : `${result.needsLook} need a quick look (optional)`}</a>}
+                  <button className="btn" onClick={() => setOverlay(false)}>Stay on this page</button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       )}
       {result && !busy && (
@@ -168,4 +207,37 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
       )}
     </section>
   );
+}
+
+type StepState = (BuildProgress & { since: number; writer: Writer; photos: number }) | null;
+const ORDER = ['reading', 'writing', 'finishing'] as const;
+
+function stepRow(label: string, step: StepState, stage: BuildProgress['stage'], detail: string) {
+  const at = step ? ORDER.indexOf(step.stage) : 0;
+  const me = ORDER.indexOf(stage);
+  const state = me < at ? 'done' : me === at ? 'now' : 'later';
+  return <li className={`build-step ${state}`}><span aria-hidden="true">{state === 'done' ? '✓' : state === 'now' ? '⏳' : '•'}</span> {label}{state === 'now' && detail ? <span className="muted small"> · {detail}</span> : null}{state === 'done' ? <span className="sr-only"> (done)</span> : null}</li>;
+}
+
+function overall(step: StepState): number {
+  if (!step) return 2;
+  const frac = step.total ? step.done / step.total : 0;
+  return step.stage === 'reading' ? 5 + 25 * frac : step.stage === 'writing' ? 30 + 65 * frac : 97;
+}
+
+/** Rough time left, from how fast this run has gone so far (or typical speeds before that). */
+function timeLeft(step: StepState, pageCount: number): string {
+  if (!step) return 'This usually takes a minute or two.';
+  const claude = step.writer === 'claude';
+  const perPage = { reading: claude ? 12 : 20, writing: claude ? 12 : 0.3 };
+  const elapsed = (Date.now() - step.since) / 1000;
+  const rate = (stage: 'reading' | 'writing') => (step.stage === stage && step.done > 0 ? elapsed / step.done : perPage[stage]);
+  let secs = 0;
+  if (step.stage === 'reading') secs = (step.total - step.done) * rate('reading') + pageCount * perPage.writing;
+  else if (step.stage === 'writing') secs = Math.max(0, (step.total - step.done) * rate('writing') - (step.done === 0 ? Math.min(elapsed, 30) : 0));
+  else return 'Almost done.';
+  if (secs < 20) return 'Almost done.';
+  if (secs < 60) return 'Less than a minute left.';
+  const m = Math.round(secs / 60);
+  return `About ${m} minute${m === 1 ? '' : 's'} left.`;
 }

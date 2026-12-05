@@ -65,3 +65,14 @@ describe('multiple choice practice', () => {
     expect(canBeChoice(qs[7], siblingsFor(qs[7], qs, units))).toBe(false); // only subject member: no wrong choices
   });
 });
+
+describe('answers of a few words', () => {
+  it('accept the key words in any order, with a typo allowed in each', () => {
+    const pair = q('p', 'cells', 'short', 'Ishamael and Moridin');
+    expect(gradeDetail(pair, 'Moridin and Ishamael')).toEqual({ outcome: 'correct', spelling: false });
+    expect(gradeDetail(pair, 'ishamael, moridin').outcome).toBe('correct');
+    expect(gradeDetail(pair, 'Ishamel and Moridin')).toEqual({ outcome: 'correct', spelling: true });
+    expect(gradeDetail(pair, 'Ishamael')).toMatchObject({ outcome: 'incorrect' });
+    expect(gradeDetail(pair, 'Ishamael and Rand').outcome).toBe('incorrect');
+  });
+});

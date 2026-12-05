@@ -27,7 +27,11 @@ export interface BuildOptions {
   reviewFirst?: boolean;
   signal?: AbortSignal;
   onProgress?: (message: string) => void;
+  /** Structured progress for a progress bar: which stage, and how far through it. */
+  onStep?: (p: BuildProgress) => void;
 }
+
+export interface BuildProgress { stage: 'reading' | 'writing' | 'finishing'; done: number; total: number }
 
 export interface BuildResult {
   ready: number;
@@ -48,6 +52,7 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
   let reader = o.reader;
   const toRead = (await pagesOf(db, sourceId)).filter((p) => p.imageBlobId && (!p.text.trim() || p.status === 'needs_text') && p.textOrigin !== 'manual');
   for (const [i, p] of toRead.entries()) {
+    o.onStep?.({ stage: 'reading', done: i, total: toRead.length });
     if (o.signal?.aborted) return { ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, notes, cancelled: true };
     const label = `Reading page ${p.index}${toRead.length > 1 ? ` (${i + 1} of ${toRead.length})` : ''}…`;
     say(label);
@@ -66,9 +71,12 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
 
   // 2. Write questions.
   say('Writing questions…');
+  const readable = (await pagesOf(db, sourceId)).filter((p) => (p.status === 'ok' || p.status === 'low_confidence') && p.text.trim()).length;
+  o.onStep?.({ stage: 'writing', done: 0, total: readable });
   const source = (await db.get('sources', sourceId)) as Source;
   const version = source.round ? `${o.promptVersion}#r${source.round}` : o.promptVersion;
-  const job = await runIngestion(db, o.writer, sourceId, version, { signal: o.signal, onProgress: (_j, m) => say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m) });
+  const job = await runIngestion(db, o.writer, sourceId, version, { signal: o.signal, onProgress: (j, m) => { o.onStep?.({ stage: 'writing', done: Math.min(j.pagesGenerated.length, readable), total: readable }); say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m); } });
+  o.onStep?.({ stage: 'finishing', done: 0, total: 1 });
   notes.push(...job.errors.filter((e) => !notes.includes(e)));
   const cancelled = job.stage === 'cancelled';
 

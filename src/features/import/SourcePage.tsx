@@ -60,7 +60,7 @@ export function SourcePage({ sourceId, pageId, highlight, build }: { sourceId: s
       <h1>{source.title} {source.demo && <span className="chip demo">DEMO text</span>}</h1>
       <p className="muted small">{pages.length} page(s) · {source.kind}{source.teacher ? ` · ${source.teacher}` : ''} · added {new Date(source.createdAt).toLocaleDateString()}</p>
 
-      <BuildPanel source={source} auto={!!build} onDone={() => { if (build) history.replaceState(null, '', `#/source/${sourceId}`); }} />
+      <BuildPanel source={source} auto={!!build} pageCount={pages.length} onDone={() => { if (build) history.replaceState(null, '', `#/source/${sourceId}`); }} />
 
       <details className="panel more-tools">
         <summary><strong>More tools</strong> <span className="muted small">read single pages, run the on-device generator step by step</span></summary>

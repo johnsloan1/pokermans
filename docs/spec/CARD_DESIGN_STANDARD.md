@@ -22,3 +22,15 @@ Electric #F3CF55 lightning; Fire #E77D4B flame; Water #74B6E3 droplet; Grass #89
 
 ## Rarity labels
 common = Painfully Common (●); uncommon = Mildly Uncommon (◆); rare = Surprisingly Rare (★); ultra_rare = Unnecessarily Rare (★★); legendary = Questionably Legendary (★★★); error = Manufacturing Mistake (?). A card may be rare regardless of its format. Suggested initial standard common, holo rare, illustration rare ultra_rare; future distributions can differ without changing renderer.
+
+## Full-art (illustration rare) text-safe zones
+
+The card text is drawn over full-art illustrations, so the art must leave room for it. Measured on the live card layout (portrait 63:88; reference canvas 1260×1760):
+
+| Band | Height (% from top) | On 1260×1760 | What the card draws there | What the art should put there |
+|---|---|---|---|---|
+| Header | 0–16% | y 0–282 | name, class, HP, type icon | background only (sky, wall, light, pattern). No face, eyes, hands or key action. |
+| Subject zone | 17–60% | y 300–1056 | nothing | the character: face, eyes, expression, hands, the funny or interesting part of the pose. Keep it inside x 100–1160 (8–92% width). |
+| Text band | 62–100% | y 1091–1760 | species line, attacks and effects, weakness/resistance/retreat, flavour text, footer | low-detail continuation (ground, body below the waist, cloak, smoke, pattern) that still reads under a dark translucent panel. Nothing important. |
+
+Cards with a lot of text push the text panel up to about 64% from the top; 62% leaves a margin. A full-bleed composition is still welcome (the overlay look stays): just frame the subject higher and smaller than in a standard card illustration. Existing full-art cards stay as they are for now; this applies to new and redone full-art illustrations.

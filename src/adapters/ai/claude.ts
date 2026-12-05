@@ -10,7 +10,7 @@ import type { QuestionMode } from '../../domain/study/types';
  * after the player agrees (settings.aiConsent[CLAUDE_WRITER_ID]).
  */
 export const CLAUDE_WRITER_ID = 'claude-writer';
-export const CLAUDE_PROMPT_VERSION = 'claude-writer-2';
+export const CLAUDE_PROMPT_VERSION = 'claude-writer-3';
 
 const MODES: QuestionMode[] = ['flashcard', 'mcq', 'tf', 'cloze', 'short'];
 
@@ -42,7 +42,8 @@ export function claudeWriter(api: Api): AiProvider {
         .filter((q) => srcOf.has(q.page) && MODES.includes(q.mode as QuestionMode))
         .map((q) => ({
           conceptKey: q.concept,
-          mode: q.mode as QuestionMode,
+          // Typed answers must be short enough to recall exactly; longer ones become self-marked flashcards.
+          mode: ((q.mode === 'short' || q.mode === 'cloze') && words(q.answer) > 3 ? 'flashcard' : q.mode) as QuestionMode,
           prompt: q.prompt,
           answer: q.mode === 'tf' ? q.answer.trim().toLowerCase() : q.answer,
           accepted: q.accepted.length ? q.accepted : undefined,
@@ -77,3 +78,5 @@ export function claudeFixer(api: Api): Fixer {
     return data;
   };
 }
+
+const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;

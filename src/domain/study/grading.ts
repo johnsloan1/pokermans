@@ -90,7 +90,31 @@ export function gradeDetail(q: Question, response: string, otherAnswers: string[
   if (outcome !== 'incorrect' || (q.mode !== 'short' && q.mode !== 'cloze') || q.answerRule) return { outcome, spelling: false };
   const variants = [q.answer, ...(q.accepted ?? [])];
   if (variants.some((v) => isTypoOf(response, v, otherAnswers))) return { outcome: 'correct', spelling: true };
+  // A few words ("Ishamael and Moridin"): the key words in any order, each with a typo allowed.
+  for (const v of variants) {
+    const m = keyWordsMatch(response, v, otherAnswers);
+    if (m) return { outcome: 'correct', spelling: m === 'typo' };
+  }
   return { outcome, spelling: false };
+}
+
+const LINK_WORDS = new Set(['and', 'or', 'the', 'a', 'an', 'of', 'in', 'on', 'to', '&']);
+const keyWords = (s: string) => normalizeAnswer(s).split(/[\s,/]+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter((w) => w && !LINK_WORDS.has(w));
+
+function keyWordsMatch(response: string, expected: string, others: string[]): false | 'exact' | 'typo' {
+  const want = keyWords(expected);
+  if (want.length < 2 || want.length > 4) return false;
+  const got = keyWords(response);
+  if (got.length !== want.length) return false;
+  let typo = false;
+  const left = [...got];
+  for (const w of want) {
+    let i = left.indexOf(w);
+    if (i < 0) { i = left.findIndex((g) => isTypoOf(g, w, others)); if (i >= 0) typo = true; }
+    if (i < 0) return false;
+    left.splice(i, 1);
+  }
+  return typo ? 'typo' : 'exact';
 }
 
 /**

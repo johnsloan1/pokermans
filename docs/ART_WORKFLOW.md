@@ -60,7 +60,7 @@ Matching never guesses between candidates. Recognised names:
 
 | Role | Shown in | Shape |
 |---|---|---|
-| `card_art` | every card face (binder, packs, shop, gallery, PokerDex) | 5:3, or 63:88 for full-art cards |
+| `card_art` | every card face (binder, packs, shop, gallery, PokerDex) | 5:3, or 63:88 for full-art cards: keep the subject in the 17–60% band, see “Full-art text-safe zones” in `spec/CARD_DESIGN_STANDARD.md` |
 | `card_back` (`SHARED-BACK`) | every unrevealed card | 63:88 |
 | `pack_art` | shop and pack opening. Each opened pack shows one of the six fronts (`wrapperAssetIds` in `src/content/config/packs.v1.json`); the front is decorative and never affects contents | 2:3 |
 | `master` | PokerDex creature page | 3:2 |

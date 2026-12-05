@@ -11,6 +11,9 @@ import type { CardDefinition } from '../../domain/catalog/types';
 import { HostLine } from '../../components/Host';
 import { Confirm, RpCoin } from '../../components/ui';
 import { CardFront } from '../../components/cards/CardFront';
+import { CardBack } from '../../components/cards/CardBack';
+import { RarityMark } from '../../components/cards/parts';
+import { CardArtCatalog } from '../../components/cards/TypeIcon';
 import { PackWrapper } from '../../components/cards/PackWrapper';
 
 export function Shop() {
@@ -77,13 +80,13 @@ export function Shop() {
 
       <section className="panel">
         <h2>Pick a specific card</h2>
-        <p className="muted small">A predictable alternative to packs: save up for exactly the card you want. Prices: standard {directPrice('standard')}, holo {directPrice('holo')}, illustration rare {directPrice('illustration_rare')} {currency.short}.</p>
+        <p className="muted small">A predictable alternative to packs: save up for exactly the card you want. Prices: standard {directPrice('standard')}, holo {directPrice('holo')}, illustration rare {directPrice('illustration_rare')} {currency.short}. Cards you don't have yet stay face down until they're yours.</p>
         <label htmlFor="shop-set">Set</label>
         <select id="shop-set" value={setFilter} onChange={(e) => setSetFilter(e.target.value)} style={{ maxWidth: 320 }}>{[...catalog.sets.values()].map((s) => <option key={s.setId} value={s.setId}>{s.title}</option>)}</select>
         <ul className="card-grid" style={{ marginTop: 12 }}>
           {cardsInSet(catalog, setFilter).filter((c) => eligibleCards(catalog, [c.setId], mode).includes(c)).map((c) => (
             <li key={c.cardId}>
-              <CardFront card={c} catalog={catalog} />
+              {data.owned.get(c.cardId) ? <CardFront card={c} catalog={catalog} /> : <HiddenCard card={c} />}
               <div className="row spread small" style={{ marginTop: 4 }}><span>{c.cardId}{data.owned.get(c.cardId) ? ` · own ${data.owned.get(c.cardId)!.quantity}` : ''}</span></div>
               <button className="btn" style={{ width: '100%' }} disabled={balance.balance < directPrice(c.format)} onClick={() => setBuyCard({ card: c, requestId: newRequestId('card') })}>{directPrice(c.format)} {currency.short}</button>
             </li>
@@ -110,5 +113,24 @@ export function Shop() {
         </Confirm>
       )}
     </div>
+  );
+}
+
+const FORMAT_LABEL: Record<string, string> = { standard: 'Standard', holo: 'Holo', illustration_rare: 'Illustration rare' };
+
+/** A card you don't own yet: face down, with only its name, rarity and kind showing. */
+function HiddenCard({ card }: { card: CardDefinition }) {
+  const { catalog } = useApp();
+  return (
+    <CardArtCatalog.Provider value={catalog}>
+      <div className="hidden-card" aria-label={`${card.name}, ${rarityInfo(card.rarity).label}, not revealed yet`}>
+        <CardBack catalog={catalog} />
+        <div className="hidden-card-label">
+          <strong>{card.name}</strong>
+          <span className="small"><RarityMark rarity={card.rarity} showLabel /></span>
+          <span className="small muted-light">{FORMAT_LABEL[card.format] ?? card.format}</span>
+        </div>
+      </div>
+    </CardArtCatalog.Provider>
   );
 }

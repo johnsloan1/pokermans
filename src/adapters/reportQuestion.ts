@@ -48,8 +48,9 @@ export async function reportQuestion(db: DB, questionId: string, reason: string,
 
   const w = reply.question;
   const ts = nowIso();
+  const typed = (w.mode === 'short' || w.mode === 'cloze') && w.answer.trim().split(/\s+/).length > 3;
   const nq: Question = {
-    id: `fix-${fnv1a(`${q.id}|${w.prompt}`)}`, unitId: q.unitId, conceptIds: q.conceptIds, mode: w.mode as QuestionMode, prompt: w.prompt,
+    id: `fix-${fnv1a(`${q.id}|${w.prompt}`)}`, unitId: q.unitId, conceptIds: q.conceptIds, mode: (typed ? 'flashcard' : w.mode) as QuestionMode, prompt: w.prompt,
     answer: w.mode === 'tf' ? w.answer.trim().toLowerCase() : w.answer, accepted: w.accepted.length ? w.accepted : undefined,
     choices: w.mode === 'mcq' ? w.choices : undefined, rationale: w.rationale || undefined, difficulty: ([1, 2, 3].includes(w.difficulty) ? w.difficulty : 1) as 1 | 2 | 3,
     sourceRefs: [{ sourceId: page.sourceId, pageId: page.id, excerpt: w.excerpt || undefined }], status: 'approved', revision: 1, supersedes: q.id,

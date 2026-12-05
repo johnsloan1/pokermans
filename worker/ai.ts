@@ -185,8 +185,8 @@ Rules:
   - "flashcard": a term or question on the front, a short answer on the back.
   - "mcq": four choices, exactly one correct; the answer must be copied exactly from the choices. Wrong choices must be plausible but clearly wrong according to the page.
   - "tf": a statement; the answer is "true" or "false". Make about half of them false by changing one detail.
-  - "cloze": a sentence from the material with the key word or phrase replaced by "____" (four underscores); the answer is the missing words.
-  - "short": a question whose answer is a word, name, number or short phrase. Put other acceptable spellings or forms in "accepted".
+  - "cloze": a sentence from the material with one key word or name replaced by "____" (four underscores); the answer is the missing word or name (one word if possible, never more than three).
+  - "short": a question whose answer is ONE word, a name or a number (never more than three words, never a phrase or sentence). The student types it, so it must be something they could recall exactly. Put other acceptable spellings, short forms and alternative names in "accepted". If the natural answer is longer, make it a flashcard instead.
 - Every question must make sense on its own, months later, without the pages in front of the student. Never refer to the document itself: no "question 11", "answer 4", "item 3", "the list above", "this section", "the guide", "the passage" or "according to the text". Ask about the subject, not about where something appears.
 - Many study guides have review questions, sometimes with an answer key or numbered answers. Use them as ideas: rewrite each one as a stand-alone question about the content, with its answer. If a review question has no answer in the pages, skip it. Never ask the student to recall the guide's own numbering or layout.
 - Write at the level of the material. Keep prompts short and clear. Never put the answer in the prompt.

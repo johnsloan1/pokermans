@@ -315,3 +315,30 @@ describe('no sample quizzes', () => {
     expect(await repo.removeDemoStudy(db)).toBe(0); // nothing left to remove
   });
 });
+
+describe('typed answers stay short', () => {
+  it("Claude's short-answer and fill-in questions with long answers become flashcards", async () => {
+    const fake = fakeClaude((body) => {
+      const id = String((body.messages as { content: string }[])[0].content).match(/<page id="([^"]+)"/)![1];
+      const base = { concept: 'c', accepted: [], choices: [], rationale: '', difficulty: 1, page: id, excerpt: '' };
+      return { summary: '', concepts: [], questions: [
+        { ...base, mode: 'short', prompt: 'Where do plants make sugar?', answer: 'chloroplasts' },
+        { ...base, mode: 'short', prompt: 'What does photosynthesis do?', answer: 'It turns light energy into chemical energy' },
+        { ...base, mode: 'cloze', prompt: 'Photosynthesis ____.', answer: 'turns light energy into chemical energy' },
+      ] };
+    });
+    const { player } = await setup({ ANTHROPIC_API_KEY: 'test-key', AI_FETCH: fake.fetch });
+    const out = await claudeWriter(player).generateDrafts({ unitName: 'U', scope: 'source_only', pages: [{ sourceId: 's', pageId: 'p1', index: 1, text: P1 }] });
+    expect(out.questions.map((x) => x.mode)).toEqual(['short', 'flashcard', 'flashcard']);
+    expect(JSON.stringify(fake.sent[0].system)).toContain('ONE word');
+  });
+
+  it('reports progress by stage for the progress screen', async () => {
+    const { db, src } = await localGuide([{ text: P1 }, { text: P2 }]);
+    const steps: string[] = [];
+    await buildStudyMaterial(db, src.id, { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader, onStep: (p) => steps.push(`${p.stage}:${p.done}/${p.total}`) });
+    expect(steps[0]).toBe('writing:0/2');
+    expect(steps).toContain('writing:2/2');
+    expect(steps[steps.length - 1]).toBe('finishing:0/1');
+  });
+});
