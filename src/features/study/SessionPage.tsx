@@ -4,8 +4,9 @@ import { navigate, href } from '../../app/router';
 import * as repo from '../../adapters/storage/repo';
 import { getPage } from '../../adapters/storage/queries';
 import { currentQuestionId, isFinished, progressOf } from '../../domain/study/session';
-import { grade, QUIZ_MODES } from '../../domain/study/grading';
-import type { Attempt, AttemptResult, Question, StudySession } from '../../domain/study/types';
+import { gradeDetail, QUIZ_MODES } from '../../domain/study/grading';
+import { asChoiceQuestion, siblingsFor } from '../../domain/study/choices';
+import type { Attempt, AttemptResult, Question, StudySession, Unit } from '../../domain/study/types';
 import type { LedgerEntry } from '../../domain/economy/rewards';
 import type { SourcePage } from '../../domain/sources/types';
 import { Modal } from '../../components/cards/CardInspect';
@@ -27,6 +28,8 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   const [last, setLast] = useState<{ attempt: Attempt; granted: LedgerEntry[]; correct: boolean | null } | null>(null);
   const [source, setSource] = useState<SourcePage | null>(null);
   const [busy, setBusy] = useState(false);
+  const [others, setOthers] = useState<Question[]>([]);
+  const [spelling, setSpelling] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Load (and reload after refresh): the session cursor is persisted, so this resumes exactly.
@@ -35,11 +38,21 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     if (!qid) { setQ(undefined); return; }
     setQ(undefined);
-    db.get('questions', qid).then((x) => {
-      setQ((x as Question) ?? null);
-      setPhase('answer'); setResponse(''); setHint(false); setLast(null);
+    (async () => {
+      const x = (await db.get('questions', qid)) as Question | undefined;
+      // Answers from the same subject: wrong choices for multiple choice, and known terms that aren't typos.
+      let sib: Question[] = [];
+      if (x) {
+        const units = (await db.getAll('units')) as Unit[];
+        const subj = units.find((u) => u.id === x.unitId)?.subjectId;
+        const unitIds = new Set(units.filter((u) => u.subjectId === subj).map((u) => u.id));
+        sib = siblingsFor(x, ((await db.getAll('questions')) as Question[]).filter((o) => unitIds.has(o.unitId)), units);
+      }
+      setOthers(sib);
+      setQ(x ? (session?.activity === 'choice' ? asChoiceQuestion(x, sib) ?? x : x) : null);
+      setPhase('answer'); setResponse(''); setHint(false); setLast(null); setSpelling(false);
       requestAnimationFrame(() => headingRef.current?.focus());
-    });
+    })();
   }, [db, qid, session?.cursor]); // cursor too: a re-queued item can repeat the same id
   // "Subject · Unit" label, so mixed rounds (Everything, exams) say where each question is from.
   useEffect(() => {
@@ -97,7 +110,8 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   const next = () => advanceAfter();
 
   async function submitQuiz() {
-    const g = grade(question, response);
+    const { outcome: g, spelling: typo } = gradeDetail(question, response, others.map((o) => o.answer));
+    setSpelling(typo);
     if (g === 'needs_self_check') { setPhase('selfcheck'); return; }
     const ok = g === 'correct';
     await record(ok ? 'correct' : 'incorrect', 'deterministic', !ok, ok);
@@ -122,7 +136,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   return (
     <div className="study-card">
       <div className="row spread">
-        <span className="small muted"><AssetImage catalog={catalog} assetId="SHARED-QUESTIONABALL" alt="" className="qball" eager fallback={null} />{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}{where && <span className="q-where">{where}</span>}</span>
+        <span className="small muted"><AssetImage catalog={catalog} assetId="SHARED-QUESTIONABALL" alt="" className="qball" eager fallback={null} />{session.activity === 'flashcards' ? 'Flashcards' : session.activity === 'quiz' ? 'Quiz' : session.activity === 'choice' ? 'Multiple choice' : 'Review'} · {prog.total === null ? `${prog.done} done (open-ended)` : `${prog.done + 1} of ${prog.total}`}{where && <span className="q-where">{where}</span>}</span>
         <div className="row gap">
           <button className="btn ghost" onClick={() => navigate('')}>Pause</button>
           <button className="btn" onClick={finish}>End session</button>
@@ -202,6 +216,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
           <div className="stack">
             <div className={`answer-box ${last.correct ? '' : 'wrong'}`}>
               <strong>{last.correct ? '✓ Correct' : last.attempt.result === 'dont_know' ? 'Here it is' : '✗ Not quite'}</strong>
+              {last.correct && spelling && <p className="small">Close enough! It's spelled <strong>{q.answer}</strong>.</p>}
               {!last.correct && <p>Correct answer: <strong>{q.answer}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{response}”)</> : null}</p>}
               {q.rationale && <p className="small">{q.rationale}</p>}
               {!last.correct && !settings.plainStudy && settings.hostChatter && <p className="small muted">{chickapuLine('incorrect', last.attempt.id.charCodeAt(3))}</p>}
@@ -216,7 +231,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         <div className="row gap small" style={{ borderTop: '1px solid #eee5cc', paddingTop: 8 }}>
           {phase === 'answer' && <button className="btn ghost" disabled={busy} onClick={async () => { await record('skipped', 'none', false, null); await advanceAfter(); }}>Skip</button>}
           {q.sourceRefs.length > 0 && <button className="btn ghost" onClick={showSource}>Show source</button>}
-          <button className="btn ghost" onClick={async () => { await db.put('questions', { ...q, status: 'flagged' }); toast('Flagged. It stays out of practice until you check it in the Library.'); }}>Flag question</button>
+          <button className="btn ghost" onClick={async () => { const stored = (await db.get('questions', q.id)) as Question | undefined; if (stored) await db.put('questions', { ...stored, status: 'flagged' }); toast('Flagged. It stays out of practice until you check it in the Library.'); }}>Flag question</button>
         </div>
       </section>
 

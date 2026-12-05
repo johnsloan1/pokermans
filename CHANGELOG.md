@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 — 2026-12-05
+
+### Added
+- **Multiple choice** as a study activity (next to Flashcards, Quiz and Adaptive review). It uses questions written as multiple choice, and turns flashcards, short-answer and fill-in-the-blank questions with short answers into four choices. The wrong choices are answers from other questions in the same unit (or, if the unit is small, the same subject), so they all come from your own material. The same question always shows the same choices.
+- **Forgiving spelling** in typed answers (fill-in-the-blank and short answer). Small typing mistakes count as correct, with "Close enough! It's spelled …". Short words (4 letters or fewer) must be exact. Answers with numbers are never fuzzy. A response that is (or is closer to) another answer from the same subject, like "meiosis" for "mitosis", is not treated as a typo. The first letter must match.
+- 6 tests (`tests/choices.test.ts`; 144 total).
+
 ## 0.7.0 — 2026-12-05
 
 ### Added

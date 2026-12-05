@@ -132,9 +132,10 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
           <div className="choice-list">
             <label><input type="radio" name="act" checked={activity === 'flashcards'} onChange={() => setActivity('flashcards')} /><span>Flashcards</span></label>
             <label><input type="radio" name="act" checked={activity === 'quiz'} onChange={() => setActivity('quiz')} /><span><AssetImage catalog={catalog} assetId="UI-ICON-NAV-QUIZ" alt="" className="choice-ico" eager fallback={null} />Quiz</span></label>
+            <label><input type="radio" name="act" checked={activity === 'choice'} onChange={() => setActivity('choice')} /><span>Multiple choice</span></label>
             <label><input type="radio" name="act" checked={activity === 'review'} onChange={() => setActivity('review')} /><span>Adaptive review</span></label>
           </div>
-          <p className="muted small">{activity === 'flashcards' ? 'Recall, reveal, rate yourself.' : activity === 'quiz' ? 'Multiple choice, true/false, fill-in and short answer, graded automatically.' : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>
+          <p className="muted small">{activity === 'flashcards' ? 'Recall, reveal, rate yourself.' : activity === 'quiz' ? 'Multiple choice, true/false, fill-in and short answer, graded automatically.' : activity === 'choice' ? 'Pick the right answer from four. Cards and fill-ins with short answers become multiple choice too, with wrong choices taken from your own material.' : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>
         </fieldset>
         <fieldset>
           <legend>Length</legend>

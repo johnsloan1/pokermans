@@ -2,6 +2,7 @@ import type { Activity, Question, ReviewState, SessionSelection, StudySession, S
 import { QUIZ_MODES } from './grading';
 import { isDue } from './scheduler';
 import { examStudyUnits, interleaveBySubject } from './exams';
+import { canBeChoice, siblingsFor } from './choices';
 
 export interface PoolInput {
   questions: Question[];
@@ -17,6 +18,7 @@ export function selectPool(sel: SessionSelection, activity: Activity, input: Poo
   const activeUnits = new Set(input.units.filter((u) => !u.archived).map((u) => u.id));
   let qs = input.questions.filter((q) => q.status === 'approved' && activeUnits.has(q.unitId));
   if (activity === 'quiz') qs = qs.filter((q) => QUIZ_MODES.has(q.mode));
+  if (activity === 'choice') { const approved = qs; qs = qs.filter((q) => canBeChoice(q, siblingsFor(q, approved, input.units))); }
   switch (sel.kind) {
     case 'units': { const s = new Set(sel.unitIds ?? []); qs = qs.filter((q) => s.has(q.unitId)); break; }
     case 'subject': {

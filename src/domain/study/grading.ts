@@ -41,6 +41,58 @@ export function gradeNumeric(rule: { value: number; tolerance: number; unit?: st
   return Math.abs(n - rule.value) <= rule.tolerance ? 'correct' : 'incorrect';
 }
 
+/** Typing mistakes (letters added, missed, swapped or wrong) between two strings. */
+export function typoDistance(a: string, b: string): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/** How many typing mistakes an answer of this length forgives: none for short words, more for long ones. */
+export function typoAllowance(answer: string): number {
+  const n = answer.replace(/[\s'-]/g, '').length;
+  return n <= 4 ? 0 : n <= 8 ? 1 : n <= 14 ? 2 : 3;
+}
+
+/**
+ * Is the response a misspelling of the expected answer? Never for answers with
+ * numbers, and never when the response is (or is closer to) another answer from the
+ * same material: "meiosis" is a different word from "mitosis", not a typo.
+ */
+export function isTypoOf(response: string, expected: string, otherAnswers: string[] = []): boolean {
+  const r = normalizeAnswer(response).replace(/[^\p{L}\p{N}' -]/gu, '');
+  const e = normalizeAnswer(expected).replace(/[^\p{L}\p{N}' -]/gu, '');
+  if (!r || !e || /\d/.test(e)) return false;
+  if (r === e) return true;
+  if (r[0] !== e[0]) return false; // first letters are almost always right
+  const dist = typoDistance(r, e);
+  if (dist > typoAllowance(e)) return false;
+  for (const o of otherAnswers) {
+    const n = normalizeAnswer(o);
+    if (!n || n === e) continue;
+    if (n === r || typoDistance(r, n) < dist) return false;
+  }
+  return true;
+}
+
+export interface GradeDetail { outcome: GradeOutcome; /** Right, but misspelled. */ spelling: boolean }
+
+/** Like grade(), but forgives small spelling mistakes in typed answers and says when it did. */
+export function gradeDetail(q: Question, response: string, otherAnswers: string[] = []): GradeDetail {
+  const outcome = grade(q, response);
+  if (outcome !== 'incorrect' || (q.mode !== 'short' && q.mode !== 'cloze') || q.answerRule) return { outcome, spelling: false };
+  const variants = [q.answer, ...(q.accepted ?? [])];
+  if (variants.some((v) => isTypoOf(response, v, otherAnswers))) return { outcome: 'correct', spelling: true };
+  return { outcome, spelling: false };
+}
+
 /**
  * Deterministic grading for simple answers. Short answers are compared after
  * normalisation against the answer and accepted variants. Long expected answers
