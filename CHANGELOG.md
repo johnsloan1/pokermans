@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.3 — 2026-12-05
+
+### Added
+- Collection Archive background on the Binder and gallery.
+- Illustrated nav icons for every nav item: Scan / Import, Library / Lab, Binder, PokerDex, Progress, Challenges and Settings join Headquarters, Study and Packs & Shop. The same icons now replace the text symbols on the Headquarters shortcut buttons.
+- Quiz icon on the Study setup's Quiz choice.
+- 9 manifest rows in `ASSET_MANIFEST.supplement.csv` (162 asset rows in total).
+
+### Changed
+- Packs & Shop icon re-delivered (revision 2): the gap inside the bag handle is now transparent.
+
 ## 0.4.2 — 2026-12-05
 
 ### Added

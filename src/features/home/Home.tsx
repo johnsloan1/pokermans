@@ -3,9 +3,16 @@ import { href } from '../../app/router';
 import { loadStudy, loadPacks, activeSessions } from '../../adapters/storage/queries';
 import { HostLine, linesFor, Portrait } from '../../components/Host';
 import { isDue } from '../../domain/study/scheduler';
+import { AssetImage } from '../../components/art';
+import type { Catalog } from '../../domain/catalog/types';
+
+/** Button icon: the nav art if approved, else the text symbol. */
+function Ico({ catalog, art, ico }: { catalog: Catalog; art: string; ico: string }) {
+  return <AssetImage catalog={catalog} assetId={art} alt="" className="btn-ico" eager fallback={<span aria-hidden="true">{ico}</span>} />;
+}
 
 export function Home() {
-  const { settings, updateSettings, balance, currency } = useApp();
+  const { settings, updateSettings, balance, currency, catalog } = useApp();
   const data = useData(async (db) => ({ study: await loadStudy(db), packs: await loadPacks(db), active: await activeSessions(db) }));
   if (!data) return null;
   const { study, packs, active } = data;
@@ -37,8 +44,8 @@ export function Home() {
       <div className="grid-2">
         <section className="panel stack">
           <h2>Study something</h2>
-          <a className="btn primary big" href={href('import')}>⇪ Scan or import pages</a>
-          <a className="btn big" href={href('study')}>✎ Choose what to study</a>
+          <a className="btn primary big" href={href('import')}><Ico catalog={catalog} art="UI-ICON-NAV-IMPORT" ico="⇪" /> Scan or import pages</a>
+          <a className="btn big" href={href('study')}><Ico catalog={catalog} art="UI-ICON-NAV-STUDY" ico="✎" /> Choose what to study</a>
           {active.length > 0 && (
             <div>
               <h3>Continue where you left off</h3>
@@ -56,9 +63,9 @@ export function Home() {
         <section className="panel stack">
           <h2>Collection</h2>
           {!settings.hideRewards && <p><span className="stat">{balance.balance}</span> <span className="stat-label">{currency.label} to spend · {balance.totalEarned} earned in total</span></p>}
-          {unopened.length > 0 ? <a className="btn" href={href(`pack/${unopened[0].id}`)}>◈ Open a pack ({unopened.length} unopened)</a> : <a className="btn" href={href('shop')}>◈ Visit the shop</a>}
-          <a className="btn" href={href('binder')}>❏ Binder</a>
-          <a className="btn" href={href('pokerdex')}>◉ PokerDex</a>
+          {unopened.length > 0 ? <a className="btn" href={href(`pack/${unopened[0].id}`)}><Ico catalog={catalog} art="UI-ICON-NAV-SHOP" ico="◈" /> Open a pack ({unopened.length} unopened)</a> : <a className="btn" href={href('shop')}><Ico catalog={catalog} art="UI-ICON-NAV-SHOP" ico="◈" /> Visit the shop</a>}
+          <a className="btn" href={href('binder')}><Ico catalog={catalog} art="UI-ICON-NAV-COLLECTION" ico="❏" /> Binder</a>
+          <a className="btn" href={href('pokerdex')}><Ico catalog={catalog} art="UI-ICON-NAV-POKERDEX" ico="◉" /> PokerDex</a>
         </section>
       </div>
 

@@ -6,11 +6,12 @@ import * as repo from '../../adapters/storage/repo';
 import { selectPool, orderPool } from '../../domain/study/session';
 import type { Activity, SessionSelection } from '../../domain/study/types';
 import { HostLine } from '../../components/Host';
+import { AssetImage } from '../../components/art';
 
 const LENGTHS = [5, 10, 20] as const;
 
 export function StudySetup({ query }: { query: URLSearchParams }) {
-  const { db, settings } = useApp();
+  const { db, settings, catalog } = useApp();
   const data = useData(loadStudy);
   const [kind, setKind] = useState<SessionSelection['kind']>((query.get('kind') as SessionSelection['kind']) || 'all');
   const [unitIds, setUnitIds] = useState<string[]>(query.get('unit') ? [query.get('unit')!] : []);
@@ -63,7 +64,7 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
           <legend>Activity</legend>
           <div className="choice-list">
             <label><input type="radio" name="act" checked={activity === 'flashcards'} onChange={() => setActivity('flashcards')} /><span>Flashcards</span></label>
-            <label><input type="radio" name="act" checked={activity === 'quiz'} onChange={() => setActivity('quiz')} /><span>Quiz</span></label>
+            <label><input type="radio" name="act" checked={activity === 'quiz'} onChange={() => setActivity('quiz')} /><span><AssetImage catalog={catalog} assetId="UI-ICON-NAV-QUIZ" alt="" className="choice-ico" eager fallback={null} />Quiz</span></label>
             <label><input type="radio" name="act" checked={activity === 'review'} onChange={() => setActivity('review')} /><span>Adaptive review</span></label>
           </div>
           <p className="muted small">{activity === 'flashcards' ? 'Recall, reveal, rate yourself.' : activity === 'quiz' ? 'Multiple choice, true/false, fill-in and short answer, graded automatically.' : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>

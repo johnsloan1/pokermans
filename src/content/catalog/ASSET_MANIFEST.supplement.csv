@@ -14,5 +14,14 @@ ENV-CARD-EMPORIUM,environment,assets/environments/card_emporium.jpg,16:9,1920,10
 ENV-PACK-OPENING,environment,assets/environments/pack_opening.jpg,16:9,1920,1080,,,approved,1,,"Pack-opening stage background (pack reveal). Added by the build from the art session's delivery; no characters, UI or text."
 UI-ICON-RESEARCH-POINTS,ui_icon,assets/ui/icons/research_points.png,1:1,512,512,,,approved,1,,"Research Points coin, shown beside point amounts. Added by the build; shipped at 128 px (shown at about 1.2em)."
 UI-ICON-NAV-HOME,ui_icon,assets/ui/icons/nav_home.png,1:1,512,512,,,approved,1,,Navigation icon for Headquarters. Added by the build; shipped at 128 px.
-UI-ICON-NAV-SHOP,ui_icon,assets/ui/icons/nav_shop.png,1:1,512,512,,,approved,1,,Navigation icon for Packs & Shop. Added by the build; shipped at 128 px.
+UI-ICON-NAV-SHOP,ui_icon,assets/ui/icons/nav_shop.png,1:1,512,512,,,approved,2,,Navigation icon for Packs & Shop. Added by the build; shipped at 128 px.
 UI-ICON-NAV-STUDY,ui_icon,assets/ui/icons/nav_study.png,1:1,512,512,,,approved,1,,Navigation icon for Study. Added by the build; shipped at 128 px.
+ENV-COLLECTION_ARCHIVE,environment,assets/environments/collection_archive.jpg,16:9,1920,1080,,,approved,1,,"Collection Archive background (binder & gallery). Added by the build from the art session's delivery; no characters, UI or text."
+UI-ICON-NAV-IMPORT,ui_icon,assets/ui/icons/nav_import.png,1:1,512,512,,,approved,1,,Navigation icon for Scan / Import. Added by the build; shipped at 128 px.
+UI-ICON-NAV-COLLECTION,ui_icon,assets/ui/icons/nav_collection.png,1:1,512,512,,,approved,1,,Navigation icon for Binder. Added by the build; shipped at 128 px.
+UI-ICON-NAV-LIBRARY,ui_icon,assets/ui/icons/nav_library.png,1:1,512,512,,,approved,1,,Navigation icon for Library / Lab. Added by the build; shipped at 128 px.
+UI-ICON-NAV-POKERDEX,ui_icon,assets/ui/icons/nav_pokerdex.png,1:1,512,512,,,approved,1,,Navigation icon for PokerDex. Added by the build; shipped at 128 px.
+UI-ICON-NAV-PROGRESS,ui_icon,assets/ui/icons/nav_progress.png,1:1,512,512,,,approved,1,,Navigation icon for Progress. Added by the build; shipped at 128 px.
+UI-ICON-NAV-CHALLENGES,ui_icon,assets/ui/icons/nav_challenges.png,1:1,512,512,,,approved,1,,Navigation icon for Challenges. Added by the build; shipped at 128 px.
+UI-ICON-NAV-SETTINGS,ui_icon,assets/ui/icons/nav_settings.png,1:1,512,512,,,approved,1,,Navigation icon for Settings. Added by the build; shipped at 128 px.
+UI-ICON-NAV-QUIZ,ui_icon,assets/ui/icons/nav_quiz.png,1:1,512,512,,,approved,1,,Quiz icon on the Study setup's Quiz choice. Added by the build; shipped at 128 px.

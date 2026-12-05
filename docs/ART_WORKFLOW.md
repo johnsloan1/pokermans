@@ -68,8 +68,8 @@ Matching never guesses between candidates. Recognised names:
 | `portrait` | host speech panels | 1:1 |
 | `logo` (`SHARED-LOGO`) | app header (replaces the text wordmark) | flexible |
 | `icon` (`SHARED-QUESTIONABALL`) | beside the question counter in study sessions; the browser tab icon and iPhone home-screen icon are made from it (`public/icons/`, regenerate by hand if the ball changes) | 1:1 |
-| `ui_icon` (`UI-ICON-*`) | `UI-ICON-RESEARCH-POINTS`: coin beside point amounts (sidebar, top bar, shop, study rewards). `UI-ICON-NAV-HOME/STUDY/SHOP`: nav icons for Headquarters, Study, Packs & Shop (sidebar, phone tab bar, More menu); other nav items keep their text symbols until icons exist. Shipped at 128 px | 1:1 |
-| `environment` (`ENV-*`) | full-window background behind the page, under a cream wash: Trainer HQ on Headquarters; Research Lab on library, import, sources, PokerDex; Training Grounds on study, sessions, results, progress, challenges; Card Emporium on Packs & Shop; Pack Opening stage (lighter wash) on pack reveal. Binder and gallery have none until the Collection Archive arrives. Hidden in high-contrast mode and, with Plain study on, on study screens | 16:9 |
+| `ui_icon` (`UI-ICON-*`) | `UI-ICON-RESEARCH-POINTS`: coin beside point amounts (sidebar, top bar, shop, study rewards). `UI-ICON-NAV-*`: one icon per nav item (sidebar, phone tab bar, More menu), also on the Headquarters shortcut buttons. `UI-ICON-NAV-QUIZ`: on the Study setup's Quiz choice. A missing icon falls back to the item's text symbol. Shipped at 128 px | 1:1 |
+| `environment` (`ENV-*`) | full-window background behind the page, under a cream wash: Trainer HQ on Headquarters; Research Lab on library, import, sources, PokerDex; Training Grounds on study, sessions, results, progress, challenges; Card Emporium on Packs & Shop; Pack Opening stage (lighter wash) on pack reveal; Collection Archive on Binder and gallery. Hidden in high-contrast mode and, with Plain study on, on study screens | 16:9 |
 
 Cards keep live text, stats and frames: art is never baked with text (CARD_DESIGN_STANDARD). Foil is a CSS overlay.
 

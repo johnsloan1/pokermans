@@ -34,6 +34,7 @@ const SCENES: Record<string, string> = {
   '': 'ENV-TRAINER-HQ',
   library: 'ENV-RESEARCH-LAB', source: 'ENV-RESEARCH-LAB', review: 'ENV-RESEARCH-LAB', import: 'ENV-RESEARCH-LAB', pokerdex: 'ENV-RESEARCH-LAB', content: 'ENV-RESEARCH-LAB',
   shop: 'ENV-CARD-EMPORIUM', pack: 'ENV-PACK-OPENING',
+  binder: 'ENV-COLLECTION_ARCHIVE', gallery: 'ENV-COLLECTION_ARCHIVE',
   study: 'ENV-TRAINING-GROUNDS', session: 'ENV-TRAINING-GROUNDS', results: 'ENV-TRAINING-GROUNDS', challenges: 'ENV-TRAINING-GROUNDS', progress: 'ENV-TRAINING-GROUNDS',
 };
 const STUDY_AREAS = new Set(['study', 'session', 'results']);
@@ -84,15 +85,15 @@ function NavIcon({ catalog, art, ico }: { catalog: Catalog; art?: string; ico: s
 
 const NAV: { to: string; label: string; ico: string; art?: string; prominent?: boolean; match: string[] }[] = [
   { to: '', label: 'Headquarters', ico: '⌂', art: 'UI-ICON-NAV-HOME', match: [''] },
-  { to: 'import', label: 'Scan / Import', ico: '⇪', prominent: true, match: ['import'] },
+  { to: 'import', label: 'Scan / Import', ico: '⇪', art: 'UI-ICON-NAV-IMPORT', prominent: true, match: ['import'] },
   { to: 'study', label: 'Study', ico: '✎', art: 'UI-ICON-NAV-STUDY', prominent: true, match: ['study', 'session', 'results'] },
-  { to: 'library', label: 'Library / Lab', ico: '▤', match: ['library', 'source', 'review'] },
+  { to: 'library', label: 'Library / Lab', ico: '▤', art: 'UI-ICON-NAV-LIBRARY', match: ['library', 'source', 'review'] },
   { to: 'shop', label: 'Packs & Shop', ico: '◈', art: 'UI-ICON-NAV-SHOP', match: ['shop', 'pack'] },
-  { to: 'binder', label: 'Binder', ico: '❏', match: ['binder', 'gallery'] },
-  { to: 'pokerdex', label: 'PokerDex', ico: '◉', match: ['pokerdex'] },
-  { to: 'progress', label: 'Progress', ico: '↗', match: ['progress'] },
-  { to: 'challenges', label: 'Challenges', ico: '⚑', match: ['challenges'] },
-  { to: 'settings', label: 'Settings', ico: '⚙', match: ['settings', 'content'] },
+  { to: 'binder', label: 'Binder', ico: '❏', art: 'UI-ICON-NAV-COLLECTION', match: ['binder', 'gallery'] },
+  { to: 'pokerdex', label: 'PokerDex', ico: '◉', art: 'UI-ICON-NAV-POKERDEX', match: ['pokerdex'] },
+  { to: 'progress', label: 'Progress', ico: '↗', art: 'UI-ICON-NAV-PROGRESS', match: ['progress'] },
+  { to: 'challenges', label: 'Challenges', ico: '⚑', art: 'UI-ICON-NAV-CHALLENGES', match: ['challenges'] },
+  { to: 'settings', label: 'Settings', ico: '⚙', art: 'UI-ICON-NAV-SETTINGS', match: ['settings', 'content'] },
 ];
 const MOBILE_MAIN = ['', 'study', 'import', 'binder'];
 

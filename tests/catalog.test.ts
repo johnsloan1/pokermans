@@ -33,8 +33,8 @@ describe('base catalog', () => {
   });
   it('resolves every card art asset through the manifest', () => {
     for (const c of catalog.cards.values()) expect(catalog.assets.get(c.artAssetId!), c.cardId).toBeTruthy();
-    // 136 supplied rows + 8 host portraits, 5 environment backgrounds and 4 UI icons added in ASSET_MANIFEST.supplement.csv
-    expect(catalog.assets.size).toBe(153);
+    // 136 supplied rows + 8 host portraits, 6 environment backgrounds and 12 UI icons added in ASSET_MANIFEST.supplement.csv
+    expect(catalog.assets.size).toBe(162);
     expect([...catalog.assets.values()].filter((a) => a.role === 'portrait')).toHaveLength(8);
   });
   it('orders by collector number, not array index', () => {
