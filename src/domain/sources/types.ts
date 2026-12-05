@@ -13,6 +13,8 @@ export interface Source {
   teacher?: string;
   note?: string;
   demo?: boolean;
+  /** Bumped by "Start over": the next question run is a fresh one. */
+  round?: number;
   createdAt: string;
   updatedAt: string;
 }

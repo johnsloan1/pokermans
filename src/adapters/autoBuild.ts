@@ -1,6 +1,7 @@
 import type { DB } from './storage/db';
 import type { AiProvider } from './ai/provider';
 import type { Question } from '../domain/study/types';
+import type { Source } from '../domain/sources/types';
 import { approveDrafts, pagesOf, runIngestion, setPageReadText } from './ingest';
 import { nowIso } from './storage/db';
 
@@ -65,7 +66,9 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
 
   // 2. Write questions.
   say('Writing questions…');
-  const job = await runIngestion(db, o.writer, sourceId, o.promptVersion, { signal: o.signal, onProgress: (_j, m) => say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m) });
+  const source = (await db.get('sources', sourceId)) as Source;
+  const version = source.round ? `${o.promptVersion}#r${source.round}` : o.promptVersion;
+  const job = await runIngestion(db, o.writer, sourceId, version, { signal: o.signal, onProgress: (_j, m) => say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m) });
   notes.push(...job.errors.filter((e) => !notes.includes(e)));
   const cancelled = job.stage === 'cancelled';
 
@@ -75,18 +78,12 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
   const ok = fresh.filter((q) => q.status === 'draft');
   if (!o.reviewFirst && ok.length) await approveDrafts(db, ok.map((q) => q.id));
 
-  // 4. New questions replace earlier on-device (not AI) ones from this source.
+  // 4. This run's questions replace earlier generated ones from this source: on-device
+  // (not AI) ones always, earlier Claude ones when this run is Claude too.
   // Only untouched ones (never edited) are archived; edited ones and practice history stay.
   let replaced = 0;
-  if (fresh.length) {
-    const all = (await db.getAll('questions')) as Question[];
-    const old = all.filter((q) => q.origin.kind === 'mock-ai' && q.origin.jobId !== job.id && q.revision === 1 && q.status !== 'archived' && q.sourceRefs.some((r) => r.sourceId === sourceId));
-    if (old.length) {
-      const tx = db.transaction('questions', 'readwrite');
-      for (const q of old) await tx.store.put({ ...q, status: 'archived', updatedAt: nowIso() });
-      await tx.done;
-      replaced = old.length;
-    }
+  if (job.draftIds.length) {
+    replaced = await archiveGenerated(db, sourceId, (q) => q.origin.jobId !== job.id && (q.origin.kind === 'mock-ai' || o.writer.capabilities.isRealAi));
   }
   const pages = await pagesOf(db, sourceId);
   return {
@@ -98,4 +95,34 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
     notes,
     cancelled,
   };
+}
+
+const generated = (q: Question) => (q.origin.kind === 'mock-ai' || q.origin.kind === 'ai') && q.revision === 1 && q.status !== 'archived';
+
+async function archiveGenerated(db: DB, sourceId: string, also: (q: Question) => boolean): Promise<number> {
+  const all = (await db.getAll('questions')) as Question[];
+  const old = all.filter((q) => generated(q) && q.sourceRefs.some((r) => r.sourceId === sourceId) && also(q));
+  if (!old.length) return 0;
+  const tx = db.transaction('questions', 'readwrite');
+  for (const q of old) await tx.store.put({ ...q, status: 'archived', updatedAt: nowIso() });
+  await tx.done;
+  return old.length;
+}
+
+/** Generated questions from this source that would be removed by startOver. */
+export async function countGenerated(db: DB, sourceId: string): Promise<number> {
+  const all = (await db.getAll('questions')) as Question[];
+  return all.filter((q) => generated(q) && q.sourceRefs.some((r) => r.sourceId === sourceId)).length;
+}
+
+/**
+ * "Start over": archive every generated question from this source that was never
+ * edited (drafts, approved and reported ones), and make the next run a fresh one.
+ * Questions the player edited or wrote, and practice history, are kept.
+ */
+export async function startOver(db: DB, sourceId: string): Promise<number> {
+  const n = await archiveGenerated(db, sourceId, () => true);
+  const s = (await db.get('sources', sourceId)) as Source;
+  await db.put('sources', { ...s, round: (s.round ?? 0) + 1, updatedAt: nowIso() });
+  return n;
 }

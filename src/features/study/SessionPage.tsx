@@ -125,6 +125,10 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
     setSession({ ...s });
   }
 
+  async function advanceAfterReport() {
+    if (phase === 'answer') { await record('skipped', 'none', false, null); await advanceAfter(); }
+  }
+
   async function showSource() {
     const ref = question.sourceRefs[0];
     if (ref) setSource((await getPage(db, ref.pageId)) ?? null);
@@ -231,7 +235,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         <div className="row gap small" style={{ borderTop: '1px solid #eee5cc', paddingTop: 8 }}>
           {phase === 'answer' && <button className="btn ghost" disabled={busy} onClick={async () => { await record('skipped', 'none', false, null); await advanceAfter(); }}>Skip</button>}
           {q.sourceRefs.length > 0 && <button className="btn ghost" onClick={showSource}>Show source</button>}
-          <button className="btn ghost" onClick={async () => { const stored = (await db.get('questions', q.id)) as Question | undefined; if (stored) await db.put('questions', { ...stored, status: 'flagged' }); toast('Flagged. It stays out of practice until you check it in the Library.'); }}>Flag question</button>
+          <button className="btn ghost" onClick={async () => { const stored = (await db.get('questions', q.id)) as Question | undefined; if (stored) await db.put('questions', { ...stored, status: 'flagged' }); toast('Reported. It’s out of practice now. You can fix or discard it in Review drafts.'); advanceAfterReport(); }} title="Take this question out of practice">Report question</button>
         </div>
       </section>
 

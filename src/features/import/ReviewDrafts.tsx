@@ -31,6 +31,7 @@ export function ReviewDrafts({ unitId }: { unitId: string }) {
       {drafts.length === 0 ? <p className="panel">Nothing to review. <a href={href(`library/unit/${unitId}`)}>Back to the unit</a></p> : (
         <>
           <div className="row gap" style={{ marginBottom: 12 }}>
+            {drafts.some((q) => q.origin.kind === 'mock-ai') && <button className="btn danger" onClick={async () => { const ids = drafts.filter((q) => q.origin.kind === 'mock-ai'); const tx = db.transaction('questions', 'readwrite'); for (const q of ids) await tx.store.put({ ...q, status: 'archived', updatedAt: nowIso() }); await tx.done; refresh(); toast(`Discarded ${ids.length} on-device draft(s)`); }}>Discard all {drafts.filter((q) => q.origin.kind === 'mock-ai').length} on-device drafts</button>}
             <button className="btn" disabled={!high.length} onClick={async () => { await approveDrafts(db, high.map((q) => q.id)); refresh(); toast(`Approved ${high.length} high-confidence draft(s)`); }}>Approve {high.length} high-confidence draft(s)</button>
             <span className="muted small">Optional shortcut. You decide.</span>
           </div>
@@ -38,7 +39,7 @@ export function ReviewDrafts({ unitId }: { unitId: string }) {
             {drafts.map((q) => (
               <li key={q.id} className="panel panel-tight">
                 <div className="row spread">
-                  <span><span className={`chip ${q.status === 'flagged' ? 'warn' : 'draft'}`}>{q.status}</span> <span className="chip">{q.mode}</span> <span className="muted small">confidence {Math.round((q.origin.confidence ?? 0) * 100)}%</span></span>
+                  <span><span className={`chip ${q.status === 'flagged' ? 'warn' : 'draft'}`}>{q.status}</span> <span className="chip">{q.mode}</span> <span className={`chip ${q.origin.kind === 'ai' ? 'ok' : 'mock'}`}>{q.origin.kind === 'ai' ? 'Claude' : q.origin.kind === 'mock-ai' ? 'on-device, not AI' : q.origin.kind}</span> {q.status === 'flagged' && q.hint?.startsWith('Flagged automatically') ? null : q.status === 'flagged' ? <span className="muted small">reported by you</span> : null}</span>
                   {q.sourceRefs[0] && <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>Show source</a>}
                 </div>
                 <p><strong>{q.prompt}</strong></p>

@@ -5,7 +5,7 @@ import { browserApi } from '../../adapters/sync/api';
 import { claudeStatus, readWithClaude, CLAUDE_READER_ID, type ClaudeStatus } from '../../adapters/ocr/claude';
 import { claudeWriter, CLAUDE_PROMPT_VERSION, CLAUDE_WRITER_ID } from '../../adapters/ai/claude';
 import { mockProvider, MOCK_PROMPT_VERSION } from '../../adapters/ai/mock';
-import { buildStudyMaterial, type BuildResult, type PageReader } from '../../adapters/autoBuild';
+import { buildStudyMaterial, countGenerated, startOver, type BuildResult, type PageReader } from '../../adapters/autoBuild';
 import { Confirm } from '../../components/ui';
 import type { Source } from '../../domain/sources/types';
 
@@ -38,6 +38,7 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<(BuildResult & { writer: Writer }) | null>(null);
   const [askConsent, setAskConsent] = useState(false);
+  const [askRestart, setAskRestart] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
   const started = useRef(false);
 
@@ -108,7 +109,10 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
             </div>
           </fieldset>
           <label className="row gap small" style={{ fontWeight: 500 }}><input type="checkbox" checked={reviewFirst} onChange={(e) => setReviewFirst(e.target.checked)} /> Let me look over the questions before they count</label>
-          <div className="row gap"><button className="btn primary big" disabled={!writer} onClick={start}>Make study material</button></div>
+          <div className="row gap">
+            <button className="btn primary big" disabled={!writer} onClick={start}>Make study material</button>
+            <button className="btn" onClick={async () => setAskRestart(await countGenerated(db, source.id))}>Start over…</button>
+          </div>
         </>
       )}
       {busy && (
@@ -133,6 +137,19 @@ export function BuildPanel({ source, auto, onDone }: { source: Source; auto: boo
         </div>
       )}
 
+      {askRestart !== null && (
+        <Confirm title="Start over with this guide?" confirmLabel={`Remove ${askRestart} and make new ones`} danger onClose={() => setAskRestart(null)} onConfirm={async () => {
+          await startOver(db, source.id);
+          setAskRestart(null);
+          refresh();
+          if (writer === 'claude' && !consented) { setAskConsent(true); return; }
+          setResult(null);
+          void run(writer ?? "device");
+        }}>
+          <p>This removes the <strong>{askRestart}</strong> question{askRestart === 1 ? '' : 's'} made automatically from this guide (drafts, ready ones and reported ones), then makes a fresh set with {writer === 'claude' ? 'Claude' : 'the on-device generator (not AI)'}.</p>
+          <p className="small">Questions you edited or wrote yourself stay, and so does your practice history. Removed questions are archived, not erased.</p>
+        </Confirm>
+      )}
       {askConsent && (
         <Confirm title="Use Claude for your study guide?" confirmLabel="Agree and make questions" onClose={() => { setAskConsent(false); setWriter('device'); }} onConfirm={async () => {
           const now = new Date().toISOString();

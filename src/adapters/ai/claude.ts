@@ -10,7 +10,7 @@ import type { QuestionMode } from '../../domain/study/types';
  * after the player agrees (settings.aiConsent[CLAUDE_WRITER_ID]).
  */
 export const CLAUDE_WRITER_ID = 'claude-writer';
-export const CLAUDE_PROMPT_VERSION = 'claude-writer-1';
+export const CLAUDE_PROMPT_VERSION = 'claude-writer-2';
 
 const MODES: QuestionMode[] = ['flashcard', 'mcq', 'tf', 'cloze', 'short'];
 

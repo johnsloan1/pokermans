@@ -7,7 +7,7 @@ import type { Env } from '../worker/index';
 import { openPokerDb } from '../src/adapters/storage/db';
 import * as repo from '../src/adapters/storage/repo';
 import { createSource, pagesOf } from '../src/adapters/ingest';
-import { buildStudyMaterial, type PageReader } from '../src/adapters/autoBuild';
+import { buildStudyMaterial, countGenerated, startOver, type PageReader } from '../src/adapters/autoBuild';
 import { claudeWriter, CLAUDE_PROMPT_VERSION, CLAUDE_WRITER_ID } from '../src/adapters/ai/claude';
 import { mockProvider, MOCK_PROMPT_VERSION } from '../src/adapters/ai/mock';
 import type { Question } from '../src/domain/study/types';
@@ -203,3 +203,38 @@ describe('on-device generator on a study guide', () => {
   });
 });
 const noReader: PageReader = async () => { throw new Error('should not read'); };
+
+describe('starting over', () => {
+  it('a new Claude version replaces older Claude questions; Start over makes a fresh set and keeps edits', async () => {
+    const fake = fakeClaude(writerReply);
+    const { player } = await setup({ ANTHROPIC_API_KEY: 'test-key', AI_FETCH: fake.fetch });
+    const { db, src } = await localGuide([{ text: P1 }, { text: P2 }]);
+    await repo.saveSettings(db, { aiConsent: { [CLAUDE_WRITER_ID]: 'x' } });
+    const opts = { writer: claudeWriter(player), reader: noReader };
+    await buildStudyMaterial(db, src.id, { ...opts, promptVersion: 'claude-writer-1' });
+    const r2 = await buildStudyMaterial(db, src.id, { ...opts, promptVersion: CLAUDE_PROMPT_VERSION });
+    expect(r2.replaced).toBe(8); // 6 ready + 2 kept aside from the first version
+    expect((await allQs(db)).filter((q) => q.status !== 'archived').every((q) => q.origin.promptVersion === CLAUDE_PROMPT_VERSION)).toBe(true);
+
+    const edited = (await allQs(db)).find((q) => q.status === 'approved')!;
+    await db.put('questions', { ...edited, revision: 2 });
+    expect(await countGenerated(db, src.id)).toBe(7);
+    expect(await startOver(db, src.id)).toBe(7);
+    expect((await allQs(db)).filter((q) => q.status !== 'archived').map((q) => q.id)).toEqual([edited.id]);
+
+    const r3 = await buildStudyMaterial(db, src.id, { ...opts, promptVersion: CLAUDE_PROMPT_VERSION });
+    expect(r3).toMatchObject({ ready: 6, needsLook: 2, replaced: 0 });
+    expect(fake.sent).toHaveLength(3);
+  });
+
+  it('an on-device run never replaces Claude questions', async () => {
+    const fake = fakeClaude(writerReply);
+    const { player } = await setup({ ANTHROPIC_API_KEY: 'test-key', AI_FETCH: fake.fetch });
+    const { db, src } = await localGuide([{ text: P1 }]);
+    await repo.saveSettings(db, { aiConsent: { [CLAUDE_WRITER_ID]: 'x' } });
+    await buildStudyMaterial(db, src.id, { writer: claudeWriter(player), promptVersion: CLAUDE_PROMPT_VERSION, reader: noReader });
+    const r = await buildStudyMaterial(db, src.id, { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader });
+    expect(r.replaced).toBe(0);
+    expect((await allQs(db)).filter((q) => q.origin.kind === 'ai' && q.status === 'approved')).toHaveLength(3);
+  });
+});

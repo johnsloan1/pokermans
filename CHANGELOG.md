@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.2 — 2026-12-05
+
+### Added
+- **Start over** on a guide's "Make study material" panel: archives every question made automatically from that guide (drafts, ready and reported ones) that you never edited, then makes a fresh set. Questions you edited or wrote stay, and so does practice history.
+- Review drafts says who wrote each question ("Claude" or "on-device, not AI"), marks ones you reported, and has "Discard all on-device drafts".
+
+### Changed
+- **Claude writes stand-alone questions** (prompt version `claude-writer-2`): never about the guide's own layout ("answer 11", "the list above", "the passage"). A guide's review questions are rewritten as normal questions with their answers, or skipped if the guide doesn't answer them.
+- A new Claude run (like the new prompt version) replaces earlier Claude questions from the same guide that were never edited, as well as on-device ones. An on-device run never replaces Claude questions.
+- "Flag question" during study is now **Report question**: it takes the question out of practice right away, moves to the next one, and sends it to Review drafts to fix or discard.
+- 2 tests (148 total).
+
 ## 0.7.1 — 2026-12-05
 
 ### Added
