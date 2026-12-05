@@ -12,6 +12,8 @@
 
 - Art: card art for Bulbasore (FM-004, FM-025), Napocalypse (FM-006) and Magiflop (FM-008, FM-029), which releases those five cards into packs and the shop (12 released cards in all). Also turnaround sheets for Napocalypse (PM-C0006-MASTER) and Magiflop (PM-C0008-MASTER), shown on the PokerDex once a player owns all of that creature's cards.
 
+- Art: full-art cards for Bulbasore (FM-046), Napocalypse (FM-048) and Magiflop (FM-050), and Napocalypse's holo (FM-027), which releases those four cards.
+
 ### Changed
 - Gifts now come from the game, not "from the admin": RP shows as "A gift" in the points history, and a gifted card arrives as a "Gift card" pack.
 

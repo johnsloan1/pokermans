@@ -22,7 +22,7 @@ PM-C0004-EXPRESSIONS,expressions,assets/creatures/PM-C0004/expressions_v1.png,3:
 PM-C0004-POWER,power_sequence,assets/creatures/PM-C0004/power_sequence_v1.png,3:2,1800,1200,PM-C0004,,planned,0,,Use approved master.
 FM-004-ART,card_art,assets/cards/FM/FM-004.webp,5:3,1800,1080,PM-C0004,FM-004,approved,1,,Watery eyes in lush blooming garden.
 FM-025-ART,card_art,assets/cards/FM/FM-025.webp,5:3,1800,1080,PM-C0004,FM-025,approved,1,,Pollen explosion triggers huge sneeze.
-FM-046-ART,card_art,assets/cards/FM/FM-046.webp,63:88,1260,1760,PM-C0004,FM-046,planned,0,,Miserable in greenhouse full of tissues and flowers.
+FM-046-ART,card_art,assets/cards/FM/FM-046.webp,63:88,1260,1760,PM-C0004,FM-046,approved,1,,Miserable in greenhouse full of tissues and flowers.
 PM-C0005-MASTER,master,assets/creatures/PM-C0005/master_v1.png,3:2,1800,1200,PM-C0005,,planned,0,,Approve master before derivative artwork.
 PM-C0005-EXPRESSIONS,expressions,assets/creatures/PM-C0005/expressions_v1.png,3:2,1800,1200,PM-C0005,,planned,0,,Use approved master.
 PM-C0005-POWER,power_sequence,assets/creatures/PM-C0005/power_sequence_v1.png,3:2,1800,1200,PM-C0005,,planned,0,,Use approved master.
@@ -33,8 +33,8 @@ PM-C0006-MASTER,master,assets/creatures/PM-C0006/master_v1.png,3:2,1800,1200,PM-
 PM-C0006-EXPRESSIONS,expressions,assets/creatures/PM-C0006/expressions_v1.png,3:2,1800,1200,PM-C0006,,planned,0,,Use approved master.
 PM-C0006-POWER,power_sequence,assets/creatures/PM-C0006/power_sequence_v1.png,3:2,1800,1200,PM-C0006,,planned,0,,Use approved master.
 FM-006-ART,card_art,assets/cards/FM/FM-006.webp,5:3,1800,1080,PM-C0006,FM-006,approved,1,,Asleep under tree with tiny pillow.
-FM-027-ART,card_art,assets/cards/FM/FM-027.webp,5:3,1800,1080,PM-C0006,FM-027,planned,0,,Shockwaves crack ground as eyes snap open.
-FM-048-ART,card_art,assets/cards/FM/FM-048.webp,63:88,1260,1760,PM-C0006,FM-048,planned,0,,"Earplugs, headphones, blankets and white-noise machine."
+FM-027-ART,card_art,assets/cards/FM/FM-027.webp,5:3,1800,1080,PM-C0006,FM-027,approved,1,,Shockwaves crack ground as eyes snap open.
+FM-048-ART,card_art,assets/cards/FM/FM-048.webp,63:88,1260,1760,PM-C0006,FM-048,approved,1,,"Earplugs, headphones, blankets and white-noise machine."
 PM-C0007-MASTER,master,assets/creatures/PM-C0007/master_v1.png,3:2,1800,1200,PM-C0007,,approved,1,,Approve master before derivative artwork.
 PM-C0007-EXPRESSIONS,expressions,assets/creatures/PM-C0007/expressions_v1.png,3:2,1800,1200,PM-C0007,,planned,0,,Use approved master.
 PM-C0007-POWER,power_sequence,assets/creatures/PM-C0007/power_sequence_v1.png,3:2,1800,1200,PM-C0007,,planned,0,,Use approved master.
@@ -46,7 +46,7 @@ PM-C0008-EXPRESSIONS,expressions,assets/creatures/PM-C0008/expressions_v1.png,3:
 PM-C0008-POWER,power_sequence,assets/creatures/PM-C0008/power_sequence_v1.png,3:2,1800,1200,PM-C0008,,planned,0,,Use approved master.
 FM-008-ART,card_art,assets/cards/FM/FM-008.webp,5:3,1800,1080,PM-C0008,FM-008,approved,1,,Flops optimistically in puddle.
 FM-029-ART,card_art,assets/cards/FM/FM-029.webp,5:3,1800,1080,PM-C0008,FM-029,approved,1,,Rockets over lake in horror.
-FM-050-ART,card_art,assets/cards/FM/FM-050.webp,63:88,1260,1760,PM-C0008,FM-050,planned,0,,Lands in rooftop pool beside startled vacationers.
+FM-050-ART,card_art,assets/cards/FM/FM-050.webp,63:88,1260,1760,PM-C0008,FM-050,approved,1,,Lands in rooftop pool beside startled vacationers.
 PM-C0009-MASTER,master,assets/creatures/PM-C0009/master_v1.png,3:2,1800,1200,PM-C0009,,planned,0,,Approve master before derivative artwork.
 PM-C0009-EXPRESSIONS,expressions,assets/creatures/PM-C0009/expressions_v1.png,3:2,1800,1200,PM-C0009,,planned,0,,Use approved master.
 PM-C0009-POWER,power_sequence,assets/creatures/PM-C0009/power_sequence_v1.png,3:2,1800,1200,PM-C0009,,planned,0,,Use approved master.
