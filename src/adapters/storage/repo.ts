@@ -6,6 +6,7 @@ import { advance, isFinished } from '../../domain/study/session';
 import { localDay } from '../../domain/study/exams';
 import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, rewardsConfig, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
 import { drawPack, packDefinitions, eligibleCards, isCollectible, type InventoryMode } from '../../domain/economy/packs';
+import { isEarnedOnly, metAchievements } from '../../domain/economy/achievements';
 import type { Catalog } from '../../domain/catalog/types';
 import { DEFAULT_SETTINGS, type Settings } from '../../domain/settings';
 import demo from '../../content/demo/sample-study.v1.json';
@@ -32,7 +33,7 @@ export interface PackInstance {
 }
 
 export interface Ownership { id: string; mode: InventoryMode; cardId: string; quantity: number; firstAcquired: string; favorite: boolean }
-export interface Acquisition { id: string; cardId: string; mode: InventoryMode; via: 'pack' | 'purchase' | 'exchange_out'; ref: string; delta: number; ts: string }
+export interface Acquisition { id: string; cardId: string; mode: InventoryMode; via: 'pack' | 'purchase' | 'exchange_out' | 'achievement'; ref: string; delta: number; ts: string }
 
 const ownKey = (mode: InventoryMode, cardId: string) => `${mode}:${cardId}`;
 
@@ -413,7 +414,7 @@ export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, 
   if (gift.kind === 'card') {
     const card = gift.cardId ? catalog.cards.get(gift.cardId) : undefined;
     // Not yet collectible here (e.g. a planned card outside demo mode): stays pending.
-    if (!card || !isCollectible(card, mode)) throw new UserFacingError('That gifted card is not available yet.');
+    if (!card || !(isCollectible(card, mode) || isEarnedOnly(card))) throw new UserFacingError('That gifted card is not available yet.');
     for (let i = 0; i < gift.amount; i++) draws.push([card.cardId]);
     label = 'Gift card'; packDefId = 'gift-card'; packDefVersion = 1;
   } else {
@@ -440,4 +441,44 @@ export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, 
   }
   await tx.done;
   return added;
+}
+
+// ---------- achievements ----------
+export interface AchievementRecord { key: string; achievementId: string; cardId: string; title: string; text: string; at: string; seen: boolean }
+
+/**
+ * Gives every achievement card whose rule is now met and that this player hasn't
+ * earned yet (one copy, in the current inventory mode). Safe to call often.
+ * Returns the newly earned ones.
+ */
+export async function grantAchievements(db: DB, catalog: Catalog, mode: InventoryMode, now = new Date()): Promise<AchievementRecord[]> {
+  const sessions = (await db.getAll('sessions')) as StudySession[];
+  const met = metAchievements(catalog, { sessions });
+  if (!met.length) return [];
+  const tx = db.transaction(['meta', 'ownership', 'acquisitions'], 'readwrite');
+  const out: AchievementRecord[] = [];
+  for (const { card, info } of met) {
+    const key = `achievement:${info.id}`;
+    if (await tx.objectStore('meta').get(key)) continue;
+    const rec: AchievementRecord = { key, achievementId: info.id, cardId: card.cardId, title: info.title, text: info.text, at: nowIso(now), seen: false };
+    await tx.objectStore('meta').put(rec);
+    const ok = ownKey(mode, card.cardId);
+    const own = (await tx.objectStore('ownership').get(ok)) as Ownership | undefined;
+    await tx.objectStore('ownership').put(own ? { ...own, quantity: own.quantity + 1 } : { id: ok, mode, cardId: card.cardId, quantity: 1, firstAcquired: nowIso(now), favorite: false });
+    await tx.objectStore('acquisitions').add({ id: uid('Q-'), cardId: card.cardId, mode, via: 'achievement', ref: info.id, delta: 1, ts: nowIso(now) } satisfies Acquisition);
+    out.push(rec);
+  }
+  await tx.done;
+  return out;
+}
+
+/** Earned achievements the player hasn't seen the reveal for yet, oldest first. */
+export async function unseenAchievements(db: DB): Promise<AchievementRecord[]> {
+  const all = (await db.getAll('meta')) as Partial<AchievementRecord>[];
+  return all.filter((m): m is AchievementRecord => typeof m.key === 'string' && m.key.startsWith('achievement:') && m.seen === false).sort((a, b) => a.at.localeCompare(b.at));
+}
+
+export async function markAchievementSeen(db: DB, key: string): Promise<void> {
+  const m = (await db.get('meta', key)) as AchievementRecord | undefined;
+  if (m && !m.seen) await db.put('meta', { ...m, seen: true });
 }

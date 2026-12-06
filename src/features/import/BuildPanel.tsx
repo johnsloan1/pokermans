@@ -2,27 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/store';
 import { href } from '../../app/router';
 import { browserApi } from '../../adapters/sync/api';
-import { claudeStatus, readWithClaude, CLAUDE_READER_ID, type ClaudeStatus } from '../../adapters/ocr/claude';
+import { claudeStatus, CLAUDE_READER_ID, type ClaudeStatus } from '../../adapters/ocr/claude';
+import { claudeReader, deviceReader } from '../../adapters/readers';
 import { claudeWriter, CLAUDE_PROMPT_VERSION, CLAUDE_WRITER_ID } from '../../adapters/ai/claude';
 import { mockProvider, MOCK_PROMPT_VERSION } from '../../adapters/ai/mock';
-import { buildStudyMaterial, countGenerated, startOver, type BuildProgress, type BuildResult, type PageReader } from '../../adapters/autoBuild';
+import { buildStudyMaterial, countGenerated, startOver, type BuildProgress, type BuildResult } from '../../adapters/autoBuild';
 import { Confirm } from '../../components/ui';
 import type { Source } from '../../domain/sources/types';
 
 const api = browserApi();
 type Writer = 'claude' | 'device';
-
-const deviceReader: PageReader = async (image, onProgress) => {
-  const { readOnDevice } = await import('../../adapters/ocr/device');
-  const r = await readOnDevice(image, onProgress);
-  return { text: r.text, origin: 'ocr', confidence: r.confidence, warnings: r.warnings };
-};
-const claudeReader: PageReader = async (image) => {
-  const r = await readWithClaude(api, image);
-  const confidence = r.readability === 'clear' ? 0.95 : r.readability === 'partly' ? 0.7 : 0.2;
-  const warnings = [r.note, r.readability === 'unreadable' ? 'Claude could not read most of this page. Retake the photo closer and in good light.' : ''].filter(Boolean);
-  return { text: r.text, origin: 'ai', confidence, warnings };
-};
 
 /**
  * "Make study material": one button (or automatic right after an upload) that reads

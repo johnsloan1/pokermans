@@ -15,7 +15,7 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
   const { db, settings, catalog } = useApp();
   const data = useData(loadStudy);
   const [kind, setKind] = useState<SessionSelection['kind']>((query.get('kind') as SessionSelection['kind']) || 'all');
-  const [unitIds, setUnitIds] = useState<string[]>(query.get('unit') ? [query.get('unit')!] : []);
+  const [unitIds, setUnitIds] = useState<string[]>(query.get('unit') ? query.get('unit')!.split(',').filter(Boolean) : []);
   const [subjectId, setSubjectId] = useState(query.get('subject') ?? '');
   const [exam, setExam] = useState<ExamKind>(query.get('exam') === 'midterm' ? 'midterm' : 'final');
   const [includeUpcoming, setIncludeUpcoming] = useState(false);

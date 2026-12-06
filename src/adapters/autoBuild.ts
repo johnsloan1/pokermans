@@ -29,6 +29,11 @@ export interface BuildOptions {
   onProgress?: (message: string) => void;
   /** Structured progress for a progress bar: which stage, and how far through it. */
   onStep?: (p: BuildProgress) => void;
+  /**
+   * Put each batch's checked questions into play as soon as it's written (not only
+   * at the end), and report every question that's ready so far. Ignored with reviewFirst.
+   */
+  onReady?: (approvedIds: string[]) => void;
 }
 
 export interface BuildProgress { stage: 'reading' | 'writing' | 'finishing'; done: number; total: number }
@@ -77,15 +82,22 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
   o.onStep?.({ stage: 'writing', done: 0, total: readable });
   const source = (await db.get('sources', sourceId)) as Source;
   const version = source.round ? `${o.promptVersion}#r${source.round}` : o.promptVersion;
-  const job = await runIngestion(db, o.writer, sourceId, version, { signal: o.signal, onProgress: (j, m) => { o.onStep?.({ stage: 'writing', done: Math.min(j.pagesGenerated.length, readable), total: readable }); say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m); } });
+  const early: string[] = [];
+  const afterBatch = o.onReady && !o.reviewFirst ? async (j: { draftIds: string[] }) => {
+    const ids = j.draftIds.filter((id) => !early.includes(id));
+    const qs = (await Promise.all(ids.map((id) => db.get('questions', id)))) as (Question | undefined)[];
+    const ok = qs.filter((q): q is Question => !!q && q.status === 'draft').map((q) => q.id);
+    if (ok.length) { await approveDrafts(db, ok); early.push(...ok); o.onReady!([...early]); }
+  } : undefined;
+  const job = await runIngestion(db, o.writer, sourceId, version, { signal: o.signal, afterBatch, onProgress: (j, m) => { o.onStep?.({ stage: 'writing', done: Math.min(j.pagesGenerated.length, readable), total: readable }); say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m); } });
   o.onStep?.({ stage: 'finishing', done: 0, total: 1 });
   notes.push(...job.errors.filter((e) => !notes.includes(e)));
   const cancelled = job.stage === 'cancelled';
 
   // 3. Put checked questions into play.
   const qs = (await Promise.all(job.draftIds.map((id) => db.get('questions', id)))) as (Question | undefined)[];
-  const fresh = qs.filter((q): q is Question => !!q && (q.status === 'draft' || q.status === 'flagged'));
-  const ok = fresh.filter((q) => q.status === 'draft');
+  const fresh = qs.filter((q): q is Question => !!q && (q.status === 'draft' || q.status === 'flagged' || (early.includes(q.id) && q.status === 'approved')));
+  const ok = fresh.filter((q) => q.status === 'draft' || early.includes(q.id));
   if (!o.reviewFirst && ok.length) await approveDrafts(db, ok.map((q) => q.id));
 
   // 4. This run's questions replace earlier generated ones from this source: on-device

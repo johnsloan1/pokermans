@@ -184,10 +184,10 @@ async function whoIs(env: Env, req: Request, kind: 'player' | 'admin'): Promise<
   return { kind, playerId: row.player_id };
 }
 
-async function requirePlayer(env: Env, req: Request): Promise<{ id: string; name: string }> {
+async function requirePlayer(env: Env, req: Request): Promise<{ id: string; name: string; reset_epoch: number }> {
   const who = await whoIs(env, req, 'player');
   if (!who?.playerId) throw new HttpError(401, 'Please sign in.');
-  const p = await env.DB.prepare('SELECT id, name FROM players WHERE id = ?').bind(who.playerId).first<{ id: string; name: string }>();
+  const p = await env.DB.prepare('SELECT id, name, reset_epoch FROM players WHERE id = ?').bind(who.playerId).first<{ id: string; name: string; reset_epoch: number }>();
   if (!p) throw new HttpError(401, 'Please sign in.');
   return p;
 }
@@ -229,6 +229,18 @@ function cleanSummary(raw: string | null): string {
     const v = JSON.parse(text);
     return v && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : '{}';
   } catch { return '{}'; }
+}
+
+/** Admin "reset progress": the account (name, PIN, sign-ins, alerts) stays; the game, files and gifts go. */
+async function resetPlayerProgress(env: Env, playerId: string): Promise<void> {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM save_chunks WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM saves WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM file_chunks WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM files WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM grants WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('UPDATE players SET reset_epoch = reset_epoch + 1 WHERE id = ?').bind(playerId),
+  ]);
 }
 
 async function deletePlayerData(env: Env, playerId: string): Promise<void> {
@@ -297,12 +309,16 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     const me = await requirePlayer(env, req);
     if (method === 'GET') {
       const s = await readSave(env, me.id);
-      if (!s) return json({ rev: 0 }, 404);
-      return bytesResponse(s.bytes, { 'x-pm-rev': String(s.rev), 'x-pm-updated': s.updatedAt });
+      const epoch = { 'x-pm-epoch': String(me.reset_epoch ?? 0) };
+      if (!s) return json({ rev: 0 }, 404, epoch);
+      return bytesResponse(s.bytes, { 'x-pm-rev': String(s.rev), 'x-pm-updated': s.updatedAt, ...epoch });
     }
     if (method === 'PUT') {
       const base = Number(req.headers.get('x-pm-base-rev') ?? 'NaN');
       if (!Number.isInteger(base) || base < 0) throw new HttpError(400, 'Missing base revision.');
+      // After an admin reset, a device still holding the old game must clear it first (it learns how from GET).
+      const sentEpoch = Number(req.headers.get('x-pm-epoch') ?? '0');
+      if ((me.reset_epoch ?? 0) !== sentEpoch) return json({ error: 'reset', epoch: me.reset_epoch ?? 0 }, 409, { 'x-pm-epoch': String(me.reset_epoch ?? 0) });
       const bytes = await readBody(req, LIMITS.saveBytes);
       const cur = await env.DB.prepare('SELECT rev FROM saves WHERE player_id = ?').bind(me.id).first<{ rev: number }>();
       const curRev = cur?.rev ?? 0;
@@ -513,6 +529,7 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
       const p = await env.DB.prepare('SELECT id, name FROM players WHERE id = ?').bind(id).first<{ id: string; name: string }>();
       if (!p) throw new HttpError(404, 'No such player.');
       if (sub === '' && method === 'DELETE') { await deletePlayerData(env, id); return json({ ok: true }); }
+      if (sub === '/reset' && method === 'POST') { await resetPlayerProgress(env, id); return json({ ok: true }); }
       if (sub === '/pin' && method === 'POST') {
         const pin = checkPin((await readJson(req)).pin);
         const salt = randomToken(16);

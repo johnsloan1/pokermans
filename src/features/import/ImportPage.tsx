@@ -5,7 +5,8 @@ import { loadStudy, sourcesForUnit } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { createSource, appendPages, findSourceByChecksum, type NewPage } from '../../adapters/ingest';
 import { sha256Hex } from '../../adapters/document/hash';
-import { sniffKind, splitTextPages, SUPPORTED, MAX_FILE_BYTES } from '../../adapters/document/files';
+import { sniffKind, SUPPORTED } from '../../adapters/document/files';
+import { readFiles, imagePage, ACCEPT_FILES, type ReadPage } from '../../adapters/document/readFiles';
 import { HostLine } from '../../components/Host';
 import { Confirm } from '../../components/ui';
 import type { Source } from '../../domain/sources/types';
@@ -50,68 +51,13 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
   useEffect(() => { if (unitId) sourcesForUnit(db, unitId).then(setUnitSources); else setUnitSources([]); }, [db, unitId]);
   useEffect(() => () => pages.forEach((p) => p.url && URL.revokeObjectURL(p.url)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function imageItem(file: Blob, name: string): Promise<PageItem> {
-    const { imageWarnings } = await import('../../adapters/document/image');
-    return { key: `k${++keySeq}`, kind: 'image', name, blob: file, url: URL.createObjectURL(file), text: '', rotation: 0, warnings: await imageWarnings(file), checksum: await sha256Hex(await file.arrayBuffer()) };
-  }
+  const toItem = (p: ReadPage): PageItem => ({ ...p, key: `k${++keySeq}`, url: p.blob ? URL.createObjectURL(p.blob) : undefined, rotation: 0 });
+  const imageItem = async (file: Blob, name: string) => toItem(await imagePage(file, name));
 
   async function addFiles(files: FileList | null) {
     if (!files?.length) return;
-    const errs: string[] = [];
-    const added: PageItem[] = [];
-    const orig: { blob: Blob; name: string }[] = [];
-    for (const f of Array.from(files)) {
-      if (f.size > MAX_FILE_BYTES) { errs.push(`${f.name}: larger than ${MAX_FILE_BYTES / 1024 / 1024} MB.`); continue; }
-      const kind = await sniffKind(f);
-      try {
-        if (kind === 'pdf') {
-          setBusy(`Reading ${f.name}…`);
-          const { readPdf } = await import('../../adapters/document/pdf');
-          const out = await readPdf(await f.arrayBuffer(), (d, t) => setBusy(`Reading ${f.name}: page ${d} of ${t}`));
-          for (const p of out) {
-            const warnings = p.text.trim().length < 40 ? ['No embedded text on this page (probably scanned). After saving, use “Read text from photos” or type the text.'] : [];
-            added.push({ key: `k${++keySeq}`, kind: 'pdf', name: `${f.name} p${p.index}`, blob: p.image ?? undefined, url: p.image ? URL.createObjectURL(p.image) : undefined, text: p.text, rotation: 0, warnings, checksum: await sha256Hex(`${await sha256Hex(await f.arrayBuffer())}:${p.index}`) });
-          }
-          orig.push({ blob: f, name: f.name });
-        } else if (kind === 'jpeg' || kind === 'png' || kind === 'webp') {
-          added.push(await imageItem(f, f.name));
-          orig.push({ blob: f, name: f.name });
-        } else if (kind === 'heic') {
-          setBusy(`Converting ${f.name}…`);
-          const { heicToJpeg } = await import('../../adapters/document/heic');
-          const jpeg = await heicToJpeg(f);
-          const name = f.name.replace(/\.(heic|heif)$/i, '.jpg');
-          added.push(await imageItem(jpeg, name));
-          orig.push({ blob: jpeg, name });
-        } else if (kind === 'zip') {
-          setBusy(`Reading ${f.name}…`);
-          const { officeKind, readPptx, readDocx } = await import('../../adapters/document/office');
-          const buf = await f.arrayBuffer();
-          const ok = await officeKind(buf);
-          if (!ok) { errs.push(`${f.name}: a zip file that isn't a slide deck or Word document. ${SUPPORTED.note}`); continue; }
-          const out = ok === 'pptx' ? await readPptx(buf) : await readDocx(buf);
-          if (!out.length) { errs.push(`${f.name}: no slides or text found.`); continue; }
-          const fileSum = await sha256Hex(buf);
-          for (const p of out) {
-            const warnings = p.text.trim().length < 40 && !p.image ? [`Almost no text on this ${ok === 'pptx' ? 'slide' : 'part'}.`] : p.image && p.text.trim().length < 40 ? ['This slide is mostly a picture. After saving, “Read text from photos” reads it.'] : [];
-            added.push({ key: `k${++keySeq}`, kind: 'doc', name: `${f.name} ${p.label}`, blob: p.image ?? undefined, url: p.image ? URL.createObjectURL(p.image) : undefined, text: p.text, rotation: 0, warnings, checksum: await sha256Hex(`${fileSum}:${p.index}`) });
-          }
-          orig.push({ blob: f, name: f.name });
-        } else if (kind === 'text') {
-          const all = (await f.text()).trim();
-          if (!all) { errs.push(`${f.name}: the file is empty.`); continue; }
-          const parts = splitTextPages(all);
-          for (const [i, t] of parts.entries()) added.push({ key: `k${++keySeq}`, kind: 'text', name: parts.length > 1 ? `${f.name} part ${i + 1}` : f.name, text: t, rotation: 0, warnings: [], checksum: await sha256Hex(t) });
-          orig.push({ blob: f, name: f.name });
-        } else if (kind === 'old-office') {
-          errs.push(`${f.name}: an older PowerPoint or Word file (.ppt or .doc). Open it and save it as PPTX, DOCX or PDF, then add that.`);
-        } else {
-          errs.push(`${f.name}: unsupported file type. ${SUPPORTED.note}`);
-        }
-      } catch (e) {
-        errs.push(`${f.name}: could not be read (${(e as Error).message}).`);
-      }
-    }
+    const { pages: read, originals: orig, errors: errs } = await readFiles(Array.from(files), setBusy);
+    const added = read.map(toItem);
     const seen = new Set(pages.map((p) => p.checksum));
     for (const a of added) if (seen.has(a.checksum)) a.warnings.push('Looks identical to another page in this batch.'); else seen.add(a.checksum);
     setPages((p) => [...p, ...added]);
@@ -199,7 +145,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
           <button className="btn big" onClick={() => filesRef.current?.click()}>Choose files (photos, PDF, slides, Word)</button>
         </div>
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
-        <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif,.pptx,.docx,.txt,.md,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
+        <input ref={filesRef} type="file" accept={ACCEPT_FILES} multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
         <input ref={retakeRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { retake(e.target.files); e.target.value = ''; }} />
         <p className="muted small">“Take photo” opens the rear camera on most phones. If it doesn't, it falls back to the file picker. Add pages one at a time or many at once.</p>
         <details>

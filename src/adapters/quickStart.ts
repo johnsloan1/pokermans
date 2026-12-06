@@ -1,0 +1,76 @@
+import type { DB } from './storage/db';
+import * as repo from './storage/repo';
+import { createSource, type NewPage } from './ingest';
+import { sha256Hex } from './document/hash';
+import { buildStudyMaterial, type BuildOptions, type BuildResult } from './autoBuild';
+import type { ReadPage } from './document/readFiles';
+import type { Source } from '../domain/sources/types';
+import type { Subject } from '../domain/study/types';
+
+/** The first round starts with this many flashcards, as soon as that many are ready. */
+export const FIRST_ROUND = 5;
+/** Where a quick upload goes until the player organizes it. */
+export const FIRST_UNIT_NAME = 'My first upload';
+
+export interface QuickState {
+  stage: 'saving' | 'reading' | 'writing' | 'finishing' | 'done' | 'failed';
+  /** Questions ready to study so far. */
+  ready: number;
+  /** Set once the first flashcard round exists. */
+  sessionId?: string;
+  sourceId?: string;
+  message: string;
+  result?: BuildResult;
+}
+
+export type QuickOptions = Pick<BuildOptions, 'writer' | 'promptVersion' | 'reader' | 'fallbackReader' | 'signal'>;
+
+/**
+ * "Upload study material" for a brand-new player: only the subject is asked. The
+ * pages go into that subject under "My first upload" (rename or move it later),
+ * questions are written and put into play batch by batch, and a 5-card flashcard
+ * round is created as soon as 5 are ready, while the rest keep being written.
+ */
+export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[], originals: { blob: Blob; name: string }[], o: QuickOptions, onState: (s: QuickState) => void, now = () => new Date()): Promise<QuickState> {
+  let state: QuickState = { stage: 'saving', ready: 0, message: 'Saving your pages…' };
+  const set = (patch: Partial<QuickState>) => { state = { ...state, ...patch }; onState(state); };
+  set({});
+  const name = subjectName.trim();
+  if (!name) throw new Error('Type the subject first.');
+  if (!pages.length) throw new Error('Add at least one page.');
+
+  const subjects = (await db.getAll('subjects')) as Subject[];
+  const subject = subjects.find((s) => !s.archived && s.name.trim().toLowerCase() === name.toLowerCase()) ?? (await repo.putSubject(db, name, now()));
+  const unit = await repo.putUnit(db, subject.id, FIRST_UNIT_NAME, undefined, now());
+  const newPages: NewPage[] = pages.map((p) => ({ text: p.text, textOrigin: p.kind === 'pdf' || p.kind === 'doc' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: p.blob ?? null, warnings: p.warnings }));
+  const kinds = new Set(pages.map((p) => p.kind));
+  const kind: Source['kind'] = kinds.size > 1 ? 'mixed' : kinds.has('pdf') ? 'pdf' : kinds.has('doc') ? 'document' : kinds.has('image') ? 'images' : 'text';
+  const checksum = await sha256Hex(pages.map((p) => p.checksum).join('|'));
+  const source = await createSource(db, { unitId: unit.id, title: originals[0]?.name ?? `${name} notes`, kind, checksum, originals, pages: newPages }, now());
+  set({ sourceId: source.id, stage: 'reading', message: 'Reading your pages…' });
+
+  const startRound = async (ids: string[]) => {
+    if (state.sessionId || !ids.length) return;
+    const pick = ids.slice(0, FIRST_ROUND);
+    const s = await repo.createSession(db, { activity: 'flashcards', selection: { kind: 'custom', questionIds: pick }, length: pick.length, feedback: 'immediate', questionIds: pick }, now());
+    set({ sessionId: s.id });
+  };
+  let starting: Promise<void> = Promise.resolve();
+  const result = await buildStudyMaterial(db, source.id, {
+    ...o,
+    reviewFirst: false,
+    onStep: (p) => set({ stage: p.stage, message: p.stage === 'reading' ? `Reading page ${Math.min(p.done + 1, p.total)} of ${p.total}…` : p.stage === 'writing' ? 'Writing your flashcards…' : 'Checking the questions…' }),
+    onReady: (ids) => {
+      set({ ready: ids.length });
+      if (ids.length >= FIRST_ROUND) starting = starting.then(() => startRound(ids));
+    },
+  });
+  await starting;
+  // Fewer than 5 in all: start with what there is.
+  if (!state.sessionId && result.ready > 0) {
+    const approved = (await db.getAll('questions')).filter((q) => q.status === 'approved' && q.sourceRefs?.some((r: { sourceId: string }) => r.sourceId === source.id)).map((q) => q.id as string);
+    await startRound(approved);
+  }
+  set({ stage: result.ready > 0 ? 'done' : 'failed', ready: Math.max(state.ready, result.ready), result, message: result.ready > 0 ? `${result.ready} questions ready.` : 'No questions could be made from these pages.' });
+  return state;
+}

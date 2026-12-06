@@ -6,6 +6,7 @@ import { buildCatalog } from '../../domain/catalog/loader';
 import { baseBundle, shippedExpansions } from '../../domain/catalog/shipped';
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
 import { isCollectible, packDefinitions } from '../../domain/economy/packs';
+import { isEarnedOnly } from '../../domain/economy/achievements';
 import { balanceOf, type LedgerEntry } from '../../domain/economy/rewards';
 import type { Attempt, Question, StudySession, Subject, Unit } from '../../domain/study/types';
 import type { Ownership, PackInstance } from '../../adapters/storage/repo';
@@ -142,6 +143,7 @@ function Players({ api, catalog }: { api: Api; catalog: Catalog }) {
                     <td className="row gap-sm nowrap">
                       <button className="btn" onClick={() => setDialog(<GiftDialog api={api} player={p} catalog={catalog} onClose={close} />)}>Gift</button>
                       <button className="btn" onClick={() => setDialog(<PinDialog api={api} player={p} onClose={close} />)}>Reset PIN</button>
+                      <button className="btn" onClick={() => setDialog(<ResetDialog api={api} player={p} onClose={close} />)}>Reset progress</button>
                       <button className="btn danger" onClick={() => setDialog(<DeleteDialog api={api} player={p} onClose={close} />)}>Delete</button>
                     </td>
                   </tr>
@@ -211,6 +213,23 @@ function PinDialog({ api, player, onClose }: { api: Api; player: PlayerRow; onCl
   );
 }
 
+function ResetDialog({ api, player, onClose }: { api: Api; player: PlayerRow; onClose: () => void }) {
+  const [typed, setTyped] = useState('');
+  const { busy, err, run } = useSubmit(onClose);
+  const ok = typed.trim().toLowerCase() === player.name.toLowerCase();
+  return (
+    <Modal title={`Reset ${player.name}'s progress?`} onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (ok) run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/reset`)); }}>
+        <p>{player.name} starts over as a new player: study material, uploaded files, progress, Research Points, cards and gifts not yet opened are all removed, online and on each of their devices the next time it connects. <strong>It cannot be undone.</strong></p>
+        <p className="small muted">Kept: their name, PIN, sign-ins and gift alerts. Next time they open PokerMans they get the welcome screen.</p>
+        <div><label htmlFor="reset-name">Type <strong>{player.name}</strong> to confirm</label><input id="reset-name" className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /></div>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <div className="row gap"><button className="btn danger" disabled={!ok || busy}>Reset progress</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
 function DeleteDialog({ api, player, onClose }: { api: Api; player: PlayerRow; onClose: () => void }) {
   const [typed, setTyped] = useState('');
   const { busy, err, run } = useSubmit(onClose);
@@ -235,8 +254,8 @@ function toLocalInput(d: Date): string {
 
 function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id: string; name: string }; catalog: Catalog; onClose: () => void }) {
   const packs = packDefinitions.filter((p) => p.releaseState === 'released');
-  // Cards a player can hold: released cards, plus planned ones (those only arrive while the player is in demo mode).
-  const cards = useMemo(() => [...catalog.cards.values()].filter((c) => isCollectible(c, 'demo')).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber), [catalog]);
+  // Cards a player can hold: released cards, earned-only (achievement) cards, and planned ones (those only arrive while the player is in demo mode).
+  const cards = useMemo(() => [...catalog.cards.values()].filter((c) => isCollectible(c, 'demo') || isEarnedOnly(c)).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber), [catalog]);
   const [kind, setKind] = useState<'rp' | 'pack' | 'card'>('rp');
   const [amount, setAmount] = useState(25);
   const [packDefId, setPackDefId] = useState(packs[0]?.packDefId ?? '');
@@ -262,7 +281,7 @@ function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id:
         {kind === 'card' && (
           <div className="stack">
             <div><label htmlFor="g-find">Find a card</label><input id="g-find" value={search} onChange={(e) => { setSearch(e.target.value); const first = cards.find((c) => `${c.cardId} ${c.name} ${c.rarity} ${c.format}`.toLowerCase().includes(e.target.value.trim().toLowerCase())); if (first) setCardId(first.cardId); }} placeholder="Name, number or rarity" /></div>
-            <div><label htmlFor="g-card">Card</label><select id="g-card" value={cardId} onChange={(e) => setCardId(e.target.value)}>{shown.map((c) => <option key={c.cardId} value={c.cardId}>{c.cardId} {c.name} · {c.rarity} · {c.format}{c.availability === 'planned' ? ' (not released: demo mode only)' : ''}</option>)}</select></div>
+            <div><label htmlFor="g-card">Card</label><select id="g-card" value={cardId} onChange={(e) => setCardId(e.target.value)}>{shown.map((c) => <option key={c.cardId} value={c.cardId}>{c.cardId} {c.name} · {c.rarity} · {c.format}{c.availability === 'planned' ? ' (not released: demo mode only)' : isEarnedOnly(c) ? ' (earned-only card)' : ''}</option>)}</select></div>
             {card && <div style={{ maxWidth: 220 }}><CardFront card={card} catalog={catalog} /></div>}
           </div>
         )}

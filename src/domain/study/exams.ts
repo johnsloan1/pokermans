@@ -123,3 +123,14 @@ export function interleaveBySubject(qs: Question[], units: Unit[]): Question[] {
 export function testLabel(subjectName: string, unitName: string): string {
   return /\b(test|exam|quiz)$/i.test(unitName.trim()) ? `${subjectName} · ${unitName}` : `${subjectName} · ${unitName} test`;
 }
+
+/** Every unit with something coming up: units with an upcoming test, plus the units on an upcoming midterm or final. */
+export function comingUpUnits(subjects: Subject[], units: Unit[], now: Date): string[] {
+  const ids = new Set<string>();
+  const byId = new Map(subjects.map((s) => [s.id, s]));
+  for (const it of upcoming(subjects, units, now)) {
+    if (it.kind === 'test') ids.add(it.unitId!);
+    else { const s = byId.get(it.subjectId); if (s) examUnits(s, units, it.kind).forEach((u) => ids.add(u.id)); }
+  }
+  return [...ids];
+}

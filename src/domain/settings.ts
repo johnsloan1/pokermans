@@ -19,6 +19,10 @@ export interface Settings {
   aiProvider: string;
   introDismissed: boolean;
   suggestionsDismissedOn?: string;
+  /** When the player's first quick upload was made (the welcome flow). */
+  firstUploadAt?: string;
+  /** The "add units and test dates" nudge was dismissed. */
+  datesPromptDismissed?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

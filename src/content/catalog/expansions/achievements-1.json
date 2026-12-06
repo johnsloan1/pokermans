@@ -1,0 +1,63 @@
+{
+  "bundleId": "achievements-1",
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "creatures": [
+    {
+      "creatureId": "PM-C0022",
+      "name": "Gloatengo",
+      "inspirationInternal": "Gholdengo",
+      "typeId": "ghost",
+      "species": "Trophy Spirit",
+      "personality": "Smug, boastful, a sore winner who secretly needs applause",
+      "design": "Chubby floating gold two-handled trophy cup; handle arms flexing or pointing at itself; wobbly coin-stack ghost tail; smug half-lidded eyes; toothy grin with one sparkling gold tooth; blue first-place rosette; tilted laurel wreath; orbiting coins; faint lilac ghost glow",
+      "palette": ["polished gold", "deep amber", "cream", "ribbon blue", "laurel green", "ghost lilac"],
+      "power": "Turns anything it touches into a gleaming gold trophy",
+      "drawback": "Stops to admire its reflection in every one",
+      "lore": "It has never lost a contest it entered alone.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0022-MASTER",
+      "defaultStats": { "hp": 70, "weakness": { "type": "ghost", "multiplier": 2 }, "resistance": null, "retreatCost": 1 },
+      "defaultMoves": [
+        { "name": "Victory Lap", "damage": 20, "energy": ["ghost"], "effect": "" },
+        { "name": "Golden Touch", "damage": 60, "energy": ["ghost", "ghost"], "effect": "Gloatengo skips its next turn admiring the trophy it made." }
+      ],
+      "artConcepts": {
+        "achievement": "Bursts out of a trophy case in confetti, holding out a tiny trophy it clearly wishes it could keep."
+      }
+    }
+  ],
+  "sets": [
+    { "setId": "ACH", "title": "Achievements", "advertisedCardCount": 1, "status": "released", "earnedOnly": true }
+  ],
+  "cards": [
+    {
+      "cardId": "ACH-001",
+      "setId": "ACH",
+      "collectorNumber": 1,
+      "kind": "creature",
+      "creatureId": "PM-C0022",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Gloatengo",
+      "typeId": "ghost",
+      "species": "Trophy Spirit",
+      "stats": { "hp": 70, "weakness": { "type": "ghost", "multiplier": 2 }, "resistance": null, "retreatCost": 1 },
+      "moves": [
+        { "name": "Victory Lap", "damage": 20, "energy": ["ghost"], "effect": "" },
+        { "name": "Golden Touch", "damage": 60, "energy": ["ghost", "ghost"], "effect": "Gloatengo skips its next turn admiring the trophy it made." }
+      ],
+      "flavor": "Awarded for finishing your first study session. Gloatengo wanted to keep it.",
+      "artAssetId": "ACH-001-ART",
+      "artScene": "Bursts out of a trophy case in confetti, holding out a tiny trophy.",
+      "availability": "earned",
+      "achievement": { "id": "first-session", "title": "First study session", "text": "You just finished your first study session." }
+    }
+  ],
+  "assets": [
+    { "asset_id": "PM-C0022-MASTER", "role": "master", "path": "assets/creatures/PM-C0022/master_v1.png", "aspect": "3:2", "target_width": "1800", "target_height": "1200", "creature_id": "PM-C0022", "card_id": "", "status": "approved", "revision": "1", "reference_version": "", "notes": "Owner approved concept 2026-12-05 17:13 and turnaround 17:41 CST." },
+    { "asset_id": "ACH-001-ART", "role": "card_art", "path": "assets/cards/ACH/ACH-001.webp", "aspect": "5:3", "target_width": "1800", "target_height": "1080", "creature_id": "PM-C0022", "card_id": "ACH-001", "status": "approved", "revision": "1", "reference_version": "", "notes": "Achievement art, owner approved 2026-12-05 18:54 CST." }
+  ]
+}

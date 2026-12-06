@@ -92,7 +92,12 @@ export async function setPageReadText(db: DB, pageId: string, read: { text: stri
 }
 
 // ---------- jobs ----------
-export interface JobCallbacks { onProgress?: (job: IngestionJob, message: string) => void; signal?: AbortSignal }
+export interface JobCallbacks {
+  onProgress?: (job: IngestionJob, message: string) => void;
+  signal?: AbortSignal;
+  /** Awaited after each batch of pages gets its questions (e.g. to put them into play early). */
+  afterBatch?: (job: IngestionJob) => Promise<void>;
+}
 
 /** One job per source + provider + prompt version. Re-running resumes it and only processes new pages. */
 export function jobKey(sourceId: string, providerId: string, promptVersion: string): string {
@@ -197,9 +202,11 @@ export async function runIngestion(db: DB, provider: AiProvider, sourceId: strin
   const todo = pages.filter((p) => !job!.pagesGenerated.includes(p.id) && (p.status === 'ok' || p.status === 'low_confidence') && p.text.trim());
   job.stage = 'generating';
   await save('Generating drafts');
-  for (let i = 0; i < todo.length; i += 4) {
+  // Batches of 4 pages. When questions go into play early, the first batch is one
+  // page, so the first questions are ready sooner.
+  for (let i = 0, size = cb.afterBatch ? 1 : 4; i < todo.length; i += size, size = 4) {
     if (await cancelled()) return job;
-    const batch = todo.slice(i, i + 4);
+    const batch = todo.slice(i, i + size);
     try {
       const out = await provider.generateDrafts({ unitName, pages: batch.map((p) => ({ sourceId, pageId: p.id, index: p.index, text: p.text })), scope: 'source_only' }, cb.signal);
       const ts = nowIso();
@@ -230,6 +237,7 @@ export async function runIngestion(db: DB, provider: AiProvider, sourceId: strin
       job.pagesGenerated = [...job.pagesGenerated, ...batch.map((p) => p.id)];
       if (out.warnings.length) job.errors = [...job.errors, ...out.warnings];
       await save(`Drafted questions for ${job.pagesGenerated.length} page(s)`);
+      await cb.afterBatch?.(job);
     } catch (e) {
       if (e instanceof ProviderError && e.kind === 'cancelled') { if (await cancelled()) return job; }
       job.errors = [...job.errors, `Generation: ${(e as Error).message}`];

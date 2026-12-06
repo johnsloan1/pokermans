@@ -2,101 +2,105 @@ import { ACTIVITY_LABEL } from '../../domain/study/types';
 import { useApp, useData } from '../../app/store';
 import { href } from '../../app/router';
 import { loadStudy, loadPacks, activeSessions } from '../../adapters/storage/queries';
-import { HostLine, linesFor, Portrait } from '../../components/Host';
+import { HostLine } from '../../components/Host';
 import { isDue } from '../../domain/study/scheduler';
-import { upcoming, formatDay, studyLink } from '../../domain/study/exams';
+import { upcoming, formatDay, studyLink, comingUpUnits } from '../../domain/study/exams';
 import { AssetImage } from '../../components/art';
+import { Welcome, FirstUploadProgress } from '../welcome/Welcome';
+import { useFirstUpload } from '../welcome/firstUpload';
 import type { Catalog } from '../../domain/catalog/types';
+
+/** When this copy of the app was opened: the dates nudge waits for a later visit than the first upload. */
+const OPENED_AT = new Date().toISOString();
 
 /** Button icon: the nav art if approved, else the text symbol. */
 function Ico({ catalog, art, ico }: { catalog: Catalog; art: string; ico: string }) {
   return <AssetImage catalog={catalog} assetId={art} alt="" className="btn-ico" eager fallback={<span aria-hidden="true">{ico}</span>} />;
 }
 
+/**
+ * Headquarters. A new player gets the welcome page (one sign, one button). After
+ * that, two things only: study what you've set up, or upload more. Everything
+ * else (shop, binder, PokerDex, progress…) lives in the side bar and menu.
+ */
 export function Home() {
-  const { settings, updateSettings, balance, currency, catalog } = useApp();
+  const { settings, updateSettings, catalog } = useApp();
+  const job = useFirstUpload();
   const data = useData(async (db) => ({ study: await loadStudy(db), packs: await loadPacks(db), active: await activeSessions(db) }));
   if (!data) return null;
   const { study, packs, active } = data;
   const now = new Date();
+  const subjects = study.subjects.filter((s) => !s.archived && !s.demo);
   const own = study.questions.filter((q) => q.origin.kind !== 'demo' && q.status !== 'archived');
+  if ((!own.length && !subjects.length) || job?.running && !job.sessionId) return <Welcome />;
+
   const approved = study.questions.filter((q) => q.status === 'approved');
+  const readyIn = (subjectId: string) => { const u = new Set(study.units.filter((x) => x.subjectId === subjectId && !x.archived).map((x) => x.id)); return approved.filter((q) => u.has(q.unitId)).length; };
   const due = approved.filter((q) => isDue(study.states.get(q.id), now));
-  const missed = approved.filter((q) => study.states.get(q.id)?.cycleOutcome === 'miss');
   const drafts = study.questions.filter((q) => q.status === 'draft' || q.status === 'flagged');
   const unopened = packs.filter((p) => p.status !== 'opened');
-  const today = now.toISOString().slice(0, 10);
-  const showSuggest = (due.length > 0 || missed.length > 0) && settings.suggestionsDismissedOn !== today;
+  const soon = upcoming(study.subjects, study.units, now).slice(0, 4);
+  const comingUp = comingUpUnits(study.subjects, study.units, now);
+  const hasDates = subjects.some((s) => s.midtermDate || s.finalDate) || study.units.some((u) => !u.archived && u.examDate);
+  const askDates = !hasDates && !settings.datesPromptDismissed && !!settings.firstUploadAt && settings.firstUploadAt < OPENED_AT;
 
   return (
     <div>
       <h1>Headquarters</h1>
-      <HostLine humanId="HUMAN-ASH" screen={own.length ? 'home' : 'home_empty'} />
+      <HostLine humanId="HUMAN-ASH" screen="home" />
+      <FirstUploadProgress compact />
 
-      {!settings.introDismissed && settings.hostChatter && (
-        <section className="panel" aria-labelledby="intro-h">
-          <div className="row spread"><h2 id="intro-h">Optional quick intro</h2><button className="btn ghost" onClick={() => updateSettings({ introDismissed: true })}>Dismiss</button></div>
-          <div className="row gap-lg" style={{ alignItems: 'flex-start' }}>
-            <Portrait humanId="HUMAN-ASH" size={56} />
-            <div style={{ flex: 1 }}>{linesFor('HUMAN-ASH', 'onboarding').map((l, i) => <p key={i}>{l}</p>)}</div>
-          </div>
+      {askDates && (
+        <section className="panel notice-panel" aria-labelledby="dates-h">
+          <div className="row spread"><h2 id="dates-h">When are your tests?</h2><button className="btn ghost small" onClick={() => updateSettings({ datesPromptDismissed: true })}>Not now</button></div>
+          <p>Add your units and test, midterm and final dates, and PokerMans puts what's coming up first.</p>
+          <a className="btn" href={href('library')}>Add units and dates</a>
         </section>
       )}
 
+      {unopened.length > 0 && !settings.hideRewards && (
+        <p className="notice info"><a href={href(`pack/${unopened[0].id}`)}>You have {unopened.length} booster pack{unopened.length === 1 ? '' : 's'} to open!</a></p>
+      )}
+
       <div className="grid-2">
-        <section className="panel stack">
-          <h2>Study something</h2>
-          <a className="btn primary big" href={href('import')}><Ico catalog={catalog} art="UI-ICON-NAV-IMPORT" ico="⇪" /> Scan or import pages</a>
-          <a className="btn big" href={href('study')}><Ico catalog={catalog} art="UI-ICON-NAV-STUDY" ico="✎" /> Choose what to study</a>
-          {(() => {
-            const soon = upcoming(study.subjects, study.units, now).slice(0, 3);
-            return soon.length > 0 && (
-              <div>
-                <h3>Coming up</h3>
-                <ul className="plain upcoming">
-                  {soon.map((it) => (
-                    <li key={`${it.kind}-${it.subjectId}-${it.unitId ?? ''}`} className="row spread gap">
-                      <span>{it.label} <span className="muted small">· {formatDay(it.date, now)}</span></span>
-                      <a className="btn small" href={href(studyLink(it))}>Study for it</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })()}
+        <section className="panel stack" aria-labelledby="study-h">
+          <h2 id="study-h">Study what you've set up</h2>
           {active.length > 0 && (
+            <a className="btn primary big" href={href(`session/${active[0].id}`)}>▶ Continue: {ACTIVITY_LABEL[active[0].activity] ?? active[0].activity} · {active[0].cursor} done</a>
+          )}
+          {comingUp.length > 0
+            ? <a className={`btn big ${active.length ? '' : 'primary'}`} href={href(`study?kind=units&unit=${comingUp.map(encodeURIComponent).join(',')}&activity=review`)}><Ico catalog={catalog} art="UI-ICON-NAV-STUDY" ico="✎" /> Study everything coming up</a>
+            : <a className={`btn big ${active.length ? '' : 'primary'}`} href={href('study?kind=all&activity=review')}><Ico catalog={catalog} art="UI-ICON-NAV-STUDY" ico="✎" /> Study everything</a>}
+          {subjects.length > 0 && (
+            <ul className="plain subject-list">
+              {subjects.map((s) => (
+                <li key={s.id}><a className="btn subject-btn" href={href(`study?kind=subject&subject=${encodeURIComponent(s.id)}&activity=review`)}><strong>{s.name}</strong> <span className="muted small">{readyIn(s.id)} questions</span></a></li>
+              ))}
+            </ul>
+          )}
+          {soon.length > 0 && (
             <div>
-              <h3>Continue where you left off</h3>
-              <ul className="plain">
-                {active.slice(0, 3).map((s) => (
-                  <li key={s.id}><a href={href(`session/${s.id}`)}>{ACTIVITY_LABEL[s.activity] ?? s.activity} · {s.cursor} done{s.length ? ` of ${s.questionIds.length}` : ''}</a> <span className="muted small">started {new Date(s.startedAt).toLocaleString()}</span></li>
+              <h3>Coming up</h3>
+              <ul className="plain upcoming">
+                {soon.map((it) => (
+                  <li key={`${it.kind}-${it.subjectId}-${it.unitId ?? ''}`} className="row spread gap">
+                    <span>{it.label} <span className="muted small">· {formatDay(it.date, now)}</span></span>
+                    <a className="btn small" href={href(studyLink(it))}>Study for it</a>
+                  </li>
                 ))}
               </ul>
             </div>
           )}
-          {drafts.length > 0 && <p className="notice info">{drafts.length} generated draft question(s) waiting for your review in the <a href={href('library')}>Library</a>.</p>}
-          <p className="muted small">{approved.length} approved question(s) in your library{study.questions.some((q) => q.origin.kind === 'demo') ? ', including clearly labelled demo samples' : ''}.</p>
+          {due.length > 0 && <p className="small muted">{due.length} question{due.length === 1 ? ' is' : 's are'} ready for review. <a href={href('study?kind=due&activity=review')}>Review them</a></p>}
+          {drafts.length > 0 && <p className="small muted">{drafts.length} question{drafts.length === 1 ? '' : 's'} waiting for a look in the <a href={href('library')}>Library</a>.</p>}
         </section>
 
-        <section className="panel stack">
-          <h2>Collection</h2>
-          {!settings.hideRewards && <p><span className="stat">{balance.balance}</span> <span className="stat-label">{currency.label} to spend · {balance.totalEarned} earned in total</span></p>}
-          {unopened.length > 0 ? <a className="btn" href={href(`pack/${unopened[0].id}`)}><Ico catalog={catalog} art="UI-ICON-NAV-SHOP" ico="◈" /> Open a pack ({unopened.length} unopened)</a> : <a className="btn" href={href('shop')}><Ico catalog={catalog} art="UI-ICON-NAV-SHOP" ico="◈" /> Visit the shop</a>}
-          <a className="btn" href={href('binder')}><Ico catalog={catalog} art="UI-ICON-NAV-COLLECTION" ico="❏" /> Binder</a>
-          <a className="btn" href={href('pokerdex')}><Ico catalog={catalog} art="UI-ICON-NAV-POKERDEX" ico="◉" /> PokerDex</a>
+        <section className="panel stack" aria-labelledby="upload-h">
+          <h2 id="upload-h">Upload more study material</h2>
+          <p className="small muted">Photos of pages, study guides, worksheets, slides or notes. More material means more questions, more cards and more packs.</p>
+          <a className="btn primary big" href={href('import')}><Ico catalog={catalog} art="UI-ICON-NAV-IMPORT" ico="⇪" /> Upload study material</a>
         </section>
       </div>
-
-      {showSuggest && (
-        <section className="panel" aria-labelledby="sug-h">
-          <div className="row spread"><h2 id="sug-h">Optional suggestion</h2><button className="btn ghost" onClick={() => updateSettings({ suggestionsDismissedOn: today })}>Not today</button></div>
-          <p>{due.length > 0 && <>{due.length} question(s) are ready for review. </>}{missed.length > 0 && <>{missed.length} missed question(s) could use another look. </>}Totally optional.</p>
-          <div className="row gap">
-            {due.length > 0 && <a className="btn" href={href('study?kind=due&activity=review')}>Review due items</a>}
-            {missed.length > 0 && <a className="btn" href={href('study?kind=missed&activity=review')}>Retry missed</a>}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

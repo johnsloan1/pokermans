@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.10.0 — 2026-12-05
+
+### Added
+- **A one-step first visit.** A new player sees one sign, "Welcome! Study to win cards and booster packs!", and one big **Upload study material** button. It asks only "What subject?" (with Math, Science, History, English and Spanish as quick picks), then takes photos or files. The pages go into that subject under a unit called "My first upload", to sort out later.
+- **The first round starts early.** Questions go into play batch by batch (the first batch is one page), and a 5-card flashcard round opens as soon as 5 are ready, while the rest keep being written in the background. The home screen shows "Still writing … questions" until they're done. With fewer than 5 questions in all, the round uses what there is.
+- **Claude writes the questions** in the welcome flow when the player is signed in and Claude is set up (owner decision). The welcome screen says so before anything is sent; otherwise it says the on-device generator (not AI) is used.
+- **Achievement cards.** A new release state, *earned*, for cards that never appear in packs, the shop or exchange. The first is **Gloatengo** (PM-C0022, ghost, "Trophy Spirit"), card **ACH-001**, given once for finishing a first study round: "🏆 New achievement: You just finished your first study session." It appears after the round with **Awesome!** and **See my binder**. The admin can also gift earned-only cards. New catalog bundle `achievements-1`; Gloatengo's turnaround sheet (PM-C0022-MASTER) and the ACH-001 card art are installed.
+- **Second visit: test dates.** On a later visit, a player who hasn't added any dates gets a dismissible "When are your tests?" box linking to units and dates.
+- **Admin: Reset progress.** On the admin page, each player has **Reset progress** (type the name to confirm). It removes the player's online game, uploaded files and unopened gifts, and every device of theirs clears its local game the next time it connects; an old copy can't be uploaded back. Name, PIN, sign-ins and gift alerts stay. Migration `0006_reset_epoch.sql`.
+
+### Changed
+- **The home screen has two jobs:** *Study what you've set up* (continue a round, **Study everything coming up** (or **Study everything** when no dates are set), or one subject) and *Upload more study material*. The collection, shop, binder and the rest live in the side bar and menu; a line links to unopened packs. The optional intro and suggestion panels are gone.
+- Study links can name several units (`unit=a,b`).
+- Page reading moved to shared modules (`readFiles.ts`, `readers.ts`) used by the import page and the welcome flow.
+
 ## 0.9.2 — 2026-12-05
 
 ### Added

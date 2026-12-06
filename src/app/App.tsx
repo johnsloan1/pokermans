@@ -21,6 +21,7 @@ import { ContentPage } from '../features/settings/ContentPage';
 import { CardGallery } from '../features/collection/CardGallery';
 import { ArtStudio } from '../features/settings/ArtStudio';
 import { FeedbackButton } from '../components/Feedback';
+import { AchievementReveal } from '../components/AchievementReveal';
 import { AssetImage, useAssetSrc } from '../components/art';
 import { RpCoin } from '../components/ui';
 import type { Catalog } from '../domain/catalog/types';
@@ -154,6 +155,7 @@ export function App() {
         {!settings.hideRewards && <span className="small"><RpCoin />{balance.balance} {currency.short}</span>}
       </header>
       <main id="main" tabIndex={-1}>{page}</main>
+      <AchievementReveal paused={top === 'session' || top === 'welcome'} />
       <nav className="mobile-tabs" aria-label="Main (mobile)">
         {NAV.filter((n) => MOBILE_MAIN.includes(n.to)).map((n) => (
           <a key={n.to} href={href(n.to)} aria-current={isCurrent(n.match) ? 'page' : undefined}><span className="tab-ico" aria-hidden="true"><NavIcon catalog={catalog} art={n.art} ico={n.ico} /></span>{n.label.split(' ')[0]}</a>

@@ -79,7 +79,8 @@ async function sha256Hex(text: string): Promise<string> {
   return Array.from(d, (x) => x.toString(16).padStart(2, '0')).join('');
 }
 
-interface SyncState { rev: number; hash: string | null }
+/** epoch: the admin "reset progress" count this device has caught up with. */
+interface SyncState { rev: number; hash: string | null; epoch?: number }
 
 export interface SyncOptions {
   api: Api;
@@ -95,6 +96,8 @@ export class SyncEngine {
   status: SyncStatus = 'idle';
   lastError: string | null = null;
   lastSavedAt: string | null = null;
+  /** Set when a push found (and caught up with) a progress reset: the app should reload what it shows. */
+  resetSeen = false;
   private listeners = new Set<() => void>();
   private chain: Promise<unknown> = Promise.resolve();
   private kv: KV;
@@ -147,11 +150,12 @@ export class SyncEngine {
     try {
       this.set('saving');
       const res = await call(this.o.api, 'GET', '/api/save');
-      if (res.status === 404) { this.set('saved'); return false; }
+      const wiped = res.status === 404 || res.ok ? await this.catchUpReset(res) : false;
+      if (res.status === 404) { this.set('saved'); return wiped; }
       if (!res.ok) throw new ApiError(res.status, `Could not load your save (${res.status}).`);
       const rev = Number(res.headers.get('x-pm-rev'));
       const st = this.state;
-      const changed = rev !== st.rev ? await this.adopt(rev, new Uint8Array(await res.arrayBuffer())) : false;
+      const changed = (rev !== st.rev ? await this.adopt(rev, new Uint8Array(await res.arrayBuffer())) : false) || wiped;
       await this.downloadMissingFiles();
       this.set('saved');
       return changed;
@@ -167,13 +171,31 @@ export class SyncEngine {
     if (!server.ok) throw new Error(`The saved game on the server could not be read: ${server.errors[0]}`);
     await applyRestore(this.o.db, server, 'replace', { preserve: ['blobs'] });
     // The synced baseline is exactly the server copy as it now sits locally.
-    this.saveState({ rev, hash: (await this.localSave()).hash });
+    this.saveState({ rev, hash: (await this.localSave()).hash, epoch: st.epoch });
     if (dirty) {
       // Add back what this device made (new records only; ledger de-duplicated by key).
       // If that changes anything, the next push uploads it on top of `rev`.
       const mine = planRestore(local.backup);
       if (mine.ok) await applyRestore(this.o.db, mine, 'merge');
     }
+    return true;
+  }
+
+  /**
+   * The person who runs PokerMans reset this player's progress: clear the game on
+   * this device (keeping display settings and installed card sets) so the old copy
+   * is never uploaded again, then start from the server's fresh state.
+   */
+  private async catchUpReset(res: Response): Promise<boolean> {
+    const epoch = Number(res.headers.get('x-pm-epoch') ?? 'NaN');
+    if (!Number.isInteger(epoch)) return false;
+    const st = this.state;
+    if ((st.epoch ?? 0) === epoch) return false;
+    const db = this.o.db;
+    const keep = new Set(['settings', 'catalogExt']);
+    for (const name of Array.from(db.objectStoreNames)) if (!keep.has(name)) await db.clear(name as never);
+    await repo.saveSettings(db, { firstUploadAt: undefined, datesPromptDismissed: undefined, introDismissed: false, suggestionsDismissedOn: undefined });
+    this.saveState({ rev: 0, hash: null, epoch });
     return true;
   }
 
@@ -192,12 +214,14 @@ export class SyncEngine {
       const summary = await summarise(this.o.db);
       const res = await call(this.o.api, 'PUT', '/api/save', {
         body: (await gzip(local.text)) as BodyInit,
-        headers: { 'content-type': 'application/octet-stream', 'x-pm-base-rev': String(st.rev), 'x-pm-summary': b64urlJson(summary) },
+        headers: { 'content-type': 'application/octet-stream', 'x-pm-base-rev': String(st.rev), 'x-pm-epoch': String(st.epoch ?? 0), 'x-pm-summary': b64urlJson(summary) },
       });
       if (res.status === 409 && !retried) {
-        // Another device saved first: take theirs, keep ours on top, try again.
+        // Another device saved first (take theirs, keep ours on top), or progress was reset (clear first). Then try again.
         const r = await call(this.o.api, 'GET', '/api/save');
+        const wiped = r.status === 404 || r.ok ? await this.catchUpReset(r) : false;
         if (r.ok) await this.adopt(Number(r.headers.get('x-pm-rev')), new Uint8Array(await r.arrayBuffer()));
+        if (wiped) this.resetSeen = true;
         return this.doPush(true);
       }
       if (!res.ok) {
@@ -206,7 +230,7 @@ export class SyncEngine {
         throw new ApiError(res.status, msg);
       }
       const { rev } = (await res.json()) as { rev: number };
-      this.saveState({ rev, hash: local.hash });
+      this.saveState({ rev, hash: local.hash, epoch: st.epoch });
       this.lastSavedAt = new Date().toISOString();
       await this.deleteRemovedFiles();
       this.set('saved');

@@ -116,9 +116,9 @@ export function AppProvider({ children, dbName = DB_NAME, account }: { children:
   useEffect(() => {
     const engine = engineRef.current;
     if (!db || !engine || version === 0) return;
-    const t = setTimeout(() => { engine.push().catch(() => {}); }, 2000);
+    const t = setTimeout(() => { engine.push().then(() => { if (engine.resetSeen) { engine.resetSeen = false; void reloadFromDb(); } }).catch(() => {}); }, 2000);
     return () => clearTimeout(t);
-  }, [db, version]);
+  }, [db, version, reloadFromDb]);
   useEffect(() => {
     const engine = engineRef.current;
     if (!db || !engine) return;

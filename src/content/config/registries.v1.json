@@ -41,7 +41,8 @@
   "releaseStates": {
     "planned": { "label": "Planned", "collectible": false },
     "released": { "label": "Released", "collectible": true },
-    "retired": { "label": "Retired", "collectible": false }
+    "retired": { "label": "Retired", "collectible": false },
+    "earned": { "label": "Earned only (never in packs or the shop)", "collectible": false }
   },
   "artApprovedStatuses": ["approved", "final"]
 }
