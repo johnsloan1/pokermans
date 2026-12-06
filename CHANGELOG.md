@@ -17,6 +17,10 @@
 - Art: Machump's common card (FM-011), which releases it.
 - Art: 25 more cards (FM-014–021, FM-032, FM-035–042, FM-053, FM-057–063): standard, holo and full-art cards for Eevee'tually, Abra-caduh, Diglettuce, Meowthwash, Laprascal, Slowbruh, Butterfreezer, Dragonmight and Machump. 62 of 63 cards are now released; only FM-056 still waits for art.
 - Art: Eevee'tually's full-art card FM-056 (hiding behind an enormous restaurant menu). All 63 cards are now released.
+- Art: Major Mayo, Misty Mustard and Pepper Jack portraits; six booster pack wrappers; expression and power sheets for Charblunder, Squirtleak, Bulbasore, Jigglypoot, Snorelax and Psyduh in the PokerDex; the air type icon.
+- Art: new backgrounds: league arena (Challenges), tutoring room (Progress) and a trailhead camp (Study setup).
+- Chickapu now appears with his lines: confused after a missed answer, happy on the results screen.
+- Shop: the "cards finished" count no longer includes achievement cards, which can't be won from packs.
 
 ### Changed
 - **The home screen has two jobs:** *Study what you've set up* (continue a round, **Study everything coming up** (or **Study everything** when no dates are set), or one subject) and *Upload more study material*. The collection, shop, binder and the rest live in the side bar and menu; a line links to unopened packs. The optional intro and suggestion panels are gone.

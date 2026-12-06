@@ -13,7 +13,7 @@ import { ACTIVITY_LABEL, isChoiceQuiz, type Attempt, type AttemptResult, type Qu
 import type { LedgerEntry } from '../../domain/economy/rewards';
 import type { SourcePage } from '../../domain/sources/types';
 import { Modal } from '../../components/cards/CardInspect';
-import { chickapuLine } from '../../components/Host';
+import { chickapuLine, ChickapuSays } from '../../components/Host';
 import { RpCoin, useSound } from '../../components/ui';
 import { AssetImage } from '../../components/art';
 
@@ -246,7 +246,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
               {last.correct && spelling && <p className="small">Close enough! It's spelled <strong>{q.answer}</strong>.</p>}
               {!last.correct && <p>Correct answer: <strong>{q.answer}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{response}”)</> : null}</p>}
               {q.rationale && <p className="small">{q.rationale}</p>}
-              {!last.correct && !settings.plainStudy && settings.hostChatter && <p className="small muted">{chickapuLine('incorrect', last.attempt.id.charCodeAt(3))}</p>}
+              {!last.correct && !settings.plainStudy && settings.hostChatter && <ChickapuSays mood="confused" line={chickapuLine('incorrect', last.attempt.id.charCodeAt(3))} />}
             </div>
             {!last.correct && last.attempt.result === 'incorrect' && (
               <button className="link-btn small" onClick={async () => { const g = await repo.overrideGrade(db, last.attempt.id); setLast({ ...last, correct: true }); refresh(); toast(g.length ? 'Marked correct. Thanks for checking.' : 'Marked correct.'); }}>I was right: mark correct</button>

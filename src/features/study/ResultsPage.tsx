@@ -4,7 +4,7 @@ import { sessionAttempts } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import type { Question, StudySession } from '../../domain/study/types';
 import type { LedgerEntry } from '../../domain/economy/rewards';
-import { chickapuLine } from '../../components/Host';
+import { chickapuLine, ChickapuSays } from '../../components/Host';
 import { rewardsConfig } from '../../domain/economy/rewards';
 
 export function ResultsPage({ sessionId }: { sessionId: string }) {
@@ -42,7 +42,7 @@ export function ResultsPage({ sessionId }: { sessionId: string }) {
   return (
     <div className="study-card">
       <h1>Results</h1>
-      {!settings.plainStudy && settings.hostChatter && <p className="muted">{chickapuLine('session_end', attempts.length)}</p>}
+      {!settings.plainStudy && settings.hostChatter && <ChickapuSays mood="happy" line={chickapuLine('session_end', attempts.length)} />}
       <div className="panel grid-3">
         <div><div className="stat">{attempts.length}</div><div className="stat-label">attempts</div></div>
         <div><div className="stat">{correct}</div><div className="stat-label">correct / known</div></div>

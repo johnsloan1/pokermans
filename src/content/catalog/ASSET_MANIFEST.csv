@@ -6,38 +6,38 @@ FM-001-ART,card_art,assets/cards/FM/FM-001.webp,5:3,1800,1080,PM-C0001,FM-001,ap
 FM-022-ART,card_art,assets/cards/FM/FM-022.webp,5:3,1800,1080,PM-C0001,FM-022,approved,1,,Rear lightning erupts; feathers stand on end and eyes widen.
 FM-043-ART,card_art,assets/cards/FM/FM-043.webp,63:88,1260,1760,PM-C0001,FM-043,approved,1,,"Proud amid scorch marks, smoke rising from head."
 PM-C0002-MASTER,master,assets/creatures/PM-C0002/master_v1.png,3:2,1800,1200,PM-C0002,,approved,1,,Approve master before derivative artwork.
-PM-C0002-EXPRESSIONS,expressions,assets/creatures/PM-C0002/expressions_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
-PM-C0002-POWER,power_sequence,assets/creatures/PM-C0002/power_sequence_v1.png,3:2,1800,1200,PM-C0002,,planned,0,,Use approved master.
+PM-C0002-EXPRESSIONS,expressions,assets/creatures/PM-C0002/expressions_v1.png,3:2,1800,1200,PM-C0002,,approved,1,,Use approved master.
+PM-C0002-POWER,power_sequence,assets/creatures/PM-C0002/power_sequence_v1.png,3:2,1800,1200,PM-C0002,,approved,1,,Use approved master.
 FM-002-ART,card_art,assets/cards/FM/FM-002.webp,5:3,1800,1080,PM-C0002,FM-002,approved,1,,Examines own tail beside campfire.
 FM-023-ART,card_art,assets/cards/FM/FM-023.webp,5:3,1800,1080,PM-C0002,FM-023,approved,1,,Breathes fire while running away from it.
 FM-044-ART,card_art,assets/cards/FM/FM-044.webp,63:88,1260,1760,PM-C0002,FM-044,approved,1,,Oven mitts and fire extinguisher beside smoke detector.
 PM-C0003-MASTER,master,assets/creatures/PM-C0003/master_v1.png,3:2,1800,1200,PM-C0003,,approved,1,,Approve master before derivative artwork.
-PM-C0003-EXPRESSIONS,expressions,assets/creatures/PM-C0003/expressions_v1.png,3:2,1800,1200,PM-C0003,,planned,0,,Use approved master.
-PM-C0003-POWER,power_sequence,assets/creatures/PM-C0003/power_sequence_v1.png,3:2,1800,1200,PM-C0003,,planned,0,,Use approved master.
+PM-C0003-EXPRESSIONS,expressions,assets/creatures/PM-C0003/expressions_v1.png,3:2,1800,1200,PM-C0003,,approved,1,,Use approved master.
+PM-C0003-POWER,power_sequence,assets/creatures/PM-C0003/power_sequence_v1.png,3:2,1800,1200,PM-C0003,,approved,1,,Use approved master.
 FM-003-ART,card_art,assets/cards/FM/FM-003.webp,5:3,1800,1080,PM-C0003,FM-003,approved,1,,Pondside with puddle under shell.
 FM-024-ART,card_art,assets/cards/FM/FM-024.webp,5:3,1800,1080,PM-C0003,FM-024,approved,1,,Heroic water attack emerges as trickle.
 FM-045-ART,card_art,assets/cards/FM/FM-045.webp,63:88,1260,1760,PM-C0003,FM-045,approved,1,,Plumber attempts shell repair; giant drinking straw.
 PM-C0004-MASTER,master,assets/creatures/PM-C0004/master_v2.png,3:2,1800,1200,PM-C0004,,approved,2,,"r2: red body, permanent head cold (owner-approved 2026-12-05 13:30). Replaces the green r1 design, which was never installed."
-PM-C0004-EXPRESSIONS,expressions,assets/creatures/PM-C0004/expressions_v1.png,3:2,1800,1200,PM-C0004,,planned,0,,Use approved master.
-PM-C0004-POWER,power_sequence,assets/creatures/PM-C0004/power_sequence_v1.png,3:2,1800,1200,PM-C0004,,planned,0,,Use approved master.
+PM-C0004-EXPRESSIONS,expressions,assets/creatures/PM-C0004/expressions_v1.png,3:2,1800,1200,PM-C0004,,approved,1,,Use approved master.
+PM-C0004-POWER,power_sequence,assets/creatures/PM-C0004/power_sequence_v1.png,3:2,1800,1200,PM-C0004,,approved,1,,Use approved master.
 FM-004-ART,card_art,assets/cards/FM/FM-004.webp,5:3,1800,1080,PM-C0004,FM-004,approved,1,,Watery eyes in lush blooming garden.
 FM-025-ART,card_art,assets/cards/FM/FM-025.webp,5:3,1800,1080,PM-C0004,FM-025,approved,1,,Pollen explosion triggers huge sneeze.
 FM-046-ART,card_art,assets/cards/FM/FM-046.webp,63:88,1260,1760,PM-C0004,FM-046,approved,1,,Miserable in greenhouse full of tissues and flowers.
 PM-C0005-MASTER,master,assets/creatures/PM-C0005/master_v1.png,3:2,1800,1200,PM-C0005,,approved,1,,Approve master before derivative artwork.
-PM-C0005-EXPRESSIONS,expressions,assets/creatures/PM-C0005/expressions_v1.png,3:2,1800,1200,PM-C0005,,planned,0,,Use approved master.
-PM-C0005-POWER,power_sequence,assets/creatures/PM-C0005/power_sequence_v1.png,3:2,1800,1200,PM-C0005,,planned,0,,Use approved master.
+PM-C0005-EXPRESSIONS,expressions,assets/creatures/PM-C0005/expressions_v1.png,3:2,1800,1200,PM-C0005,,approved,1,,Use approved master.
+PM-C0005-POWER,power_sequence,assets/creatures/PM-C0005/power_sequence_v1.png,3:2,1800,1200,PM-C0005,,approved,1,,Use approved master.
 FM-005-ART,card_art,assets/cards/FM/FM-005.webp,5:3,1800,1080,PM-C0005,FM-005,approved,1,,Proud woodland stage performance.
 FM-026-ART,card_art,assets/cards/FM/FM-026.webp,5:3,1800,1080,PM-C0005,FM-026,approved,1,,Sparkling notes and gas cloud; audience collapses.
 FM-047-ART,card_art,assets/cards/FM/FM-047.webp,63:88,1260,1760,PM-C0005,FM-047,approved,1,,Bows before unconscious concert hall.
 PM-C0006-MASTER,master,assets/creatures/PM-C0006/master_v1.png,3:2,1800,1200,PM-C0006,,approved,1,,Approve master before derivative artwork.
-PM-C0006-EXPRESSIONS,expressions,assets/creatures/PM-C0006/expressions_v1.png,3:2,1800,1200,PM-C0006,,planned,0,,Use approved master.
-PM-C0006-POWER,power_sequence,assets/creatures/PM-C0006/power_sequence_v1.png,3:2,1800,1200,PM-C0006,,planned,0,,Use approved master.
+PM-C0006-EXPRESSIONS,expressions,assets/creatures/PM-C0006/expressions_v1.png,3:2,1800,1200,PM-C0006,,approved,1,,Use approved master.
+PM-C0006-POWER,power_sequence,assets/creatures/PM-C0006/power_sequence_v1.png,3:2,1800,1200,PM-C0006,,approved,1,,Use approved master.
 FM-006-ART,card_art,assets/cards/FM/FM-006.webp,5:3,1800,1080,PM-C0006,FM-006,approved,1,,Asleep under tree with tiny pillow.
 FM-027-ART,card_art,assets/cards/FM/FM-027.webp,5:3,1800,1080,PM-C0006,FM-027,approved,1,,Shockwaves crack ground as eyes snap open.
 FM-048-ART,card_art,assets/cards/FM/FM-048.webp,63:88,1260,1760,PM-C0006,FM-048,approved,1,,"Earplugs, headphones, blankets and white-noise machine."
 PM-C0007-MASTER,master,assets/creatures/PM-C0007/master_v1.png,3:2,1800,1200,PM-C0007,,approved,1,,Approve master before derivative artwork.
-PM-C0007-EXPRESSIONS,expressions,assets/creatures/PM-C0007/expressions_v1.png,3:2,1800,1200,PM-C0007,,planned,0,,Use approved master.
-PM-C0007-POWER,power_sequence,assets/creatures/PM-C0007/power_sequence_v1.png,3:2,1800,1200,PM-C0007,,planned,0,,Use approved master.
+PM-C0007-EXPRESSIONS,expressions,assets/creatures/PM-C0007/expressions_v1.png,3:2,1800,1200,PM-C0007,,approved,1,,Use approved master.
+PM-C0007-POWER,power_sequence,assets/creatures/PM-C0007/power_sequence_v1.png,3:2,1800,1200,PM-C0007,,approved,1,,Use approved master.
 FM-007-ART,card_art,assets/cards/FM/FM-007.webp,5:3,1800,1080,PM-C0007,FM-007,approved,1,,Bewildered by pond reflection.
 FM-028-ART,card_art,assets/cards/FM/FM-028.webp,5:3,1800,1080,PM-C0007,FM-028,approved,1,,Brilliant psychic energy with empty thought bubbles.
 FM-049-ART,card_art,assets/cards/FM/FM-049.webp,63:88,1260,1760,PM-C0007,FM-049,approved,1,,Detective office full of blank sticky notes.
@@ -128,10 +128,10 @@ FM-063-ART,card_art,assets/cards/FM/FM-063.webp,63:88,1260,1760,PM-C0021,FM-063,
 SHARED-BACK,card_back,assets/shared/card_back.jpg,63:88,1260,1760,,,approved,1,,
 SHARED-LOGO,logo,assets/shared/pokermans_logo.png,flexible,,,,,approved,1,,
 SHARED-QUESTIONABALL,icon,assets/shared/questionaball.png,1:1,,,,,approved,1,,
-FM-PACK-001,pack_art,assets/packs/FM/FM-PACK-001.webp,2:3,1200,1800,PM-C0001,,planned,0,,
-FM-PACK-002,pack_art,assets/packs/FM/FM-PACK-002.webp,2:3,1200,1800,PM-C0002,,planned,0,,
-FM-PACK-003,pack_art,assets/packs/FM/FM-PACK-003.webp,2:3,1200,1800,PM-C0003,,planned,0,,
-FM-PACK-009,pack_art,assets/packs/FM/FM-PACK-009.webp,2:3,1200,1800,PM-C0009,,planned,0,,
-FM-PACK-021,pack_art,assets/packs/FM/FM-PACK-021.webp,2:3,1200,1800,PM-C0021,,planned,0,,
-FM-PACK-008,pack_art,assets/packs/FM/FM-PACK-008.webp,2:3,1200,1800,PM-C0008,,planned,0,,
+FM-PACK-001,pack_art,assets/packs/FM/FM-PACK-001.webp,2:3,1200,1800,PM-C0001,,approved,1,,
+FM-PACK-002,pack_art,assets/packs/FM/FM-PACK-002.webp,2:3,1200,1800,PM-C0002,,approved,1,,
+FM-PACK-003,pack_art,assets/packs/FM/FM-PACK-003.webp,2:3,1200,1800,PM-C0003,,approved,1,,
+FM-PACK-009,pack_art,assets/packs/FM/FM-PACK-009.webp,2:3,1200,1800,PM-C0009,,approved,1,,
+FM-PACK-021,pack_art,assets/packs/FM/FM-PACK-021.webp,2:3,1200,1800,PM-C0021,,approved,1,,
+FM-PACK-008,pack_art,assets/packs/FM/FM-PACK-008.webp,2:3,1200,1800,PM-C0008,,approved,1,,
 PM-C0001-CONCEPT,provisional_reference,02_Artwork_Production/references/chickapu_concept_v0.png,4:3,1408,1056,PM-C0001,,provisional,0,,Original bird-like concept only; not approved master. Not a game asset.

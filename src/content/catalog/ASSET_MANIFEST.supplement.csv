@@ -1,10 +1,10 @@
 asset_id,role,path,aspect,target_width,target_height,creature_id,card_id,status,revision,reference_version,notes
 HUMAN-ASH-PORTRAIT,portrait,assets/humans/HUMAN-ASH.png,1:1,1024,1024,,,approved,1,,"Host portrait for Ash Ketchup. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 HUMAN-OATS-PORTRAIT,portrait,assets/humans/HUMAN-OATS.png,1:1,1024,1024,,,approved,1,,"Host portrait for Professor Oatmeal. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
-HUMAN-MUSTARD-PORTRAIT,portrait,assets/humans/HUMAN-MUSTARD.png,1:1,1024,1024,,,planned,0,,"Host portrait for Misty Mustard. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
+HUMAN-MUSTARD-PORTRAIT,portrait,assets/humans/HUMAN-MUSTARD.png,1:1,1024,1024,,,approved,1,,"Host portrait for Misty Mustard. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 HUMAN-BROCCOLI-PORTRAIT,portrait,assets/humans/HUMAN-BROCCOLI.png,1:1,1024,1024,,,planned,0,,"Host portrait for Brockoli. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
-HUMAN-MAYO-PORTRAIT,portrait,assets/humans/HUMAN-MAYO.png,1:1,1024,1024,,,planned,0,,"Host portrait for Major Mayo. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
-HUMAN-PEPPER-PORTRAIT,portrait,assets/humans/HUMAN-PEPPER.png,1:1,1024,1024,,,planned,0,,"Host portrait for Pepper Jack. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
+HUMAN-MAYO-PORTRAIT,portrait,assets/humans/HUMAN-MAYO.png,1:1,1024,1024,,,approved,1,,"Host portrait for Major Mayo. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
+HUMAN-PEPPER-PORTRAIT,portrait,assets/humans/HUMAN-PEPPER.png,1:1,1024,1024,,,approved,1,,"Host portrait for Pepper Jack. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 HUMAN-PICKLES-PORTRAIT,portrait,assets/humans/HUMAN-PICKLES.png,1:1,1024,1024,,,planned,0,,"Host portrait for Dr. Dill Pickles. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 HUMAN-BAGEL-PORTRAIT,portrait,assets/humans/HUMAN-BAGEL.png,1:1,1024,1024,,,planned,0,,"Host portrait for Bonnie Bagel. Added by the build (not in the supplied manifest); text-free, head-and-shoulders."
 ENV-TRAINER-HQ,environment,assets/environments/trainer_hq.jpg,16:9,1920,1080,,,approved,1,,"Trainer Headquarters background (home screen). Added by the build from the art session's delivery; no characters, UI or text."
@@ -36,7 +36,7 @@ UI-TYPE-GHOST,type_icon,assets/ui/types/ghost.png,1:1,512,512,,,approved,1,,Type
 UI-TYPE-NORMAL,type_icon,assets/ui/types/normal.png,1:1,512,512,,,approved,1,,Type icon (normal) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-ICE,type_icon,assets/ui/types/ice.png,1:1,512,512,,,approved,1,,Type icon (ice) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-DRAGON,type_icon,assets/ui/types/dragon.png,1:1,512,512,,,approved,1,,Type icon (dragon) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
-UI-TYPE-AIR,type_icon,assets/ui/types/air.png,1:1,512,512,,,planned,0,,Type icon (air) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
+UI-TYPE-AIR,type_icon,assets/ui/types/air.png,1:1,512,512,,,approved,1,,Type icon (air) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-NEUTRAL,type_icon,assets/ui/types/neutral.png,1:1,512,512,,,approved,1,,Type icon (neutral) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-RARITY-COMMON,rarity_icon,assets/ui/rarity/common.png,1:1,512,512,,,approved,1,,Rarity icon (common) in the card footer. Added by the build; shipped at 128 px. Until approved the text symbol shows; the rarity name stays in the label.
 UI-RARITY-UNCOMMON,rarity_icon,assets/ui/rarity/uncommon.png,1:1,512,512,,,approved,1,,Rarity icon (uncommon) in the card footer. Added by the build; shipped at 128 px. Until approved the text symbol shows; the rarity name stays in the label.
@@ -48,3 +48,10 @@ FX-HOLO-RAINBOW,holo_texture,assets/fx/holo_rainbow.jpg,1:1,1024,1024,,,approved
 FX-HOLO-COSMIC,holo_texture,assets/fx/holo_cosmic.jpg,1:1,1024,1024,,,approved,1,,"Pastel cosmic holo texture, blended over the art of illustration-rare (full-art) cards. Shipped at 512 px JPEG like holo_rainbow."
 FX-HOLO-SPARKLE,holo_texture,assets/fx/holo_sparkle.jpg,1:1,1024,1024,,,approved,1,,"Pastel sparkle holo texture, blended over the art of legendary-rarity foil cards. Shipped at 512 px JPEG like holo_rainbow."
 SHARED-APP-ICON,app_icon,assets/shared/app_icon.png,1:1,1024,1024,,,approved,1,,"App icon (QuestionaBall on teal). Shipped as public/icons (512, 192, 180 apple-touch, 64 favicon); a 512 px copy kept here."
+ENV-EXPEDITION_OUTDOOR,environment,assets/environments/expedition_outdoor.jpg,16:9,1920,1080,,,approved,1,,"Expedition background (study setup): sunny trailhead camp, path, footbridge and mountains. Added by the build from the art session's delivery; no characters, UI or text."
+ENV-LEAGUE_ARENA,environment,assets/environments/league_arena.jpg,16:9,1920,1080,,,approved,1,,"League arena background (Challenges): oval tournament stage, empty seating, blank screen. Added by the build from the art session's delivery; no characters, UI or text."
+ENV-TUTORING_ROOM,environment,assets/environments/tutoring_room.jpg,16:9,1920,1080,,,approved,1,,"Tutoring room background (Progress): desk, chalkboard, bookshelves, armchairs. Added by the build from the art session's delivery; no characters, UI or text."
+PM-C0001-SPRITE-NEUTRAL,creature_sprite,assets/creatures/PM-C0001/sprite_neutral.png,1:1,1024,1024,PM-C0001,,approved,1,,"Chickapu neutral sprite, transparent. Shipped at 256 px."
+PM-C0001-SPRITE-HAPPY,creature_sprite,assets/creatures/PM-C0001/sprite_happy.png,1:1,1024,1024,PM-C0001,,approved,1,,"Chickapu happy sprite, transparent. Shipped at 256 px; shown with Chickapu's line on the results screen."
+PM-C0001-SPRITE-CONFUSED,creature_sprite,assets/creatures/PM-C0001/sprite_confused.png,1:1,1024,1024,PM-C0001,,approved,1,,"Chickapu confused sprite, transparent. Shipped at 256 px; shown with Chickapu's line after a missed answer."
+PM-C0001-SPRITE-SHOCKED,creature_sprite,assets/creatures/PM-C0001/sprite_shocked.png,1:1,1024,1024,PM-C0001,,approved,1,,"Chickapu shocked sprite, transparent. Shipped at 256 px."

@@ -22,6 +22,20 @@ export function chickapuLine(kind: 'incorrect' | 'correct' | 'session_end', seed
   return pool[seed % pool.length] ?? '';
 }
 
+export type ChickapuMood = 'neutral' | 'happy' | 'confused' | 'shocked';
+
+/** Chickapu saying a line, with his matching sprite when that art is approved (text alone otherwise). */
+export function ChickapuSays({ mood, line }: { mood: ChickapuMood; line: string }) {
+  const { catalog } = useApp();
+  if (!line) return null;
+  return (
+    <div className="chickapu-says">
+      <AssetImage catalog={catalog} assetId={`PM-C0001-SPRITE-${mood.toUpperCase()}`} alt="" className="chickapu-sprite" fallback={null} />
+      <p className="small muted">{line}</p>
+    </div>
+  );
+}
+
 /** Neutral labelled portrait placeholder until commissioned art arrives. */
 export function Portrait({ humanId, size = 64 }: { humanId: string; size?: number }) {
   const { catalog } = useApp();

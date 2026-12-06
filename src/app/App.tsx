@@ -38,7 +38,7 @@ const SCENES: Record<string, string> = {
   library: 'ENV-RESEARCH-LAB', source: 'ENV-RESEARCH-LAB', review: 'ENV-RESEARCH-LAB', import: 'ENV-RESEARCH-LAB', pokerdex: 'ENV-RESEARCH-LAB', content: 'ENV-RESEARCH-LAB',
   shop: 'ENV-CARD-EMPORIUM', pack: 'ENV-PACK-OPENING',
   binder: 'ENV-COLLECTION_ARCHIVE', gallery: 'ENV-COLLECTION_ARCHIVE',
-  study: 'ENV-TRAINING-GROUNDS', session: 'ENV-TRAINING-GROUNDS', results: 'ENV-TRAINING-GROUNDS', challenges: 'ENV-TRAINING-GROUNDS', progress: 'ENV-TRAINING-GROUNDS',
+  study: 'ENV-EXPEDITION_OUTDOOR', session: 'ENV-TRAINING-GROUNDS', results: 'ENV-TRAINING-GROUNDS', challenges: 'ENV-LEAGUE_ARENA', progress: 'ENV-TUTORING_ROOM',
 };
 const STUDY_AREAS = new Set(['study', 'session', 'results']);
 
