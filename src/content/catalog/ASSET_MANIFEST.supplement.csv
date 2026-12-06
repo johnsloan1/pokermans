@@ -29,12 +29,12 @@ UI-TYPE-ELECTRIC,type_icon,assets/ui/types/electric.png,1:1,512,512,,,approved,1
 UI-TYPE-FIRE,type_icon,assets/ui/types/fire.png,1:1,512,512,,,approved,1,,Type icon (fire) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-WATER,type_icon,assets/ui/types/water.png,1:1,512,512,,,approved,1,,Type icon (water) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-GRASS,type_icon,assets/ui/types/grass.png,1:1,512,512,,,approved,1,,Type icon (grass) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
-UI-TYPE-PSYCHIC,type_icon,assets/ui/types/psychic.png,1:1,512,512,,,planned,0,,Type icon (psychic) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
-UI-TYPE-FIGHTING,type_icon,assets/ui/types/fighting.png,1:1,512,512,,,planned,0,,Type icon (fighting) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
-UI-TYPE-ROCK,type_icon,assets/ui/types/rock.png,1:1,512,512,,,planned,0,,Type icon (rock) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
+UI-TYPE-PSYCHIC,type_icon,assets/ui/types/psychic.png,1:1,512,512,,,approved,1,,Type icon (psychic) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
+UI-TYPE-FIGHTING,type_icon,assets/ui/types/fighting.png,1:1,512,512,,,approved,1,,Type icon (fighting) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
+UI-TYPE-ROCK,type_icon,assets/ui/types/rock.png,1:1,512,512,,,approved,1,,Type icon (rock) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-GHOST,type_icon,assets/ui/types/ghost.png,1:1,512,512,,,planned,0,,Type icon (ghost) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-NORMAL,type_icon,assets/ui/types/normal.png,1:1,512,512,,,planned,0,,Type icon (normal) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
-UI-TYPE-ICE,type_icon,assets/ui/types/ice.png,1:1,512,512,,,planned,0,,Type icon (ice) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
+UI-TYPE-ICE,type_icon,assets/ui/types/ice.png,1:1,512,512,,,approved,1,,Type icon (ice) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-DRAGON,type_icon,assets/ui/types/dragon.png,1:1,512,512,,,planned,0,,Type icon (dragon) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-AIR,type_icon,assets/ui/types/air.png,1:1,512,512,,,planned,0,,Type icon (air) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.
 UI-TYPE-NEUTRAL,type_icon,assets/ui/types/neutral.png,1:1,512,512,,,planned,0,,Type icon (neutral) on cards and the PokerDex. Added by the build; shipped at 128 px. Until approved the drawn glyph shows.

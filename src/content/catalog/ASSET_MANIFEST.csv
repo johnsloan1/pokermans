@@ -57,8 +57,8 @@ PM-C0010-MASTER,master,assets/creatures/PM-C0010/master_v1.png,3:2,1800,1200,PM-
 PM-C0010-EXPRESSIONS,expressions,assets/creatures/PM-C0010/expressions_v1.png,3:2,1800,1200,PM-C0010,,planned,0,,Use approved master.
 PM-C0010-POWER,power_sequence,assets/creatures/PM-C0010/power_sequence_v1.png,3:2,1800,1200,PM-C0010,,planned,0,,Use approved master.
 FM-010-ART,card_art,assets/cards/FM/FM-010.webp,5:3,1800,1080,PM-C0010,FM-010,approved,1,,Grins behind gravestone.
-FM-031-ART,card_art,assets/cards/FM/FM-031.webp,5:3,1800,1080,PM-C0010,FM-031,planned,0,,"Almost invisible with glowing eyes and obvious vocal sound-wave effects, no lettering."
-FM-052-ART,card_art,assets/cards/FM/FM-052.webp,63:88,1260,1760,PM-C0010,FM-052,planned,0,,"Haunted house, pointing toward own hiding place."
+FM-031-ART,card_art,assets/cards/FM/FM-031.webp,5:3,1800,1080,PM-C0010,FM-031,approved,1,,"Almost invisible with glowing eyes and obvious vocal sound-wave effects, no lettering."
+FM-052-ART,card_art,assets/cards/FM/FM-052.webp,63:88,1260,1760,PM-C0010,FM-052,approved,1,,"Haunted house, pointing toward own hiding place."
 PM-C0011-MASTER,master,assets/creatures/PM-C0011/master_v1.png,3:2,1800,1200,PM-C0011,,planned,0,,Approve master before derivative artwork.
 PM-C0011-EXPRESSIONS,expressions,assets/creatures/PM-C0011/expressions_v1.png,3:2,1800,1200,PM-C0011,,planned,0,,Use approved master.
 PM-C0011-POWER,power_sequence,assets/creatures/PM-C0011/power_sequence_v1.png,3:2,1800,1200,PM-C0011,,planned,0,,Use approved master.
@@ -69,14 +69,14 @@ PM-C0012-MASTER,master,assets/creatures/PM-C0012/master_v1.png,3:2,1800,1200,PM-
 PM-C0012-EXPRESSIONS,expressions,assets/creatures/PM-C0012/expressions_v1.png,3:2,1800,1200,PM-C0012,,planned,0,,Use approved master.
 PM-C0012-POWER,power_sequence,assets/creatures/PM-C0012/power_sequence_v1.png,3:2,1800,1200,PM-C0012,,planned,0,,Use approved master.
 FM-012-ART,card_art,assets/cards/FM/FM-012.webp,5:3,1800,1080,PM-C0012,FM-012,approved,1,,Hovers above desert ledge.
-FM-033-ART,card_art,assets/cards/FM/FM-033.webp,5:3,1800,1080,PM-C0012,FM-033,planned,0,,Ground attack sinks halfway in mud.
-FM-054-ART,card_art,assets/cards/FM/FM-054.webp,63:88,1260,1760,PM-C0012,FM-054,planned,0,,"Trapped in wet concrete, workers bewildered."
+FM-033-ART,card_art,assets/cards/FM/FM-033.webp,5:3,1800,1080,PM-C0012,FM-033,approved,1,,Ground attack sinks halfway in mud.
+FM-054-ART,card_art,assets/cards/FM/FM-054.webp,63:88,1260,1760,PM-C0012,FM-054,approved,1,,"Trapped in wet concrete, workers bewildered."
 PM-C0013-MASTER,master,assets/creatures/PM-C0013/master_v1.png,3:2,1800,1200,PM-C0013,,approved,1,,Approve master before derivative artwork.
 PM-C0013-EXPRESSIONS,expressions,assets/creatures/PM-C0013/expressions_v1.png,3:2,1800,1200,PM-C0013,,planned,0,,Use approved master.
 PM-C0013-POWER,power_sequence,assets/creatures/PM-C0013/power_sequence_v1.png,3:2,1800,1200,PM-C0013,,planned,0,,Use approved master.
 FM-013-ART,card_art,assets/cards/FM/FM-013.webp,5:3,1800,1080,PM-C0013,FM-013,approved,1,,Heroic mountain canyon pose.
-FM-034-ART,card_art,assets/cards/FM/FM-034.webp,5:3,1800,1080,PM-C0013,FM-034,planned,0,,Bursts through empty restroom floor.
-FM-055-ART,card_art,assets/cards/FM/FM-055.webp,63:88,1260,1760,PM-C0013,FM-055,planned,0,,Accidentally tunnels into formal wedding reception.
+FM-034-ART,card_art,assets/cards/FM/FM-034.webp,5:3,1800,1080,PM-C0013,FM-034,approved,1,,Bursts through empty restroom floor.
+FM-055-ART,card_art,assets/cards/FM/FM-055.webp,63:88,1260,1760,PM-C0013,FM-055,approved,1,,Accidentally tunnels into formal wedding reception.
 PM-C0014-MASTER,master,assets/creatures/PM-C0014/master_v1.png,3:2,1800,1200,PM-C0014,,planned,0,,Approve master before derivative artwork.
 PM-C0014-EXPRESSIONS,expressions,assets/creatures/PM-C0014/expressions_v1.png,3:2,1800,1200,PM-C0014,,planned,0,,Use approved master.
 PM-C0014-POWER,power_sequence,assets/creatures/PM-C0014/power_sequence_v1.png,3:2,1800,1200,PM-C0014,,planned,0,,Use approved master.
