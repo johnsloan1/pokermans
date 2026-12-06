@@ -13,10 +13,11 @@ import type { Ownership, PackInstance } from '../../adapters/storage/repo';
 import { CardFront } from '../../components/cards/CardFront';
 import { CardInspect, Modal } from '../../components/cards/CardInspect';
 import { useRoute, href } from '../../app/router';
+import { ACCEPT_FILES } from '../../adapters/document/readFiles';
 
 interface PlayerRow {
   id: string; name: string; createdAt: string; lastSeenAt: string | null; lockedUntil: string | null;
-  rev: number | null; savedAt: string | null; size: number | null; summary: Partial<PlayerSummary> | null; pendingGrants: number; alertDevices?: number;
+  rev: number | null; savedAt: string | null; size: number | null; summary: Partial<PlayerSummary> | null; pendingGrants: number; alertDevices?: number; pendingMaterials?: number;
 }
 interface GrantRow { id: string; kind: 'rp' | 'pack' | 'card'; amount: number; packDefId: string | null; cardId?: string | null; note: string | null; createdAt: string; availableAt?: string | null; notifiedAt?: string | null; appliedAt: string | null }
 
@@ -133,7 +134,7 @@ function Players({ api, catalog }: { api: Api; catalog: Catalog }) {
                 const s = p.summary ?? {};
                 return (
                   <tr key={p.id}>
-                    <td><a href={href(`admin/player/${p.id}`)}><strong>{p.name}</strong></a>{p.lockedUntil && Date.parse(p.lockedUntil) > Date.now() && <span className="chip warn"> locked</span>}{p.pendingGrants > 0 && <span className="chip"> {p.pendingGrants} gift(s) waiting</span>}{(p.alertDevices ?? 0) > 0 && <span className="chip" title="Gift alerts are on for at least one of their devices"> 🔔</span>}</td>
+                    <td><a href={href(`admin/player/${p.id}`)}><strong>{p.name}</strong></a>{p.lockedUntil && Date.parse(p.lockedUntil) > Date.now() && <span className="chip warn"> locked</span>}{p.pendingGrants > 0 && <span className="chip"> {p.pendingGrants} gift(s) waiting</span>}{(p.pendingMaterials ?? 0) > 0 && <span className="chip"> study material waiting</span>}{(p.alertDevices ?? 0) > 0 && <span className="chip" title="Gift alerts are on for at least one of their devices"> 🔔</span>}</td>
                     <td>{when(p.lastSeenAt)}</td>
                     <td>{s.balance ?? '—'}{s.totalEarned !== undefined && <span className="small muted"> / {s.totalEarned} earned</span>}</td>
                     <td>{s.uniqueCards ?? '—'}{s.demoMode && <span className="chip demo"> DEMO</span>}</td>
@@ -301,6 +302,56 @@ function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id:
   );
 }
 
+// ---------------- study material for a player ----------------
+interface MaterialRow { id: string; subject: string; unit: string | null; note: string | null; fileCount: number; createdAt: string; readyAt: string | null; appliedAt: string | null }
+const MATERIAL_MAX_FILES = 20;
+const MATERIAL_MAX_BYTES = 30_000_000;
+
+function MaterialDialog({ api, player, subjects, onClose }: { api: Api; player: { id: string; name: string }; subjects: string[]; onClose: () => void }) {
+  const [subject, setSubject] = useState('');
+  const [unit, setUnit] = useState('');
+  const [note, setNote] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+  const [progress, setProgress] = useState<string | null>(null);
+  const { busy, err, run } = useSubmit(onClose);
+  const tooBig = files.find((f) => f.size > MATERIAL_MAX_BYTES);
+  const send = () => run(async () => {
+    if (!subject.trim()) throw new Error('Type the subject first.');
+    if (!files.length) throw new Error('Choose at least one file.');
+    if (files.length > MATERIAL_MAX_FILES) throw new Error(`Send up to ${MATERIAL_MAX_FILES} files at a time.`);
+    if (tooBig) throw new Error(`${tooBig.name} is over 30 MB.`);
+    const { id } = await callJson<{ id: string }>(api, 'POST', `/api/admin/players/${player.id}/materials`, { json: { subject, unit, note, files: files.map((f) => ({ name: f.name, type: f.type })) } });
+    try {
+      for (const [i, f] of files.entries()) {
+        setProgress(`Uploading ${i + 1} of ${files.length}: ${f.name}`);
+        const res = await call(api, 'PUT', `/api/admin/materials/${id}/files/${i}`, { body: f, headers: { 'content-type': 'application/octet-stream' } });
+        if (!res.ok) throw new ApiError(res.status, ((await res.json().catch(() => ({}))) as { error?: string }).error ?? `Couldn't upload ${f.name}.`);
+      }
+    } catch (e) {
+      // Don't leave half an upload waiting for the player.
+      await call(api, 'DELETE', `/api/admin/materials/${id}`).catch(() => {});
+      setProgress(null);
+      throw e;
+    }
+  });
+  return (
+    <Modal title={`Study material for ${player.name}`} onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <div><label htmlFor="m-subj">Subject</label><input id="m-subj" list="m-subjects" maxLength={80} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Biology" required />
+          <datalist id="m-subjects">{subjects.map((n) => <option key={n} value={n} />)}</datalist></div>
+        <div><label htmlFor="m-unit">Unit (optional)</label><input id="m-unit" maxLength={80} value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="e.g. Chapter 4: Cells" /></div>
+        <div><label htmlFor="m-files">Files</label><input id="m-files" type="file" multiple accept={ACCEPT_FILES} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+          {files.length > 0 && <p className="small muted">{files.length} file{files.length === 1 ? '' : 's'}, {(files.reduce((n, f) => n + f.size, 0) / 1_000_000).toFixed(1)} MB{tooBig ? ` · ${tooBig.name} is over 30 MB` : ''}</p>}</div>
+        <div><label htmlFor="m-note">Message (optional)</label><input id="m-note" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. For Friday's quiz" /></div>
+        <p className="small muted">Photos of pages, PDFs, Word files, slides or notes: the same kinds {player.name} can upload. The files wait on the server until {player.name} next opens PokerMans, then go into their library under that subject{unit.trim() ? ` and unit` : ' (unit “Added for you” if you leave it blank)'} and questions are written the same way as their own uploads (by Claude when it's set up). The server deletes its copy as soon as it arrives.</p>
+        {progress && busy && <p role="status" className="small">{progress}</p>}
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <div className="row gap"><button className="btn primary" disabled={busy || !files.length || !subject.trim() || !!tooBig}>Send material</button><button type="button" className="btn" onClick={onClose} disabled={busy}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
 // ---------------- one player ----------------
 interface SaveData {
   subjects: Subject[]; units: Unit[]; questions: Question[]; attempts: Attempt[]; sessions: StudySession[];
@@ -311,6 +362,7 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
   const [player, setPlayer] = useState<PlayerRow | null>(null);
   const [save, setSave] = useState<SaveData | null | 'none'>(null);
   const [grants, setGrants] = useState<GrantRow[]>([]);
+  const [materials, setMaterials] = useState<MaterialRow[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ReactNode>(null);
   const [tab, setTab] = useState<'library' | 'cards' | 'activity'>('library');
@@ -321,6 +373,7 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
       const list = await callJson<{ players: PlayerRow[] }>(api, 'GET', '/api/admin/players');
       setPlayer(list.players.find((p) => p.id === playerId) ?? null);
       setGrants((await callJson<{ grants: GrantRow[] }>(api, 'GET', `/api/admin/players/${playerId}/grants`)).grants);
+      setMaterials((await callJson<{ drops: MaterialRow[] }>(api, 'GET', `/api/admin/players/${playerId}/materials`)).drops);
       const res = await call(api, 'GET', `/api/admin/players/${playerId}/save`);
       if (res.status === 404) { setSave('none'); return; }
       if (!res.ok) throw new Error(`Could not load the save (${res.status}).`);
@@ -348,6 +401,7 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
         <h1>{player.name}</h1>
         <div className="row gap-sm">
           <button className="btn primary" onClick={() => setDialog(<GiftDialog api={api} player={player} catalog={catalog} onClose={close} />)}>Gift</button>
+          <button className="btn" onClick={() => setDialog(<MaterialDialog api={api} player={player} subjects={data ? data.subjects.filter((x) => !x.archived).map((x) => x.name) : []} onClose={close} />)}>Send study material</button>
           <button className="btn" onClick={() => setDialog(<RenameDialog api={api} player={player} onClose={close} />)}>Rename</button>
           <button className="btn" onClick={() => setDialog(<PinDialog api={api} player={player} onClose={close} />)}>Reset PIN</button>
         </div>
@@ -371,6 +425,20 @@ function PlayerDetail({ api, playerId, catalog }: { api: Api; playerId: string; 
           {tab === 'cards' && <OwnedCards data={data} catalog={catalog} onOpen={setInspect} />}
         </>
       )}
+      <section className="panel">
+        <h2>Study material you sent</h2>
+        {materials.length === 0 ? <p className="muted">None yet. Use “Send study material” to add pages to {player.name}'s library.</p> : (
+          <ul className="plain-list">
+            {materials.map((m) => (
+              <li key={m.id} className="row gap">
+                <span><strong>{m.subject}</strong>{m.unit && <> · {m.unit}</>} · {m.fileCount} file{m.fileCount === 1 ? '' : 's'}{m.note && <em> “{m.note}”</em>}</span>
+                <span className="small muted">{when(m.createdAt)} · {m.appliedAt ? `arrived ${when(m.appliedAt)}` : m.readyAt ? `waiting for ${player.name} to open PokerMans` : 'upload not finished'}</span>
+                {!m.appliedAt && <button className="btn ghost small" onClick={async () => { await callJson(api, 'DELETE', `/api/admin/materials/${m.id}`); load(); }}>Cancel</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="panel">
         <h2>Gifts</h2>
         {grants.length === 0 ? <p className="muted">None yet.</p> : (

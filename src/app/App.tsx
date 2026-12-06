@@ -1,5 +1,6 @@
 import { GiftAlerts, turnOffAlertsHere } from '../components/GiftAlerts';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { receiveMaterial } from '../features/welcome/firstUpload';
 import { useApp } from './store';
 import { useRoute, href } from './router';
 import { Home } from '../features/home/Home';
@@ -50,6 +51,28 @@ function Scene({ catalog, area, plain }: { catalog: Catalog; area: string; plain
 }
 
 const SYNC_LABEL: Record<string, string> = { idle: 'Saved online', saving: 'Saving…', saved: 'Saved online', offline: 'Offline: saved on this device', error: "Couldn't save online yet" };
+
+/** Picks up study material the admin uploaded for this player (signed-in players only). */
+function MaterialPickup() {
+  const { db, account, settings, updateSettings, refresh, toast } = useApp();
+  const signedIn = !!account;
+  const deps = useRef({ db, settings, updateSettings, refresh, toast });
+  deps.current = { db, settings, updateSettings, refresh, toast };
+  useEffect(() => {
+    if (!signedIn) return;
+    let stopped = false;
+    const check = async () => {
+      // Keep going while uploads keep arriving (one at a time).
+      while (!stopped && await receiveMaterial({ ...deps.current, onRound: () => toast('Your first flashcard round is ready on Headquarters.') })) { /* next */ }
+    };
+    void check();
+    const onVis = () => { if (document.visibilityState === 'visible') void check(); };
+    document.addEventListener('visibilitychange', onVis);
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') void check(); }, 5 * 60_000);
+    return () => { stopped = true; document.removeEventListener('visibilitychange', onVis); clearInterval(timer); };
+  }, [signedIn, toast]);
+  return null;
+}
 
 /** Who is signed in, online-save status, and sign-out. */
 function AccountBox() {
@@ -137,6 +160,7 @@ export function App() {
   return (
     <div className={`shell ${settings.plainStudy ? 'plain-study' : ''}`}>
       <Scene catalog={catalog} area={top} plain={settings.plainStudy} />
+      <MaterialPickup />
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <nav className="sidebar" aria-label="Main">
         <a className="logo" href={href('')}><Logo /></a>

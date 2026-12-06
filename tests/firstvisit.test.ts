@@ -58,6 +58,18 @@ describe('first visit: quick upload', () => {
     expect(((await db.getAll('subjects')) as Subject[]).length).toBe(1);
   });
 
+  it('material the admin sent goes into its own unit (reused if it exists) and can skip the first round', async () => {
+    const db = await freshDb();
+    const o = { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader, unitName: 'Chapter 4', firstRound: false };
+    const a = await quickUpload(db, 'Biology', [page(TEXT[0], 0), page(TEXT[1], 1)], [], o, () => {});
+    await quickUpload(db, 'biology', [page(TEXT[2], 2)], [], { ...o, unitName: ' chapter 4 ' }, () => {});
+    expect(a.stage).toBe('done');
+    expect(a.sessionId).toBeUndefined();
+    expect(await db.getAll('sessions')).toHaveLength(0);
+    expect(((await db.getAll('units')) as Unit[]).map((u) => u.name)).toEqual(['Chapter 4']);
+    expect(((await db.getAll('questions')) as Question[]).filter((q) => q.status === 'approved').length).toBeGreaterThan(0);
+  });
+
   it('refuses an empty subject or no pages', async () => {
     const db = await freshDb();
     const o = { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader };

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Admin: send study material.** Each player's admin page has **Send study material**: pick a subject (with their existing subjects suggested), an optional unit and message, and the files (the same kinds a player can upload, up to 20 files of 30 MB each). The files wait on the server until that player next opens PokerMans; their device then adds them to the library like their own upload (unit "Added for you" when none is given) and writes questions the same way (by Claude when it's set up). A brand-new player also gets the quick 5-card first round. The server deletes its copy as soon as the device confirms it arrived. The admin page lists what was sent and whether it arrived, and an upload that hasn't arrived can be cancelled. Migration `0007_material_drops.sql`.
+
 ## 0.10.0 — 2026-12-05
 
 ### Added

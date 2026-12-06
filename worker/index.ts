@@ -64,6 +64,9 @@ export const LIMITS = {
   maxGrantScheduleDays: 366,
   pushSubsPerPlayer: 5,
   summaryChars: 6000,
+  materialFilesPerDrop: 20,
+  materialSubjectChars: 80,
+  materialPendingPerPlayer: 10,
 };
 
 const PLAYER_COOKIE = 'pm_player';
@@ -251,11 +254,31 @@ async function deletePlayerData(env: Env, playerId: string): Promise<void> {
     env.DB.prepare('DELETE FROM files WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM grants WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM inbox WHERE player_id = ?').bind(playerId),
+    env.DB.prepare('DELETE FROM material_chunks WHERE drop_id IN (SELECT id FROM material_drops WHERE player_id = ?)').bind(playerId),
+    env.DB.prepare('DELETE FROM material_files WHERE drop_id IN (SELECT id FROM material_drops WHERE player_id = ?)').bind(playerId),
+    env.DB.prepare('DELETE FROM material_drops WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM push_subs WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM auth_sessions WHERE player_id = ?').bind(playerId),
     env.DB.prepare('DELETE FROM players WHERE id = ?').bind(playerId),
   ]);
 }
+
+// ---------- study material uploaded by the admin ----------
+async function dropFiles(env: Env, dropId: string) {
+  return (await env.DB.prepare('SELECT idx, name, type, size, uploaded FROM material_files WHERE drop_id = ? ORDER BY idx').bind(dropId).all<{ idx: number; name: string; type: string; size: number; uploaded: number }>()).results;
+}
+async function deleteDropBytes(env: Env, dropId: string) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM material_chunks WHERE drop_id = ?').bind(dropId),
+    env.DB.prepare('DELETE FROM material_files WHERE drop_id = ?').bind(dropId),
+  ]);
+}
+async function readDropFile(env: Env, dropId: string, idx: number): Promise<Uint8Array> {
+  const rows = await env.DB.prepare('SELECT data FROM material_chunks WHERE drop_id = ? AND file_idx = ? ORDER BY idx').bind(dropId, idx).all<{ data: unknown }>();
+  if (!rows.results.length) throw new HttpError(404, 'Not found.');
+  return joinChunks(rows.results);
+}
+const cleanText = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 
 // ---------- routes ----------
 async function route(req: Request, env: Env, url: URL): Promise<Response> {
@@ -379,6 +402,31 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
       ]);
       return json({ ok: true });
     }
+  }
+
+  // --- player: study material the admin uploaded for them ---
+  if (path === '/api/materials' && method === 'GET') {
+    const me = await requirePlayer(env, req);
+    const drops = (await env.DB.prepare('SELECT id, subject, unit, note, created_at AS createdAt FROM material_drops WHERE player_id = ? AND ready_at IS NOT NULL AND applied_at IS NULL ORDER BY created_at').bind(me.id).all<{ id: string; subject: string; unit: string | null; note: string | null; createdAt: string }>()).results;
+    const out = [];
+    for (const d of drops) out.push({ ...d, files: (await dropFiles(env, d.id)).map((f) => ({ idx: f.idx, name: f.name, type: f.type, size: f.size })) });
+    return json({ drops: out });
+  }
+  const matFile = /^\/api\/materials\/([^/]+)\/files\/(\d+)$/.exec(path);
+  if (matFile && method === 'GET') {
+    const me = await requirePlayer(env, req);
+    const d = await env.DB.prepare('SELECT id FROM material_drops WHERE id = ? AND player_id = ? AND applied_at IS NULL').bind(decodeURIComponent(matFile[1]), me.id).first<{ id: string }>();
+    if (!d) throw new HttpError(404, 'Not found.');
+    return bytesResponse(await readDropFile(env, d.id, Number(matFile[2])), {});
+  }
+  const matApplied = /^\/api\/materials\/([^/]+)\/applied$/.exec(path);
+  if (matApplied && method === 'POST') {
+    const me = await requirePlayer(env, req);
+    const dropId = decodeURIComponent(matApplied[1]);
+    const r = await env.DB.prepare('UPDATE material_drops SET applied_at = ? WHERE id = ? AND player_id = ? AND applied_at IS NULL').bind(nowIso(), dropId, me.id).run();
+    // The device has its own copy now (and syncs it like any upload): don't keep a second one here.
+    if (r.meta?.changes) await deleteDropBytes(env, dropId);
+    return json({ ok: true });
   }
 
   // --- player: gifts from the admin ---
@@ -508,7 +556,8 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
       const rows = await env.DB.prepare(`SELECT p.id, p.name, p.created_at AS createdAt, p.last_seen_at AS lastSeenAt, p.locked_until AS lockedUntil,
           s.rev, s.updated_at AS savedAt, s.size, s.summary,
           (SELECT COUNT(*) FROM grants g WHERE g.player_id = p.id AND g.applied_at IS NULL) AS pendingGrants,
-          (SELECT COUNT(*) FROM push_subs ps WHERE ps.player_id = p.id) AS alertDevices
+          (SELECT COUNT(*) FROM push_subs ps WHERE ps.player_id = p.id) AS alertDevices,
+          (SELECT COUNT(*) FROM material_drops md WHERE md.player_id = p.id AND md.applied_at IS NULL) AS pendingMaterials
         FROM players p LEFT JOIN saves s ON s.player_id = p.id ORDER BY p.name_key`).all<Record<string, unknown>>();
       return json({ players: rows.results.map((r) => ({ ...r, summary: r.summary ? JSON.parse(String(r.summary)) : null })) });
     }
@@ -550,6 +599,31 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
         const s = await readSave(env, id);
         if (!s) return json({ rev: 0 }, 404);
         return bytesResponse(s.bytes, { 'x-pm-rev': String(s.rev), 'x-pm-updated': s.updatedAt });
+      }
+      if (sub === '/materials' && method === 'GET') {
+        const drops = (await env.DB.prepare('SELECT id, subject, unit, note, file_count AS fileCount, created_at AS createdAt, ready_at AS readyAt, applied_at AS appliedAt FROM material_drops WHERE player_id = ? ORDER BY created_at DESC LIMIT 50').bind(id).all()).results;
+        return json({ drops });
+      }
+      if (sub === '/materials' && method === 'POST') {
+        const body = await readJson(req);
+        const subject = cleanText(body.subject, LIMITS.materialSubjectChars);
+        if (!subject) throw new HttpError(400, 'Type the subject first.');
+        const unit = cleanText(body.unit, LIMITS.materialSubjectChars) || null;
+        const note = cleanText(body.note, 120) || null;
+        const files = Array.isArray(body.files) ? body.files : [];
+        if (!files.length) throw new HttpError(400, 'Choose at least one file.');
+        if (files.length > LIMITS.materialFilesPerDrop) throw new HttpError(400, `Send up to ${LIMITS.materialFilesPerDrop} files at a time.`);
+        const pending = await env.DB.prepare('SELECT COUNT(*) AS n FROM material_drops WHERE player_id = ? AND applied_at IS NULL').bind(id).first<{ n: number }>();
+        if ((pending?.n ?? 0) >= LIMITS.materialPendingPerPlayer) throw new HttpError(429, `${p.name} already has ${LIMITS.materialPendingPerPlayer} uploads waiting. They arrive next time ${p.name} opens PokerMans.`);
+        const did = randomId('md_');
+        await env.DB.batch([
+          env.DB.prepare('INSERT INTO material_drops (id, player_id, subject, unit, note, file_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(did, id, subject, unit, note, files.length, nowIso()),
+          ...files.map((f: unknown, i: number) => {
+            const o = (f && typeof f === 'object' ? f : {}) as Record<string, unknown>;
+            return env.DB.prepare('INSERT INTO material_files (drop_id, idx, name, type) VALUES (?, ?, ?, ?)').bind(did, i, cleanText(o.name, 200) || `file-${i + 1}`, cleanText(o.type, 100) || 'application/octet-stream');
+          }),
+        ]);
+        return json({ id: did }, 201);
       }
       if (sub === '/grants' && method === 'GET') {
         const rows = await env.DB.prepare('SELECT id, kind, amount, pack_def_id AS packDefId, card_id AS cardId, note, created_at AS createdAt, available_at AS availableAt, notified_at AS notifiedAt, applied_at AS appliedAt FROM grants WHERE player_id = ? ORDER BY created_at DESC').bind(id).all();
@@ -605,6 +679,35 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     if (im && method === 'DELETE') {
       await env.DB.prepare('DELETE FROM inbox WHERE id = ?').bind(decodeURIComponent(im[1])).run();
       return json({ ok: true });
+    }
+    const am = /^\/api\/admin\/materials\/([^/]+)(?:\/files\/(\d+))?$/.exec(path);
+    if (am) {
+      const dropId = decodeURIComponent(am[1]);
+      const d = await env.DB.prepare('SELECT id, player_id, file_count, ready_at, applied_at FROM material_drops WHERE id = ?').bind(dropId).first<{ id: string; player_id: string; file_count: number; ready_at: string | null; applied_at: string | null }>();
+      if (!d) throw new HttpError(404, 'No such upload.');
+      if (am[2] != null && method === 'PUT') {
+        const idx = Number(am[2]);
+        if (d.ready_at || d.applied_at) throw new HttpError(409, 'That upload is already sent.');
+        if (idx >= d.file_count) throw new HttpError(400, 'Bad file number.');
+        const bytes = await readBody(req, LIMITS.fileBytes);
+        if (!bytes.byteLength) throw new HttpError(400, 'That file is empty.');
+        const chunks = splitChunks(bytes);
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM material_chunks WHERE drop_id = ? AND file_idx = ?').bind(d.id, idx),
+          ...chunks.map((c, i) => env.DB.prepare('INSERT INTO material_chunks (drop_id, file_idx, idx, data) VALUES (?, ?, ?, ?)').bind(d.id, idx, i, c)),
+          env.DB.prepare('UPDATE material_files SET size = ?, uploaded = 1 WHERE drop_id = ? AND idx = ?').bind(bytes.byteLength, d.id, idx),
+        ]);
+        // Hand it to the player only once every file is here.
+        const files = await dropFiles(env, d.id);
+        if (files.length === d.file_count && files.every((f) => f.uploaded)) await env.DB.prepare('UPDATE material_drops SET ready_at = ? WHERE id = ? AND ready_at IS NULL').bind(nowIso(), d.id).run();
+        return json({ ok: true });
+      }
+      if (am[2] == null && method === 'DELETE') {
+        if (d.applied_at) throw new HttpError(409, 'That upload has already arrived on the player’s device.');
+        await deleteDropBytes(env, d.id);
+        await env.DB.prepare('DELETE FROM material_drops WHERE id = ?').bind(d.id).run();
+        return json({ ok: true });
+      }
     }
     const gm = /^\/api\/admin\/grants\/([^/]+)$/.exec(path);
     if (gm && method === 'DELETE') {

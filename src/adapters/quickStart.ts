@@ -23,7 +23,12 @@ export interface QuickState {
   result?: BuildResult;
 }
 
-export type QuickOptions = Pick<BuildOptions, 'writer' | 'promptVersion' | 'reader' | 'fallbackReader' | 'signal'>;
+export type QuickOptions = Pick<BuildOptions, 'writer' | 'promptVersion' | 'reader' | 'fallbackReader' | 'signal'> & {
+  /** Unit to put the pages in (default "My first upload"). */
+  unitName?: string;
+  /** Start a 5-card flashcard round once 5 are ready (default true). */
+  firstRound?: boolean;
+};
 
 /**
  * "Upload study material" for a brand-new player: only the subject is asked. The
@@ -41,7 +46,10 @@ export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[]
 
   const subjects = (await db.getAll('subjects')) as Subject[];
   const subject = subjects.find((s) => !s.archived && s.name.trim().toLowerCase() === name.toLowerCase()) ?? (await repo.putSubject(db, name, now()));
-  const unit = await repo.putUnit(db, subject.id, FIRST_UNIT_NAME, undefined, now());
+  const unitName = o.unitName?.trim() || FIRST_UNIT_NAME;
+  const units = (await db.getAll('units')) as { id: string; subjectId: string; name: string; archived?: boolean }[];
+  const unit = (o.unitName?.trim() && units.find((u) => u.subjectId === subject.id && !u.archived && u.name.trim().toLowerCase() === unitName.toLowerCase()))
+    || (await repo.putUnit(db, subject.id, unitName, undefined, now()));
   const newPages: NewPage[] = pages.map((p) => ({ text: p.text, textOrigin: p.kind === 'pdf' || p.kind === 'doc' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: p.blob ?? null, warnings: p.warnings }));
   const kinds = new Set(pages.map((p) => p.kind));
   const kind: Source['kind'] = kinds.size > 1 ? 'mixed' : kinds.has('pdf') ? 'pdf' : kinds.has('doc') ? 'document' : kinds.has('image') ? 'images' : 'text';
@@ -50,7 +58,7 @@ export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[]
   set({ sourceId: source.id, stage: 'reading', message: 'Reading your pages…' });
 
   const startRound = async (ids: string[]) => {
-    if (state.sessionId || !ids.length) return;
+    if (o.firstRound === false || state.sessionId || !ids.length) return;
     const pick = ids.slice(0, FIRST_ROUND);
     const s = await repo.createSession(db, { activity: 'flashcards', selection: { kind: 'custom', questionIds: pick }, length: pick.length, feedback: 'immediate', questionIds: pick }, now());
     set({ sessionId: s.id });

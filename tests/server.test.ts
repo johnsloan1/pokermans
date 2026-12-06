@@ -276,3 +276,54 @@ describe('sync between devices', () => {
     expect(await detectServer(down)).toEqual({ kind: 'offline' });
   });
 });
+
+describe('server: study material from the admin', () => {
+  it('waits until every file is uploaded, reaches only that player, and is deleted once it arrives', async () => {
+    const { env, admin, playerId } = await adminWithPlayer();
+    await callJson(admin, 'POST', '/api/admin/players', { json: { name: 'Sam', pin: '1357' } });
+    const maya = await signedIn(env);
+    const sam = await signedIn(env, 'Sam', '1357');
+    await expect(callJson(admin, 'POST', `/api/admin/players/${playerId}/materials`, { json: { subject: '', files: [{ name: 'a.pdf' }] } })).rejects.toMatchObject({ status: 400 });
+    await expect(callJson(maya, 'POST', `/api/admin/players/${playerId}/materials`, { json: { subject: 'Biology', files: [{ name: 'a.pdf' }] } })).rejects.toMatchObject({ status: 401 });
+    const { id } = await callJson<{ id: string }>(admin, 'POST', `/api/admin/players/${playerId}/materials`, { json: { subject: 'Biology', unit: 'Cells', note: 'For Friday', files: [{ name: 'notes.txt', type: 'text/plain' }, { name: 'page.png', type: 'image/png' }] } });
+    const r1 = await call(admin, 'PUT', `/api/admin/materials/${id}/files/0`, { body: new TextEncoder().encode('Cells are the basic unit of life.') });
+    expect(r1.status).toBe(200);
+    // One file still missing: nothing for the player yet.
+    expect((await callJson<{ drops: unknown[] }>(maya, 'GET', '/api/materials')).drops).toHaveLength(0);
+    await call(admin, 'PUT', `/api/admin/materials/${id}/files/1`, { body: new Uint8Array([137, 80, 78, 71, 1, 2, 3]) });
+    const { drops } = await callJson<{ drops: { id: string; subject: string; unit: string; note: string; files: { idx: number; name: string; type: string; size: number }[] }[] }>(maya, 'GET', '/api/materials');
+    expect(drops).toHaveLength(1);
+    expect(drops[0]).toMatchObject({ id, subject: 'Biology', unit: 'Cells', note: 'For Friday' });
+    expect(drops[0].files.map((f) => [f.name, f.type, f.size])).toEqual([['notes.txt', 'text/plain', 33], ['page.png', 'image/png', 7]]);
+    // Another player can't see or read it.
+    expect((await callJson<{ drops: unknown[] }>(sam, 'GET', '/api/materials')).drops).toHaveLength(0);
+    expect((await call(sam, 'GET', `/api/materials/${id}/files/0`)).status).toBe(404);
+    const bytes = new TextDecoder().decode(await (await call(maya, 'GET', `/api/materials/${id}/files/0`)).arrayBuffer());
+    expect(bytes).toBe('Cells are the basic unit of life.');
+    // Too late to add files once it's sent.
+    expect((await call(admin, 'PUT', `/api/admin/materials/${id}/files/0`, { body: new Uint8Array([1]) })).status).toBe(409);
+    await callJson(maya, 'POST', `/api/materials/${id}/applied`);
+    expect((await callJson<{ drops: unknown[] }>(maya, 'GET', '/api/materials')).drops).toHaveLength(0);
+    expect((await call(maya, 'GET', `/api/materials/${id}/files/0`)).status).toBe(404);
+    const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM material_chunks WHERE drop_id = ?').bind(id).first<{ n: number }>();
+    expect(left?.n).toBe(0);
+    const list = await callJson<{ drops: { id: string; appliedAt: string | null }[] }>(admin, 'GET', `/api/admin/players/${playerId}/materials`);
+    expect(list.drops[0].appliedAt).toBeTruthy();
+    expect((await call(admin, 'DELETE', `/api/admin/materials/${id}`)).status).toBe(409);
+  });
+
+  it('lets the admin take back an upload that has not arrived, and deleting a player removes theirs', async () => {
+    const { env, admin, playerId } = await adminWithPlayer();
+    const { id } = await callJson<{ id: string }>(admin, 'POST', `/api/admin/players/${playerId}/materials`, { json: { subject: 'Math', files: [{ name: 'a.txt' }] } });
+    await call(admin, 'PUT', `/api/admin/materials/${id}/files/0`, { body: new TextEncoder().encode('2+2=4') });
+    await callJson(admin, 'DELETE', `/api/admin/materials/${id}`);
+    expect((await callJson<{ drops: unknown[] }>(await signedIn(env), 'GET', '/api/materials')).drops).toHaveLength(0);
+    const { id: id2 } = await callJson<{ id: string }>(admin, 'POST', `/api/admin/players/${playerId}/materials`, { json: { subject: 'Math', files: [{ name: 'b.txt' }] } });
+    await call(admin, 'PUT', `/api/admin/materials/${id2}/files/0`, { body: new TextEncoder().encode('3+3=6') });
+    await callJson(admin, 'DELETE', `/api/admin/players/${playerId}`);
+    for (const t of ['material_drops', 'material_files', 'material_chunks']) {
+      const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>();
+      expect(n?.n, t).toBe(0);
+    }
+  });
+});
