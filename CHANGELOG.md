@@ -10,6 +10,7 @@
 - **Second visit: test dates.** On a later visit, a player who hasn't added any dates gets a dismissible "When are your tests?" box linking to units and dates.
 - **Admin: Reset progress.** On the admin page, each player has **Reset progress** (type the name to confirm). It removes the player's online game, uploaded files and unopened gifts, and every device of theirs clears its local game the next time it connects; an old copy can't be uploaded back. Name, PIN, sign-ins and gift alerts stay. Migration `0006_reset_epoch.sql`.
 - Art: card art for Squirtleak (FM-003, FM-024, FM-045), Jigglypoot (FM-005, FM-026, FM-047) and Mewtoo (FM-009, FM-030, FM-051), plus Psyduh's holo (FM-028), which releases those ten cards. Every card of the nine approved creatures is now released (27 cards). Also turnaround sheets for Squirtleak and Jigglypoot (revision 2, the owner-approved designs) and Mewtoo for the PokerDex.
+- Art: common cards for Gengrrr (FM-010), Geodud (FM-012) and Onyxpected (FM-013), which releases those three cards, plus their turnaround sheets for the PokerDex (Gengrrr is the owner-approved revision 2 with stubby legs).
 
 ### Changed
 - **The home screen has two jobs:** *Study what you've set up* (continue a round, **Study everything coming up** (or **Study everything** when no dates are set), or one subject) and *Upload more study material*. The collection, shop, binder and the rest live in the side bar and menu; a line links to unopened packs. The optional intro and suggestion panels are gone.
