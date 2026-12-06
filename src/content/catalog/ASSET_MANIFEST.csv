@@ -62,7 +62,7 @@ FM-052-ART,card_art,assets/cards/FM/FM-052.webp,63:88,1260,1760,PM-C0010,FM-052,
 PM-C0011-MASTER,master,assets/creatures/PM-C0011/master_v1.png,3:2,1800,1200,PM-C0011,,approved,1,,Approve master before derivative artwork.
 PM-C0011-EXPRESSIONS,expressions,assets/creatures/PM-C0011/expressions_v1.png,3:2,1800,1200,PM-C0011,,planned,0,,Use approved master.
 PM-C0011-POWER,power_sequence,assets/creatures/PM-C0011/power_sequence_v1.png,3:2,1800,1200,PM-C0011,,planned,0,,Use approved master.
-FM-011-ART,card_art,assets/cards/FM/FM-011.webp,5:3,1800,1080,PM-C0011,FM-011,planned,0,,Flexing four arms in mountain arena.
+FM-011-ART,card_art,assets/cards/FM/FM-011.webp,5:3,1800,1080,PM-C0011,FM-011,approved,1,,Flexing four arms in mountain arena.
 FM-032-ART,card_art,assets/cards/FM/FM-032.webp,5:3,1800,1080,PM-C0011,FM-032,planned,0,,"Four punches, two hit own face, slapstick only."
 FM-053-ART,card_art,assets/cards/FM/FM-053.webp,63:88,1260,1760,PM-C0011,FM-053,planned,0,,"Tries breakfast, tooth brushing, weights and shoelaces together."
 PM-C0012-MASTER,master,assets/creatures/PM-C0012/master_v1.png,3:2,1800,1200,PM-C0012,,approved,1,,Approve master before derivative artwork.
