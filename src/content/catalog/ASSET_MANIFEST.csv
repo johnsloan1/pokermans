@@ -40,7 +40,7 @@ PM-C0007-EXPRESSIONS,expressions,assets/creatures/PM-C0007/expressions_v1.png,3:
 PM-C0007-POWER,power_sequence,assets/creatures/PM-C0007/power_sequence_v1.png,3:2,1800,1200,PM-C0007,,planned,0,,Use approved master.
 FM-007-ART,card_art,assets/cards/FM/FM-007.webp,5:3,1800,1080,PM-C0007,FM-007,approved,1,,Bewildered by pond reflection.
 FM-028-ART,card_art,assets/cards/FM/FM-028.webp,5:3,1800,1080,PM-C0007,FM-028,planned,0,,Brilliant psychic energy with empty thought bubbles.
-FM-049-ART,card_art,assets/cards/FM/FM-049.webp,63:88,1260,1760,PM-C0007,FM-049,planned,0,,Detective office full of blank sticky notes.
+FM-049-ART,card_art,assets/cards/FM/FM-049.webp,63:88,1260,1760,PM-C0007,FM-049,approved,1,,Detective office full of blank sticky notes.
 PM-C0008-MASTER,master,assets/creatures/PM-C0008/master_v1.png,3:2,1800,1200,PM-C0008,,approved,1,,Approve master before derivative artwork.
 PM-C0008-EXPRESSIONS,expressions,assets/creatures/PM-C0008/expressions_v1.png,3:2,1800,1200,PM-C0008,,planned,0,,Use approved master.
 PM-C0008-POWER,power_sequence,assets/creatures/PM-C0008/power_sequence_v1.png,3:2,1800,1200,PM-C0008,,planned,0,,Use approved master.

@@ -14,6 +14,8 @@
 
 - Art: full-art cards for Bulbasore (FM-046), Napocalypse (FM-048) and Magiflop (FM-050), and Napocalypse's holo (FM-027), which releases those four cards.
 
+- Art: Psyduh's full-art card (FM-049), which releases it.
+
 ### Changed
 - Gifts now come from the game, not "from the admin": RP shows as "A gift" in the points history, and a gifted card arrives as a "Gift card" pack.
 
