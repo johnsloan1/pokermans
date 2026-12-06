@@ -43,7 +43,7 @@ export function Binder() {
   return (
     <div>
       <h1>Binder {mode === 'demo' && <span className="chip demo">DEMO inventory</span>}</h1>
-      <HostLine humanId="HUMAN-BAGEL" screen="collection" />
+      <HostLine humanId="HUMAN-BAGEL" screen="collection" pose="pose1" />
       <section className="panel">
         {sets.map((s) => {
           const inSet = all.filter((c) => c.setId === s.setId);

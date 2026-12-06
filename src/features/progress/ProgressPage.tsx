@@ -1,3 +1,4 @@
+import { HostLine } from '../../components/Host';
 import { useApp, useData } from '../../app/store';
 import { href } from '../../app/router';
 import { loadStudy, sourcesForUnit } from '../../adapters/storage/queries';
@@ -28,6 +29,7 @@ export function ProgressPage() {
   return (
     <div>
       <h1>Progress</h1>
+      <HostLine humanId="HUMAN-PICKLES" screen="tutor" pose="pose1" />
       <p className="muted">Based only on what you've actually answered. “Retained” needs several successful reviews spread over time, including at least one graded answer.</p>
       {study.units.filter((u) => !u.archived).map((u) => {
         const qs = study.questions.filter((q) => q.unitId === u.id && q.status === 'approved');
