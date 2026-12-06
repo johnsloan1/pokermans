@@ -38,7 +38,7 @@ describe('base catalog', () => {
     const approved = [...catalog.cards.values()].filter((c) => isArtApproved(catalog.assets.get(c.artAssetId!)!.status)).map((c) => c.cardId);
     expect(released).toEqual(approved);
     expect(released).toEqual(expect.arrayContaining(['FM-001', 'FM-022', 'FM-043']));
-    expect(catalog.cards.get('FM-020')!.availability).toBe('planned');
+    expect(catalog.cards.get('FM-056')!.availability).toBe('planned');
   });
   it('resolves every card art asset through the manifest', () => {
     for (const c of catalog.cards.values()) expect(catalog.assets.get(c.artAssetId!), c.cardId).toBeTruthy();

@@ -148,7 +148,7 @@ describe('packs', () => {
     expect(r.credited).toBe(4);
     expect((await db.get('ownership', 'demo:FM-001') as any).quantity).toBe(1);
     expect((await repo.balance(db)).balance).toBe(b0 - 40 + 4);
-    await expect(repo.buyCard(db, catalog, 'FM-020', 'production', 'buy-3')).rejects.toThrow(/not available/); // no finished art yet
+    await expect(repo.buyCard(db, catalog, 'FM-056', 'production', 'buy-3')).rejects.toThrow(/not available/); // no finished art yet
   });
 });
 

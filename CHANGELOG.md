@@ -15,6 +15,7 @@
 - Art: type icons for ghost, normal, dragon and neutral (only air still uses its drawn glyph), rarity icons for uncommon, legendary and error (every rarity now has art), and a new app icon (QuestionaBall on teal) for the home screen and browser tab. Two new holo textures: full-art (illustration rare) cards now shimmer with a pastel cosmic sheen and legendary cards with sparkles; ordinary holos keep the rainbow foil.
 - Art: PokerDex turnaround sheets for Machump, Eevee'tually, Abra-caduh, Diglettuce, Meowthwash, Laprascal, Slowbruh, Butterfreezer and Dragonmight (owner-approved 2026-12-06). Their cards are still to come.
 - Art: Machump's common card (FM-011), which releases it.
+- Art: 25 more cards (FM-014–021, FM-032, FM-035–042, FM-053, FM-057–063): standard, holo and full-art cards for Eevee'tually, Abra-caduh, Diglettuce, Meowthwash, Laprascal, Slowbruh, Butterfreezer, Dragonmight and Machump. 62 of 63 cards are now released; only FM-056 still waits for art.
 
 ### Changed
 - **The home screen has two jobs:** *Study what you've set up* (continue a round, **Study everything coming up** (or **Study everything** when no dates are set), or one subject) and *Upload more study material*. The collection, shop, binder and the rest live in the side bar and menu; a line links to unopened packs. The optional intro and suggestion panels are gone.
