@@ -1,4 +1,5 @@
 import { isArtApproved } from '../src/domain/catalog/registries';
+import { catalogWithUnfinishedCard } from './helpers/catalog';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { baseBundle } from '../src/domain/catalog/shipped';
@@ -38,7 +39,8 @@ describe('base catalog', () => {
     const approved = [...catalog.cards.values()].filter((c) => isArtApproved(catalog.assets.get(c.artAssetId!)!.status)).map((c) => c.cardId);
     expect(released).toEqual(approved);
     expect(released).toEqual(expect.arrayContaining(['FM-001', 'FM-022', 'FM-043']));
-    expect(catalog.cards.get('FM-056')!.availability).toBe('planned');
+    expect(released).toHaveLength(catalog.cards.size); // every card has finished art (2026-12-06)
+    expect(catalogWithUnfinishedCard('FM-056').cards.get('FM-056')!.availability).toBe('planned');
   });
   it('resolves every card art asset through the manifest', () => {
     for (const c of catalog.cards.values()) expect(catalog.assets.get(c.artAssetId!), c.cardId).toBeTruthy();

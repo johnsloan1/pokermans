@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { catalogWithUnfinishedCard } from './helpers/catalog';
 import { describe, expect, it } from 'vitest';
 import { client, testEnv } from './helpers/d1';
 import { callJson, call, detectServer, gzip, gunzip } from '../src/adapters/sync/api';
@@ -243,9 +244,10 @@ describe('sync between devices', () => {
   it('admin can gift single cards: each copy is a one-card gift pack; an unreleased card waits', async () => {
     const { env, admin, playerId } = await adminWithPlayer();
     const db = await newDb();
-    const eng = new SyncEngine({ api: await signedIn(env), db, playerId: 'p', kv: memoryKV(), getCatalog: () => catalog, rand: mulberry32(3) });
-    const released = [...catalog.cards.values()].find((c) => c.availability !== 'planned' && isCollectible(c, 'production'))!;
-    const planned = [...catalog.cards.values()].find((c) => c.availability === 'planned')!;
+    const cat = catalogWithUnfinishedCard('FM-056');
+    const eng = new SyncEngine({ api: await signedIn(env), db, playerId: 'p', kv: memoryKV(), getCatalog: () => cat, rand: mulberry32(3) });
+    const released = [...cat.cards.values()].find((c) => c.availability !== 'planned' && isCollectible(c, 'production'))!;
+    const planned = [...cat.cards.values()].find((c) => c.availability === 'planned')!;
     await callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'card', amount: 2, cardId: released.cardId, note: 'Nice' } });
     await callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'card', amount: 1, cardId: planned.cardId } });
     await expect(callJson(admin, 'POST', `/api/admin/players/${playerId}/grants`, { json: { kind: 'card', amount: 1 } })).rejects.toMatchObject({ status: 400 });

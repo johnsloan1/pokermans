@@ -82,7 +82,7 @@ PM-C0014-EXPRESSIONS,expressions,assets/creatures/PM-C0014/expressions_v1.png,3:
 PM-C0014-POWER,power_sequence,assets/creatures/PM-C0014/power_sequence_v1.png,3:2,1800,1200,PM-C0014,,planned,0,,Use approved master.
 FM-014-ART,card_art,assets/cards/FM/FM-014.webp,5:3,1800,1080,PM-C0014,FM-014,approved,1,,Examines colorful evolution stones.
 FM-035-ART,card_art,assets/cards/FM/FM-035.webp,5:3,1800,1080,PM-C0014,FM-035,approved,1,,Elemental transformations cancel one another.
-FM-056-ART,card_art,assets/cards/FM/FM-056.webp,63:88,1260,1760,PM-C0014,FM-056,planned,0,,Helpless before enormous restaurant menu.
+FM-056-ART,card_art,assets/cards/FM/FM-056.webp,63:88,1260,1760,PM-C0014,FM-056,approved,1,,Helpless before enormous restaurant menu.
 PM-C0015-MASTER,master,assets/creatures/PM-C0015/master_v1.png,3:2,1800,1200,PM-C0015,,approved,1,,Approve master before derivative artwork.
 PM-C0015-EXPRESSIONS,expressions,assets/creatures/PM-C0015/expressions_v1.png,3:2,1800,1200,PM-C0015,,planned,0,,Use approved master.
 PM-C0015-POWER,power_sequence,assets/creatures/PM-C0015/power_sequence_v1.png,3:2,1800,1200,PM-C0015,,planned,0,,Use approved master.
