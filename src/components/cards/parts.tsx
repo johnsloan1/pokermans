@@ -59,9 +59,17 @@ export function AttackRow({ move }: { move: Move }) {
   );
 }
 
-/** Holo sheen over the art only. Uses the FX-HOLO-RAINBOW texture once approved, else a CSS gradient. */
-export function FoilOverlay() {
-  const tex = useCardArt('FX-HOLO-RAINBOW');
+/** Which holo texture a foil card uses: legendary cards sparkle, full-art cards get the cosmic sheen, other holos the rainbow. */
+export function foilTextureId(card: { rarity?: string | null }, fullArt: boolean): string {
+  if (card.rarity === 'legendary') return 'FX-HOLO-SPARKLE';
+  return fullArt ? 'FX-HOLO-COSMIC' : 'FX-HOLO-RAINBOW';
+}
+
+/** Holo sheen over the art only. Uses the chosen texture (falling back to the rainbow one) once approved, else a CSS gradient. */
+export function FoilOverlay({ texture = 'FX-HOLO-RAINBOW' }: { texture?: string }) {
+  const chosen = useCardArt(texture);
+  const rainbow = useCardArt('FX-HOLO-RAINBOW');
+  const tex = chosen ?? rainbow;
   return <div className={`foil ${tex ? 'foil-tex' : ''}`} aria-hidden="true" style={tex ? { ['--foil-tex' as string]: `url("${tex}")` } : undefined} />;
 }
 

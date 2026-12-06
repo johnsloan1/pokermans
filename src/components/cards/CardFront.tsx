@@ -1,7 +1,7 @@
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
 import { formatInfo, kindInfo, typeInfo, rarityInfo } from '../../domain/catalog/registries';
 import { TypeIcon, CardArtCatalog } from './TypeIcon';
-import { ArtSlot, AttackRow, FoilOverlay, RarityMark, textDensity, PlaceholderArt } from './parts';
+import { ArtSlot, AttackRow, FoilOverlay, foilTextureId, RarityMark, textDensity, PlaceholderArt } from './parts';
 
 export interface CardFrontProps {
   card: CardDefinition;
@@ -34,7 +34,7 @@ export function CardFront({ card, catalog, silhouette = false, className = '' }:
       style={{ ['--type-color' as string]: t.color }}
       aria-label={`${card.name}, ${card.cardId}, ${rarityInfo(card.rarity).label}`}
     >
-      {fullArt && <div className="full-art-bg">{art}{fmt.foil && <FoilOverlay />}</div>}
+      {fullArt && <div className="full-art-bg">{art}{fmt.foil && <FoilOverlay texture={foilTextureId(card, fullArt)} />}</div>}
       <div className="card-inner">
         <header className="card-header">
           <span className="card-class">{card.classification ?? kind.label}</span>
@@ -45,7 +45,7 @@ export function CardFront({ card, catalog, silhouette = false, className = '' }:
         {!fullArt && (
           <div className="card-art-frame">
             {art}
-            {fmt.foil && <FoilOverlay />}
+            {fmt.foil && <FoilOverlay texture={foilTextureId(card, fullArt)} />}
           </div>
         )}
         {fullArt && <div className="full-art-spacer" />}
