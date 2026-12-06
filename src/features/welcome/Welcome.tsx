@@ -6,6 +6,7 @@ import { FIRST_ROUND } from '../../adapters/quickStart';
 import { browserApi } from '../../adapters/sync/api';
 import { claudeStatus } from '../../adapters/ocr/claude';
 import { startFirstUpload, useFirstUpload, clearFirstUpload } from './firstUpload';
+import { HostSprite } from '../../components/Host';
 
 const SUGGESTED = ['Math', 'Science', 'History', 'English', 'Spanish'];
 
@@ -56,6 +57,7 @@ export function Welcome() {
   if (job && (job.running || job.error)) {
     return (
       <section className="welcome panel" aria-labelledby="welcome-h">
+        <HostSprite humanId="HUMAN-ASH" pose="explain" className="welcome-host" />
         <h1 id="welcome-h">Getting your {job.subject} cards ready…</h1>
         <FirstUploadProgress />
       </section>
@@ -65,6 +67,7 @@ export function Welcome() {
   if (step === 'sign') {
     return (
       <section className="welcome panel" aria-labelledby="welcome-h">
+        <HostSprite humanId="HUMAN-ASH" pose="welcome" className="welcome-host" />
         <h1 id="welcome-h" className="welcome-sign">Welcome! <span>Study to win cards and booster packs!</span></h1>
         <button className="btn primary huge" onClick={() => setStep('subject')}>⇪ Upload study material</button>
       </section>

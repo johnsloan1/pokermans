@@ -30,7 +30,7 @@ export function Library() {
   return (
     <div>
       <h1>Library / Lab</h1>
-      <HostLine humanId="HUMAN-OATS" screen="library" />
+      <HostLine humanId="HUMAN-OATS" screen="library" pose="pose1" />
       <div className="row gap" style={{ marginBottom: 12 }}>
         <a className="btn primary" href={href('import')}>⇪ Import material</a>
         <label className="row gap" style={{ fontWeight: 500 }}><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show archived</label>

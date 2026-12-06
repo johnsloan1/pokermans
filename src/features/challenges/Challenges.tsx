@@ -12,7 +12,7 @@ export function Challenges() {
   return (
     <div>
       <h1>Challenges</h1>
-      <HostLine humanId="HUMAN-PEPPER" screen="boss_battle" />
+      <HostLine humanId="HUMAN-PEPPER" screen="boss_battle" pose="pose1" />
       <p className="notice info">Nothing here is built yet. Challenges will always be optional ways to practise the same questions, never gates.</p>
       <ul className="grid-2" style={{ listStyle: 'none', padding: 0 }}>
         {PLANNED.map((p) => <li key={p.name} className="panel"><h2>{p.name} <span className="chip">planned</span></h2><p className="small muted">Host: {p.who}</p><p>{p.what}</p></li>)}

@@ -47,7 +47,7 @@ export function Home() {
   return (
     <div>
       <h1>Headquarters</h1>
-      <HostLine humanId="HUMAN-ASH" screen="home" />
+      <HostLine humanId="HUMAN-ASH" screen="home" pose="talk" />
       <FirstUploadProgress compact />
 
       {askDates && (

@@ -133,7 +133,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
   return (
     <div>
       <h1>Scan / Import</h1>
-      <HostLine humanId="HUMAN-OATS" screen="import" />
+      <HostLine humanId="HUMAN-OATS" screen="import" pose="pose1" />
       <p className="notice info small">{account
         ? 'Pages are saved privately to your PokerMans account so you can use them on any device. Only you and the person who runs PokerMans can see them. Nothing goes to an AI service unless you choose Claude to read them.'
         : 'Pages are stored privately in this browser. Nothing is uploaded.'} {SUPPORTED.note}</p>

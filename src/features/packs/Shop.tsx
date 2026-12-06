@@ -29,7 +29,7 @@ export function Shop() {
   return (
     <div>
       <h1>Packs &amp; Shop</h1>
-      <HostLine humanId="HUMAN-MAYO" screen="packs" />
+      <HostLine humanId="HUMAN-MAYO" screen="packs" pose="pose2" />
       {settings.demoMode
         ? <p className="notice"><span className="chip demo">DEMO</span> Demo mode is on: cards still waiting for their art can be collected too, into a separate demo inventory. Turn it off in Settings to collect real cards. Points are real points you earned.</p>
         : released === 0

@@ -42,86 +42,86 @@ FM-007-ART,card_art,assets/cards/FM/FM-007.webp,5:3,1800,1080,PM-C0007,FM-007,ap
 FM-028-ART,card_art,assets/cards/FM/FM-028.webp,5:3,1800,1080,PM-C0007,FM-028,approved,1,,Brilliant psychic energy with empty thought bubbles.
 FM-049-ART,card_art,assets/cards/FM/FM-049.webp,63:88,1260,1760,PM-C0007,FM-049,approved,1,,Detective office full of blank sticky notes.
 PM-C0008-MASTER,master,assets/creatures/PM-C0008/master_v1.png,3:2,1800,1200,PM-C0008,,approved,1,,Approve master before derivative artwork.
-PM-C0008-EXPRESSIONS,expressions,assets/creatures/PM-C0008/expressions_v1.png,3:2,1800,1200,PM-C0008,,planned,0,,Use approved master.
-PM-C0008-POWER,power_sequence,assets/creatures/PM-C0008/power_sequence_v1.png,3:2,1800,1200,PM-C0008,,planned,0,,Use approved master.
+PM-C0008-EXPRESSIONS,expressions,assets/creatures/PM-C0008/expressions_v1.png,3:2,1800,1200,PM-C0008,,approved,1,,Use approved master.
+PM-C0008-POWER,power_sequence,assets/creatures/PM-C0008/power_sequence_v1.png,3:2,1800,1200,PM-C0008,,approved,1,,Use approved master.
 FM-008-ART,card_art,assets/cards/FM/FM-008.webp,5:3,1800,1080,PM-C0008,FM-008,approved,1,,Flops optimistically in puddle.
 FM-029-ART,card_art,assets/cards/FM/FM-029.webp,5:3,1800,1080,PM-C0008,FM-029,approved,1,,Rockets over lake in horror.
 FM-050-ART,card_art,assets/cards/FM/FM-050.webp,63:88,1260,1760,PM-C0008,FM-050,approved,1,,Lands in rooftop pool beside startled vacationers.
 PM-C0009-MASTER,master,assets/creatures/PM-C0009/master_v1.png,3:2,1800,1200,PM-C0009,,approved,1,,Approve master before derivative artwork.
-PM-C0009-EXPRESSIONS,expressions,assets/creatures/PM-C0009/expressions_v1.png,3:2,1800,1200,PM-C0009,,planned,0,,Use approved master.
-PM-C0009-POWER,power_sequence,assets/creatures/PM-C0009/power_sequence_v1.png,3:2,1800,1200,PM-C0009,,planned,0,,Use approved master.
+PM-C0009-EXPRESSIONS,expressions,assets/creatures/PM-C0009/expressions_v1.png,3:2,1800,1200,PM-C0009,,approved,1,,Use approved master.
+PM-C0009-POWER,power_sequence,assets/creatures/PM-C0009/power_sequence_v1.png,3:2,1800,1200,PM-C0009,,approved,1,,Use approved master.
 FM-009-ART,card_art,assets/cards/FM/FM-009.webp,5:3,1800,1080,PM-C0009,FM-009,approved,1,,Floats ominously in futuristic laboratory.
 FM-030-ART,card_art,assets/cards/FM/FM-030.webp,5:3,1800,1080,PM-C0009,FM-030,approved,1,,Levitation pose above boulder visibly pushed by another creature.
 FM-051-ART,card_art,assets/cards/FM/FM-051.webp,63:88,1260,1760,PM-C0009,FM-051,approved,1,,Triumphantly takes credit for moving escalator.
 PM-C0010-MASTER,master,assets/creatures/PM-C0010/master_v1.png,3:2,1800,1200,PM-C0010,,approved,1,,"r2 design: stubby legs replace the wisp tail (owner-approved 2026-12-05 23:48). r1 was never installed."
-PM-C0010-EXPRESSIONS,expressions,assets/creatures/PM-C0010/expressions_v1.png,3:2,1800,1200,PM-C0010,,planned,0,,Use approved master.
-PM-C0010-POWER,power_sequence,assets/creatures/PM-C0010/power_sequence_v1.png,3:2,1800,1200,PM-C0010,,planned,0,,Use approved master.
+PM-C0010-EXPRESSIONS,expressions,assets/creatures/PM-C0010/expressions_v1.png,3:2,1800,1200,PM-C0010,,approved,1,,Use approved master.
+PM-C0010-POWER,power_sequence,assets/creatures/PM-C0010/power_sequence_v1.png,3:2,1800,1200,PM-C0010,,approved,1,,Use approved master.
 FM-010-ART,card_art,assets/cards/FM/FM-010.webp,5:3,1800,1080,PM-C0010,FM-010,approved,1,,Grins behind gravestone.
 FM-031-ART,card_art,assets/cards/FM/FM-031.webp,5:3,1800,1080,PM-C0010,FM-031,approved,1,,"Almost invisible with glowing eyes and obvious vocal sound-wave effects, no lettering."
 FM-052-ART,card_art,assets/cards/FM/FM-052.webp,63:88,1260,1760,PM-C0010,FM-052,approved,1,,"Haunted house, pointing toward own hiding place."
 PM-C0011-MASTER,master,assets/creatures/PM-C0011/master_v1.png,3:2,1800,1200,PM-C0011,,approved,1,,Approve master before derivative artwork.
-PM-C0011-EXPRESSIONS,expressions,assets/creatures/PM-C0011/expressions_v1.png,3:2,1800,1200,PM-C0011,,planned,0,,Use approved master.
-PM-C0011-POWER,power_sequence,assets/creatures/PM-C0011/power_sequence_v1.png,3:2,1800,1200,PM-C0011,,planned,0,,Use approved master.
+PM-C0011-EXPRESSIONS,expressions,assets/creatures/PM-C0011/expressions_v1.png,3:2,1800,1200,PM-C0011,,approved,1,,Use approved master.
+PM-C0011-POWER,power_sequence,assets/creatures/PM-C0011/power_sequence_v1.png,3:2,1800,1200,PM-C0011,,approved,1,,Use approved master.
 FM-011-ART,card_art,assets/cards/FM/FM-011.webp,5:3,1800,1080,PM-C0011,FM-011,approved,1,,Flexing four arms in mountain arena.
 FM-032-ART,card_art,assets/cards/FM/FM-032.webp,5:3,1800,1080,PM-C0011,FM-032,approved,1,,"Four punches, two hit own face, slapstick only."
 FM-053-ART,card_art,assets/cards/FM/FM-053.webp,63:88,1260,1760,PM-C0011,FM-053,approved,1,,"Tries breakfast, tooth brushing, weights and shoelaces together."
 PM-C0012-MASTER,master,assets/creatures/PM-C0012/master_v1.png,3:2,1800,1200,PM-C0012,,approved,1,,Approve master before derivative artwork.
-PM-C0012-EXPRESSIONS,expressions,assets/creatures/PM-C0012/expressions_v1.png,3:2,1800,1200,PM-C0012,,planned,0,,Use approved master.
-PM-C0012-POWER,power_sequence,assets/creatures/PM-C0012/power_sequence_v1.png,3:2,1800,1200,PM-C0012,,planned,0,,Use approved master.
+PM-C0012-EXPRESSIONS,expressions,assets/creatures/PM-C0012/expressions_v1.png,3:2,1800,1200,PM-C0012,,approved,1,,Use approved master.
+PM-C0012-POWER,power_sequence,assets/creatures/PM-C0012/power_sequence_v1.png,3:2,1800,1200,PM-C0012,,approved,1,,Use approved master.
 FM-012-ART,card_art,assets/cards/FM/FM-012.webp,5:3,1800,1080,PM-C0012,FM-012,approved,1,,Hovers above desert ledge.
 FM-033-ART,card_art,assets/cards/FM/FM-033.webp,5:3,1800,1080,PM-C0012,FM-033,approved,1,,Ground attack sinks halfway in mud.
 FM-054-ART,card_art,assets/cards/FM/FM-054.webp,63:88,1260,1760,PM-C0012,FM-054,approved,1,,"Trapped in wet concrete, workers bewildered."
 PM-C0013-MASTER,master,assets/creatures/PM-C0013/master_v1.png,3:2,1800,1200,PM-C0013,,approved,1,,Approve master before derivative artwork.
-PM-C0013-EXPRESSIONS,expressions,assets/creatures/PM-C0013/expressions_v1.png,3:2,1800,1200,PM-C0013,,planned,0,,Use approved master.
-PM-C0013-POWER,power_sequence,assets/creatures/PM-C0013/power_sequence_v1.png,3:2,1800,1200,PM-C0013,,planned,0,,Use approved master.
+PM-C0013-EXPRESSIONS,expressions,assets/creatures/PM-C0013/expressions_v1.png,3:2,1800,1200,PM-C0013,,approved,1,,Use approved master.
+PM-C0013-POWER,power_sequence,assets/creatures/PM-C0013/power_sequence_v1.png,3:2,1800,1200,PM-C0013,,approved,1,,Use approved master.
 FM-013-ART,card_art,assets/cards/FM/FM-013.webp,5:3,1800,1080,PM-C0013,FM-013,approved,1,,Heroic mountain canyon pose.
 FM-034-ART,card_art,assets/cards/FM/FM-034.webp,5:3,1800,1080,PM-C0013,FM-034,approved,1,,Bursts through empty restroom floor.
 FM-055-ART,card_art,assets/cards/FM/FM-055.webp,63:88,1260,1760,PM-C0013,FM-055,approved,1,,Accidentally tunnels into formal wedding reception.
 PM-C0014-MASTER,master,assets/creatures/PM-C0014/master_v1.png,3:2,1800,1200,PM-C0014,,approved,1,,Approve master before derivative artwork.
-PM-C0014-EXPRESSIONS,expressions,assets/creatures/PM-C0014/expressions_v1.png,3:2,1800,1200,PM-C0014,,planned,0,,Use approved master.
-PM-C0014-POWER,power_sequence,assets/creatures/PM-C0014/power_sequence_v1.png,3:2,1800,1200,PM-C0014,,planned,0,,Use approved master.
+PM-C0014-EXPRESSIONS,expressions,assets/creatures/PM-C0014/expressions_v1.png,3:2,1800,1200,PM-C0014,,approved,1,,Use approved master.
+PM-C0014-POWER,power_sequence,assets/creatures/PM-C0014/power_sequence_v1.png,3:2,1800,1200,PM-C0014,,approved,1,,Use approved master.
 FM-014-ART,card_art,assets/cards/FM/FM-014.webp,5:3,1800,1080,PM-C0014,FM-014,approved,1,,Examines colorful evolution stones.
 FM-035-ART,card_art,assets/cards/FM/FM-035.webp,5:3,1800,1080,PM-C0014,FM-035,approved,1,,Elemental transformations cancel one another.
 FM-056-ART,card_art,assets/cards/FM/FM-056.webp,63:88,1260,1760,PM-C0014,FM-056,approved,1,,Helpless before enormous restaurant menu.
 PM-C0015-MASTER,master,assets/creatures/PM-C0015/master_v1.png,3:2,1800,1200,PM-C0015,,approved,1,,Approve master before derivative artwork.
-PM-C0015-EXPRESSIONS,expressions,assets/creatures/PM-C0015/expressions_v1.png,3:2,1800,1200,PM-C0015,,planned,0,,Use approved master.
-PM-C0015-POWER,power_sequence,assets/creatures/PM-C0015/power_sequence_v1.png,3:2,1800,1200,PM-C0015,,planned,0,,Use approved master.
+PM-C0015-EXPRESSIONS,expressions,assets/creatures/PM-C0015/expressions_v1.png,3:2,1800,1200,PM-C0015,,approved,1,,Use approved master.
+PM-C0015-POWER,power_sequence,assets/creatures/PM-C0015/power_sequence_v1.png,3:2,1800,1200,PM-C0015,,approved,1,,Use approved master.
 FM-015-ART,card_art,assets/cards/FM/FM-015.webp,5:3,1800,1080,PM-C0015,FM-015,approved,1,,Meditates inside psychic circle.
 FM-036-ART,card_art,assets/cards/FM/FM-036.webp,5:3,1800,1080,PM-C0015,FM-036,approved,1,,Portal deposits him underwater.
 FM-057-ART,card_art,assets/cards/FM/FM-057.webp,63:88,1260,1760,PM-C0015,FM-057,approved,1,,Appears on moon with beach towel and sunglasses.
 PM-C0016-MASTER,master,assets/creatures/PM-C0016/master_v1.png,3:2,1800,1200,PM-C0016,,approved,1,,Approve master before derivative artwork.
-PM-C0016-EXPRESSIONS,expressions,assets/creatures/PM-C0016/expressions_v1.png,3:2,1800,1200,PM-C0016,,planned,0,,Use approved master.
-PM-C0016-POWER,power_sequence,assets/creatures/PM-C0016/power_sequence_v1.png,3:2,1800,1200,PM-C0016,,planned,0,,Use approved master.
+PM-C0016-EXPRESSIONS,expressions,assets/creatures/PM-C0016/expressions_v1.png,3:2,1800,1200,PM-C0016,,approved,1,,Use approved master.
+PM-C0016-POWER,power_sequence,assets/creatures/PM-C0016/power_sequence_v1.png,3:2,1800,1200,PM-C0016,,approved,1,,Use approved master.
 FM-016-ART,card_art,assets/cards/FM/FM-016.webp,5:3,1800,1080,PM-C0016,FM-016,approved,1,,Emerges among garden lettuce.
 FM-037-ART,card_art,assets/cards/FM/FM-037.webp,5:3,1800,1080,PM-C0016,FM-037,approved,1,,Bursts out in leafy explosion.
 FM-058-ART,card_art,assets/cards/FM/FM-058.webp,63:88,1260,1760,PM-C0016,FM-058,approved,1,,Hidden in produce display as shopper examines leaves.
 PM-C0017-MASTER,master,assets/creatures/PM-C0017/master_v1.png,3:2,1800,1200,PM-C0017,,approved,1,,Approve master before derivative artwork.
-PM-C0017-EXPRESSIONS,expressions,assets/creatures/PM-C0017/expressions_v1.png,3:2,1800,1200,PM-C0017,,planned,0,,Use approved master.
-PM-C0017-POWER,power_sequence,assets/creatures/PM-C0017/power_sequence_v1.png,3:2,1800,1200,PM-C0017,,planned,0,,Use approved master.
+PM-C0017-EXPRESSIONS,expressions,assets/creatures/PM-C0017/expressions_v1.png,3:2,1800,1200,PM-C0017,,approved,1,,Use approved master.
+PM-C0017-POWER,power_sequence,assets/creatures/PM-C0017/power_sequence_v1.png,3:2,1800,1200,PM-C0017,,approved,1,,Use approved master.
 FM-017-ART,card_art,assets/cards/FM/FM-017.webp,5:3,1800,1080,PM-C0017,FM-017,approved,1,,Proud beside dictionaries.
 FM-038-ART,card_art,assets/cards/FM/FM-038.webp,5:3,1800,1080,PM-C0017,FM-038,approved,1,,Gargles in swirling abstract speech effects without lettering.
 FM-059-ART,card_art,assets/cards/FM/FM-059.webp,63:88,1260,1760,PM-C0017,FM-059,approved,1,,Bewildered international diplomats listen to gargling.
 PM-C0018-MASTER,master,assets/creatures/PM-C0018/master_v1.png,3:2,1800,1200,PM-C0018,,approved,1,,Approve master before derivative artwork.
-PM-C0018-EXPRESSIONS,expressions,assets/creatures/PM-C0018/expressions_v1.png,3:2,1800,1200,PM-C0018,,planned,0,,Use approved master.
-PM-C0018-POWER,power_sequence,assets/creatures/PM-C0018/power_sequence_v1.png,3:2,1800,1200,PM-C0018,,planned,0,,Use approved master.
+PM-C0018-EXPRESSIONS,expressions,assets/creatures/PM-C0018/expressions_v1.png,3:2,1800,1200,PM-C0018,,approved,1,,Use approved master.
+PM-C0018-POWER,power_sequence,assets/creatures/PM-C0018/power_sequence_v1.png,3:2,1800,1200,PM-C0018,,approved,1,,Use approved master.
 FM-018-ART,card_art,assets/cards/FM/FM-018.webp,5:3,1800,1080,PM-C0018,FM-018,approved,1,,Ocean crossing with forced smile.
 FM-039-ART,card_art,assets/cards/FM/FM-039.webp,5:3,1800,1080,PM-C0018,FM-039,approved,1,,Tidal wave makes him green with nausea.
 FM-060-ART,card_art,assets/cards/FM/FM-060.webp,63:88,1260,1760,PM-C0018,FM-060,approved,1,,Beachside pharmacy seeking motion-sickness relief.
 PM-C0019-MASTER,master,assets/creatures/PM-C0019/master_v1.png,3:2,1800,1200,PM-C0019,,approved,1,,Approve master before derivative artwork.
-PM-C0019-EXPRESSIONS,expressions,assets/creatures/PM-C0019/expressions_v1.png,3:2,1800,1200,PM-C0019,,planned,0,,Use approved master.
-PM-C0019-POWER,power_sequence,assets/creatures/PM-C0019/power_sequence_v1.png,3:2,1800,1200,PM-C0019,,planned,0,,Use approved master.
+PM-C0019-EXPRESSIONS,expressions,assets/creatures/PM-C0019/expressions_v1.png,3:2,1800,1200,PM-C0019,,approved,1,,Use approved master.
+PM-C0019-POWER,power_sequence,assets/creatures/PM-C0019/power_sequence_v1.png,3:2,1800,1200,PM-C0019,,approved,1,,Use approved master.
 FM-019-ART,card_art,assets/cards/FM/FM-019.webp,5:3,1800,1080,PM-C0019,FM-019,approved,1,,Vacant smile by river.
 FM-040-ART,card_art,assets/cards/FM/FM-040.webp,5:3,1800,1080,PM-C0019,FM-040,approved,1,,Psychic vision of object already bouncing off him.
 FM-061-ART,card_art,assets/cards/FM/FM-061.webp,63:88,1260,1760,PM-C0019,FM-061,approved,1,,Celebrates predicting yesterday's weather with today's newspaper.
 PM-C0020-MASTER,master,assets/creatures/PM-C0020/master_v1.png,3:2,1800,1200,PM-C0020,,approved,1,,Approve master before derivative artwork.
-PM-C0020-EXPRESSIONS,expressions,assets/creatures/PM-C0020/expressions_v1.png,3:2,1800,1200,PM-C0020,,planned,0,,Use approved master.
-PM-C0020-POWER,power_sequence,assets/creatures/PM-C0020/power_sequence_v1.png,3:2,1800,1200,PM-C0020,,planned,0,,Use approved master.
+PM-C0020-EXPRESSIONS,expressions,assets/creatures/PM-C0020/expressions_v1.png,3:2,1800,1200,PM-C0020,,approved,1,,Use approved master.
+PM-C0020-POWER,power_sequence,assets/creatures/PM-C0020/power_sequence_v1.png,3:2,1800,1200,PM-C0020,,approved,1,,Use approved master.
 FM-020-ART,card_art,assets/cards/FM/FM-020.webp,5:3,1800,1080,PM-C0020,FM-020,approved,1,,Above snowy wildflower meadow.
 FM-041-ART,card_art,assets/cards/FM/FM-041.webp,5:3,1800,1080,PM-C0020,FM-041,approved,1,,Spectacular blizzard freezes wings into slab.
 FM-062-ART,card_art,assets/cards/FM/FM-062.webp,63:88,1260,1760,PM-C0020,FM-062,approved,1,,Thaws wings beside campfire with tiny hair dryer.
 PM-C0021-MASTER,master,assets/creatures/PM-C0021/master_v1.png,3:2,1800,1200,PM-C0021,,approved,1,,Approve master before derivative artwork.
-PM-C0021-EXPRESSIONS,expressions,assets/creatures/PM-C0021/expressions_v1.png,3:2,1800,1200,PM-C0021,,planned,0,,Use approved master.
-PM-C0021-POWER,power_sequence,assets/creatures/PM-C0021/power_sequence_v1.png,3:2,1800,1200,PM-C0021,,planned,0,,Use approved master.
+PM-C0021-EXPRESSIONS,expressions,assets/creatures/PM-C0021/expressions_v1.png,3:2,1800,1200,PM-C0021,,approved,1,,Use approved master.
+PM-C0021-POWER,power_sequence,assets/creatures/PM-C0021/power_sequence_v1.png,3:2,1800,1200,PM-C0021,,approved,1,,Use approved master.
 FM-021-ART,card_art,assets/cards/FM/FM-021.webp,5:3,1800,1080,PM-C0021,FM-021,approved,1,,Heroic hilltop facing distant mountains.
 FM-042-ART,card_art,assets/cards/FM/FM-042.webp,5:3,1800,1080,PM-C0021,FM-042,approved,1,,Huge energy storm while hovering six inches above ground.
 FM-063-ART,card_art,assets/cards/FM/FM-063.webp,63:88,1260,1760,PM-C0021,FM-063,approved,1,,"Safety harness, helmet and pads for stepladder."

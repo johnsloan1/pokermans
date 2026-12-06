@@ -87,7 +87,7 @@ export function PokerDex({ creatureId }: { creatureId?: string }) {
   return (
     <div>
       <h1>PokerDex</h1>
-      <HostLine humanId="HUMAN-OATS" screen="pokerdex" />
+      <HostLine humanId="HUMAN-OATS" screen="pokerdex" pose="pose2" />
       <ul className="grid-3" style={{ listStyle: 'none', padding: 0 }}>
         {creatures.map((c) => {
           const prog = owned ? dexProgress(cardsForCreature(catalog, c.creatureId), owned) : null;

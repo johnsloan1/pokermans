@@ -59,7 +59,7 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
   return (
     <div>
       <h1>Study</h1>
-      <HostLine humanId="HUMAN-MUSTARD" screen="quiz" />
+      <HostLine humanId="HUMAN-MUSTARD" screen="quiz" pose="pose2" />
       {(soon.length > 0 || past.length > 0) && (
         <section className="panel" aria-labelledby="soon-h">
           <h2 id="soon-h">Coming up</h2>

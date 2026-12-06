@@ -57,17 +57,25 @@ export function Portrait({ humanId, size = 64 }: { humanId: string; size?: numbe
   );
 }
 
+/** A host's full-body pose (shown only once that art is approved). */
+export function HostSprite({ humanId, pose, className = 'host-sprite' }: { humanId: string; pose: string; className?: string }) {
+  const { catalog } = useApp();
+  return <AssetImage catalog={catalog} assetId={`${humanId}-SPRITE-${pose.toUpperCase()}`} alt="" className={className} fallback={null} eager />;
+}
+
 /** A host speaking a line from the editable dialogue pool. Hidden in plain mode or when chatter is off. */
-export function HostLine({ humanId, screen, fallback }: { humanId: string; screen: string; fallback?: string }) {
-  const { settings } = useApp();
+export function HostLine({ humanId, screen, fallback, pose }: { humanId: string; screen: string; fallback?: string; pose?: string }) {
+  const { settings, catalog } = useApp();
   const lines = linesFor(humanId, screen);
   const [i, setI] = useState(() => Math.floor(Math.random() * Math.max(lines.length, 1)));
   const line = useMemo(() => lines[i % Math.max(lines.length, 1)] ?? fallback ?? '', [lines, i, fallback]);
   const h = HUMANS.find((x) => x.humanId === humanId);
   if (!settings.hostChatter || !line) return null;
   return (
-    <aside className="host-line" aria-label={`${h?.name} says`}>
-      <Portrait humanId={humanId} />
+    <aside className={`host-line${pose ? ' with-sprite' : ''}`} aria-label={`${h?.name} says`}>
+      {pose
+        ? <AssetImage catalog={catalog} assetId={`${humanId}-SPRITE-${pose.toUpperCase()}`} alt={h?.name ?? humanId} className="host-sprite" fallback={<Portrait humanId={humanId} />} />
+        : <Portrait humanId={humanId} />}
       <div className="bubble">
         <strong>{h?.name}</strong>
         <p>{line}</p>
