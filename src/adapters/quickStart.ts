@@ -60,7 +60,8 @@ export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[]
   const startRound = async (ids: string[]) => {
     if (o.firstRound === false || state.sessionId || !ids.length) return;
     const pick = ids.slice(0, FIRST_ROUND);
-    const s = await repo.createSession(db, { activity: 'flashcards', selection: { kind: 'custom', questionIds: pick }, length: pick.length, feedback: 'immediate', questionIds: pick }, now());
+    // The round remembers its unit, so its results can offer more cards from the same test.
+    const s = await repo.createSession(db, { activity: 'flashcards', selection: { kind: 'units', unitIds: [unit.id] }, length: pick.length, feedback: 'immediate', questionIds: pick, firstRound: true }, now());
     set({ sessionId: s.id });
   };
   let starting: Promise<void> = Promise.resolve();

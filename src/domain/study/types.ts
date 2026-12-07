@@ -129,4 +129,6 @@ export interface StudySession {
   rewardsRulesVersion: string;
   startedAt: string;
   endedAt?: string;
+  /** The quick 5-card round after a first upload (its results offer more cards from the same unit). */
+  firstRound?: boolean;
 }

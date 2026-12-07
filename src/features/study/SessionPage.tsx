@@ -3,7 +3,7 @@ import { useApp } from '../../app/store';
 import { navigate, href } from '../../app/router';
 import * as repo from '../../adapters/storage/repo';
 import { getPage } from '../../adapters/storage/queries';
-import { currentQuestionId, isFinished, progressOf } from '../../domain/study/session';
+import { currentQuestionId, displayPrompt, isFinished, progressOf } from '../../domain/study/session';
 import { gradeDetail, QUIZ_MODES } from '../../domain/study/grading';
 import { asChoiceQuestion, siblingsFor } from '../../domain/study/choices';
 import { reportQuestion, REPORT_REASONS } from '../../adapters/reportQuestion';
@@ -178,8 +178,8 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
             <button type="button" className={`flashcard ${phase === 'revealed' ? 'is-flipped' : ''}`} onClick={() => { if (phase === 'answer') setPhase('revealed'); }} aria-label={phase === 'answer' ? 'Flashcard front. Tap to flip.' : 'Flashcard back'} disabled={phase !== 'answer'}>
               <span className="flashcard-side">{phase === 'answer' ? 'Front' : 'Back'}</span>
               {phase === 'answer'
-                ? <h1 className="prompt" tabIndex={-1} ref={headingRef}>{q.prompt}</h1>
-                : <span className="flashcard-back"><span className="flashcard-answer">{q.answer}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<span className="small muted flashcard-front-again">{q.prompt}</span></span>}
+                ? <h1 className="prompt" tabIndex={-1} ref={headingRef}>{displayPrompt(q)}</h1>
+                : <span className="flashcard-back"><span className="flashcard-answer">{q.answer}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<span className="small muted flashcard-front-again">{displayPrompt(q)}</span></span>}
               {phase === 'answer' && <span className="small muted flashcard-tap">Tap the card to flip it</span>}
             </button>
             {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
@@ -199,7 +199,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
           </>
         ) : (
           <>
-            <h1 className="prompt" tabIndex={-1} ref={headingRef}>{q.prompt}</h1>
+            <h1 className="prompt" tabIndex={-1} ref={headingRef}>{displayPrompt(q)}</h1>
             {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
           </>
         )}

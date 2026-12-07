@@ -13,6 +13,8 @@ import { buildCatalog } from '../src/domain/catalog/loader';
 import { baseBundle, shippedExpansions } from '../src/domain/catalog/shipped';
 import { isCollectible } from '../src/domain/economy/packs';
 import { comingUpUnits } from '../src/domain/study/exams';
+import { continuePlan, displayPrompt } from '../src/domain/study/session';
+import { loadStudy } from '../src/adapters/storage/queries';
 import type { Question, StudySession, Subject, Unit } from '../src/domain/study/types';
 
 // Synthetic, non-personal sample text only.
@@ -75,6 +77,37 @@ describe('first visit: quick upload', () => {
     const o = { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader };
     await expect(quickUpload(db, '  ', [page(TEXT[0], 0)], [], o, () => {})).rejects.toThrow(/subject/);
     await expect(quickUpload(db, 'Math', [], [], o, () => {})).rejects.toThrow(/page/);
+  });
+});
+
+describe('after a round: keep practicing the same test', () => {
+  it('the first 5-card round remembers its unit, and "see more" brings the rest of that unit, new cards first', async () => {
+    const db = await freshDb();
+    const end = await quickUpload(db, 'Science', TEXT.map(page), [], { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader }, () => {});
+    const first = (await db.get('sessions', end.sessionId!)) as StudySession;
+    expect(first.firstRound).toBe(true);
+    const [unit] = (await db.getAll('units')) as Unit[];
+    expect(first.selection).toEqual({ kind: 'units', unitIds: [unit.id] });
+    const plan = continuePlan(first, { ...(await loadStudy(db)), now: new Date() }, () => 0.5);
+    const all = ((await db.getAll('questions')) as Question[]).filter((q) => q.status === 'approved' && q.unitId === unit.id);
+    expect(plan.activity).toBe('flashcards');
+    expect(plan.questionIds).toHaveLength(all.length);
+    const fresh = all.length - first.questionIds.length;
+    expect(plan.questionIds.slice(0, fresh).some((id) => first.questionIds.includes(id))).toBe(false);
+  });
+  it('a quiz keeps its length and its test', async () => {
+    const db = await freshDb();
+    await quickUpload(db, 'Science', TEXT.map(page), [], { writer: mockProvider, promptVersion: MOCK_PROMPT_VERSION, reader: noReader, firstRound: false }, () => {});
+    const [unit] = (await db.getAll('units')) as Unit[];
+    const prev = await repo.createSession(db, { activity: 'quiz', selection: { kind: 'units', unitIds: [unit.id] }, length: 2, feedback: 'immediate', questionIds: [] });
+    const plan = continuePlan(prev, { ...(await loadStudy(db)), now: new Date() }, () => 0.5);
+    expect(plan.selection).toEqual(prev.selection);
+    expect(plan.questionIds.length).toBeLessThanOrEqual(2);
+  });
+  it('true/false questions say "True or false:" first, once', () => {
+    expect(displayPrompt({ mode: 'tf', prompt: 'The nucleus holds DNA.' })).toBe('True or false: The nucleus holds DNA.');
+    expect(displayPrompt({ mode: 'tf', prompt: 'True or false: water is wet.' })).toBe('True or false: water is wet.');
+    expect(displayPrompt({ mode: 'flashcard', prompt: 'What is osmosis?' })).toBe('What is osmosis?');
   });
 });
 

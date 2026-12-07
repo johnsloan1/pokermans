@@ -139,3 +139,27 @@ export function orderSession(qs: Question[], sel: SessionSelection, activity: Ac
   for (let b = 0; b <= 3; b++) out.push(...interleaveBySubject(ordered.filter((q) => band(q) === b), units));
   return out;
 }
+
+/**
+ * "Continue practicing this test": a new round over the same test (same units,
+ * subject or exam, same activity). Cards from the round just finished go last, so
+ * you see new ones first. Flashcards use every card; other activities keep the
+ * round's length. After the first 5-card round, this is "see more flash cards".
+ */
+export function continuePlan(prev: StudySession, input: PoolInput, rand: () => number): { activity: Activity; selection: SessionSelection; length: number | null; questionIds: string[]; repeat: string[] } {
+  const activity: Activity = prev.activity === 'choice' ? 'quiz' : prev.activity;
+  const selection = prev.selection;
+  const pool = selectPool(selection, activity, input);
+  const ordered = orderSession(pool, selection, activity, input.units, input.states, input.now, rand);
+  const seen = new Set(prev.questionIds);
+  const fresh = [...ordered.filter((q) => !seen.has(q.id)), ...ordered.filter((q) => seen.has(q.id))];
+  const length = activity === 'flashcards' || prev.length === null ? (activity === 'flashcards' ? fresh.length : null) : Math.min(prev.length, fresh.length);
+  const ids = (length === null ? fresh : fresh.slice(0, length)).map((q) => q.id);
+  return { activity, selection, length, questionIds: ids, repeat: activity === 'flashcards' ? flashcardRepeats(pool, input.states) : [] };
+}
+
+/** True/false questions say so up front. */
+export function displayPrompt(q: Pick<Question, 'mode' | 'prompt'>): string {
+  if (q.mode !== 'tf' || /^\s*true\s*(or|\/)\s*false\b/i.test(q.prompt)) return q.prompt;
+  return `True or false: ${q.prompt.trim()}`;
+}

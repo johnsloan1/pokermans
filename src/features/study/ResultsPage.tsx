@@ -1,6 +1,7 @@
-import { useApp, useData } from '../../app/store';
+import { useApp, useData, cryptoRand } from '../../app/store';
+import { sessionAttempts, loadStudy } from '../../adapters/storage/queries';
+import { continuePlan, displayPrompt } from '../../domain/study/session';
 import { href, navigate } from '../../app/router';
-import { sessionAttempts } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import type { Question, StudySession } from '../../domain/study/types';
 import type { LedgerEntry } from '../../domain/economy/rewards';
@@ -15,7 +16,8 @@ export function ResultsPage({ sessionId }: { sessionId: string }) {
     const qs = new Map<string, Question>();
     for (const a of attempts) if (!qs.has(a.questionId)) { const q = (await d.get('questions', a.questionId)) as Question | undefined; if (q) qs.set(q.id, q); }
     const ledger = ((await d.getAll('ledger')) as LedgerEntry[]).filter((e) => e.sessionId === sessionId);
-    return { session, attempts, qs, ledger };
+    const more = session ? continuePlan(session, { ...(await loadStudy(d)), now: new Date() }, Math.random).questionIds.length : 0;
+    return { session, attempts, qs, ledger, more };
   }, [sessionId]);
   if (!data) return null;
   if (!data.session) return <p className="panel">Session not found.</p>;
@@ -39,9 +41,24 @@ export function ResultsPage({ sessionId }: { sessionId: string }) {
     navigate(`session/${s.id}`);
   }
 
+  async function keepGoing() {
+    const plan = continuePlan(data!.session!, { ...(await loadStudy(db)), now: new Date() }, cryptoRand());
+    if (!plan.questionIds.length) return;
+    const s = await repo.createSession(db, { ...plan, feedback: data!.session!.feedback });
+    navigate(`session/${s.id}`);
+  }
+  const sel = data.session.selection;
+  const keepLabel = data.session.firstRound ? 'See more flash cards for this test'
+    : sel.kind === 'units' || sel.kind === 'subject' || sel.kind === 'exam' ? 'Continue practicing this test' : 'Continue practicing';
+
   return (
     <div className="study-card">
       <h1>Results</h1>
+      {data.more > 0 && (
+        <div className="row gap">
+          <button className="btn primary big" onClick={keepGoing}>{keepLabel}</button>
+        </div>
+      )}
       {!settings.plainStudy && settings.hostChatter && <ChickapuSays mood="happy" line={chickapuLine('session_end', attempts.length)} />}
       <div className="panel grid-3">
         <div><div className="stat">{attempts.length}</div><div className="stat-label">attempts</div></div>
@@ -63,13 +80,13 @@ export function ResultsPage({ sessionId }: { sessionId: string }) {
         <section className="panel">
           <h2>Worth another look</h2>
           <ul className="plain">
-            {missedIds.map((id) => { const q = qs.get(id); return q ? <li key={id}><strong>{q.prompt}</strong><br />Answer: {q.answer}{q.rationale ? <span className="muted small"> — {q.rationale}</span> : null}{q.sourceRefs[0] && <> · <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>source</a></>}</li> : null; })}
+            {missedIds.map((id) => { const q = qs.get(id); return q ? <li key={id}><strong>{displayPrompt(q)}</strong><br />Answer: {q.answer}{q.rationale ? <span className="muted small"> — {q.rationale}</span> : null}{q.sourceRefs[0] && <> · <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>source</a></>}</li> : null; })}
           </ul>
           <button className="btn" onClick={reviewMissed}>Review these now (optional)</button>
         </section>
       )}
       <div className="row gap">
-        <a className="btn primary" href={href('')}>Back to Headquarters</a>
+        <a className={`btn ${data.more > 0 ? '' : 'primary'}`} href={href('')}>Back to Headquarters</a>
         <a className="btn" href={href('study')}>Study something else</a>
         {!settings.hideRewards && <a className="btn" href={href('shop')}>Shop</a>}
       </div>
