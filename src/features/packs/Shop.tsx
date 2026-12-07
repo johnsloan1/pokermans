@@ -3,11 +3,12 @@ import { useApp, useData, cryptoRand, newRequestId } from '../../app/store';
 import { href, navigate } from '../../app/router';
 import { loadPacks, loadOwnership } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
-import { packDefinitions, packOdds, eligibleCards, packSize, wrapperFor, packOnSale, packSetIds, type PackDefinition } from '../../domain/economy/packs';
+import { packDefinitions, packOdds, eligibleCards, packSize, wrapperFor, packOnSale, packSetIds, packCost, type PackDefinition } from '../../domain/economy/packs';
 import { directPrice } from '../../domain/economy/rewards';
 import { rarityInfo } from '../../domain/catalog/registries';
 import { cardsInSet } from '../../domain/catalog/loader';
 import type { CardDefinition } from '../../domain/catalog/types';
+import { useShopPrices } from '../../adapters/sync/prices';
 import { HostLine } from '../../components/Host';
 import { Confirm, RpCoin } from '../../components/ui';
 import { CardFront } from '../../components/cards/CardFront';
@@ -16,6 +17,7 @@ import { PackWrapper } from '../../components/cards/PackWrapper';
 
 export function Shop() {
   const { db, catalog, mode, balance, currency, refresh, toast, settings } = useApp();
+  useShopPrices();
   // Achievement cards (availability 'earned') are never in packs or the shop, so they don't count here.
   const winnable = [...catalog.cards.values()].filter((c) => c.availability !== 'earned');
   const released = winnable.filter((c) => c.availability === 'released').length;
@@ -47,14 +49,14 @@ export function Shop() {
       {packDefinitions.filter((def) => packOnSale(catalog, def, mode)).map((def) => {
         const cards = eligibleCards(catalog, def.setIds, mode);
         const odds = packOdds(def, cards);
-        const can = odds.available && balance.balance >= def.cost;
+        const can = odds.available && balance.balance >= packCost(def);
         return (
           <section key={def.packDefId} className="panel">
             <div className="row gap-lg" style={{ alignItems: 'flex-start' }}>
               <PackWrapper catalog={catalog} assetId={wrapperFor(def)} label={def.label} count={packSize(def)} />
               <div style={{ flex: 1, minWidth: 240 }}>
                 <h2>{def.label}</h2>
-                <p>{packSize(def)} cards · {def.cost} {currency.short} · sets: {packSetIds(catalog, def, mode).map((s) => catalog.sets.get(s)?.title ?? s).join(', ')}{def.setIds.includes('*') ? ' (every series, including new ones as they come out)' : ''}</p>
+                <p>{packSize(def)} cards · {packCost(def)} {currency.short} · sets: {packSetIds(catalog, def, mode).map((s) => catalog.sets.get(s)?.title ?? s).join(', ')}{def.setIds.includes('*') ? ' (every series, including new ones as they come out)' : ''}</p>
                 <table className="data odds-table">
                   <caption className="sr-only">Odds per slot</caption>
                   <thead><tr><th>Slot</th><th>Rarity</th><th>Chance</th></tr></thead>
@@ -70,8 +72,8 @@ export function Shop() {
                 </table>
                 <p className="muted small">Each card is drawn independently, so duplicates are possible. Rarities with no available cards are left out and the rest are scaled up to 100%. No hidden pity timers.</p>
                 {!odds.available && <p className="notice">{odds.reason} You won't be charged.</p>}
-                <button className="btn primary" disabled={!can} onClick={() => setBuying({ def, requestId: newRequestId('pack') })}>Redeem for {def.cost} {currency.short}</button>
-                {odds.available && balance.balance < def.cost && <p className="muted small">You need {def.cost - balance.balance} more {currency.short}. Save up as long as you like.</p>}
+                <button className="btn primary" disabled={!can} onClick={() => setBuying({ def, requestId: newRequestId('pack') })}>Redeem for {packCost(def)} {currency.short}</button>
+                {odds.available && balance.balance < packCost(def) && <p className="muted small">You need {packCost(def) - balance.balance} more {currency.short}. Save up as long as you like.</p>}
               </div>
             </div>
           </section>
@@ -95,12 +97,12 @@ export function Shop() {
       </section>
 
       {buying && (
-        <Confirm title={`Redeem ${buying.def.label}?`} confirmLabel={`Spend ${buying.def.cost} ${currency.short}`} onClose={() => setBuying(null)} onConfirm={async () => {
+        <Confirm title={`Redeem ${buying.def.label}?`} confirmLabel={`Spend ${packCost(buying.def)} ${currency.short}`} onClose={() => setBuying(null)} onConfirm={async () => {
           const p = await repo.redeemPack(db, catalog, buying.def.packDefId, mode, buying.requestId, cryptoRand());
           refresh(); toast('Pack added to your unopened packs');
           navigate(`pack/${p.id}`);
         }}>
-          <p>{packSize(buying.def)} cards for {buying.def.cost} {currency.short}. You'll have {balance.balance - buying.def.cost} {currency.short} left.</p>
+          <p>{packSize(buying.def)} cards for {packCost(buying.def)} {currency.short}. You'll have {balance.balance - packCost(buying.def)} {currency.short} left.</p>
           <p className="muted small">The pack is saved unopened. Open it now or any time later{mode === 'demo' ? '. Cards go to your demo inventory' : ''}.</p>
         </Confirm>
       )}

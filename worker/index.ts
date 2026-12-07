@@ -1,4 +1,5 @@
 import { isPushEndpoint, parseVapidKey, sendPush, vapidPublicKey } from './push';
+import { cleanPrices } from '../src/domain/economy/prices';
 import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, fixQuestion, parseFixRequest, parseWriterRequest, readPage, setCapCents, writeQuestions } from './ai';
 /**
  * PokerMans server (Cloudflare Worker + D1).
@@ -281,6 +282,12 @@ async function readDropFile(env: Env, dropId: string, idx: number): Promise<Uint
 const cleanText = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 
 // ---------- routes ----------
+// ---------- shop prices (admin-set; anything missing uses the game's default price) ----------
+async function loadShopPrices(db: D1Database) {
+  const row = await db.prepare("SELECT value FROM app_settings WHERE key = 'shop_prices'").first<{ value: string }>();
+  try { return cleanPrices(row ? JSON.parse(row.value) : null); } catch { return cleanPrices(null); }
+}
+
 async function route(req: Request, env: Env, url: URL): Promise<Response> {
   const path = url.pathname.replace(/\/+$/, '');
   const method = req.method;
@@ -470,6 +477,9 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
 
   // --- admin ---
   // ---------- reading photos with Claude ----------
+  // Shop prices are the same for every player and contain nothing private.
+  if (path === '/api/shop/prices' && method === 'GET') return json({ prices: await loadShopPrices(env.DB) });
+
   if (path === '/api/ai/status' && method === 'GET') {
     const p = await requirePlayer(env, req);
     return json({ ...(await availability(env, p.id)), model: AI_MODEL });
@@ -653,6 +663,13 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
         if (!availableAt) await notifyDueGifts(env, id);
         return json({ id: gid, availableAt }, 201);
       }
+    }
+    if (path === '/api/admin/prices' && method === 'GET') return json({ prices: await loadShopPrices(env.DB) });
+    if (path === '/api/admin/prices' && method === 'POST') {
+      const body = await readJson(req);
+      const prices = cleanPrices(body.prices);
+      await env.DB.prepare("INSERT INTO app_settings (key, value) VALUES ('shop_prices', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(prices)).run();
+      return json({ ok: true, prices });
     }
     if (path === '/api/admin/ai' && method === 'GET') {
       const [cap, used] = await Promise.all([capCents(env.DB), monthUsage(env.DB)]);

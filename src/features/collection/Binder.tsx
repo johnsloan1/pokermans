@@ -5,6 +5,7 @@ import { loadOwnership } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { registries, rarityInfo, typeInfo, formatInfo } from '../../domain/catalog/registries';
 import { exchangeValue } from '../../domain/economy/rewards';
+import { useShopPrices } from '../../adapters/sync/prices';
 import type { CardDefinition } from '../../domain/catalog/types';
 import { CardGrid } from '../../components/cards/CardGrid';
 import { CardInspect } from '../../components/cards/CardInspect';
@@ -13,6 +14,7 @@ import { Confirm } from '../../components/ui';
 
 export function Binder() {
   const { db, catalog, mode, refresh, toast, currency } = useApp();
+  useShopPrices();
   const owned = useData((d) => loadOwnership(d, mode), [mode]);
   const [set, setSet] = useState('all');
   const [type, setType] = useState('all');

@@ -7,7 +7,9 @@ import { baseBundle, shippedExpansions } from '../../domain/catalog/shipped';
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
 import { isCollectible, packDefinitions, packOnSale } from '../../domain/economy/packs';
 import { isEarnedOnly } from '../../domain/economy/achievements';
-import { balanceOf, type LedgerEntry } from '../../domain/economy/rewards';
+import { balanceOf, defaultDirectPrice, defaultExchangeValue, type LedgerEntry } from '../../domain/economy/rewards';
+import { cleanPrices, MAX_PRICE, type ShopPrices } from '../../domain/economy/prices';
+import { formatInfo, registries } from '../../domain/catalog/registries';
 import type { Attempt, Question, StudySession, Subject, Unit } from '../../domain/study/types';
 import type { Ownership, PackInstance } from '../../adapters/storage/repo';
 import { CardFront } from '../../components/cards/CardFront';
@@ -58,13 +60,14 @@ export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | 
   if (section === 'player' && id) page = <PlayerDetail api={api} playerId={id} catalog={catalog} />;
   else if (section === 'catalog') page = <CatalogView catalog={catalog} />;
   else if (section === 'ai') page = <AiSettings api={api} />;
+  else if (section === 'prices') page = <PriceSettings api={api} catalog={catalog} />;
   else if (section === 'inbox') page = <Inbox api={api} />;
   else page = <Players api={api} catalog={catalog} />;
   return <AdminFrame onSignOut={signOut} current={section ?? ''}>{page}</AdminFrame>;
 }
 
 function AdminFrame({ children, onSignOut, current }: { children: ReactNode; onSignOut?: () => void; current?: string }) {
-  const tabs: [string, string][] = [['', 'Players'], ['inbox', 'Inbox'], ['ai', 'AI reading'], ['catalog', 'Cards & creatures']];
+  const tabs: [string, string][] = [['', 'Players'], ['inbox', 'Inbox'], ['ai', 'AI reading'], ['prices', 'Shop prices'], ['catalog', 'Cards & creatures']];
   return (
     <div className="admin">
       <header className="admin-top">
@@ -693,5 +696,89 @@ function AiSettings({ api }: { api: Api }) {
         {err && <p className="notice danger small" role="alert">{err}</p>}
       </section>
     </div>
+  );
+}
+
+type PriceGroup = keyof ShopPrices;
+type PriceDraft = Record<PriceGroup, Record<string, string>>;
+
+/** Shop prices: booster packs, single cards and trade-in values. A blank box means the default price. */
+function PriceSettings({ api, catalog }: { api: Api; catalog: Catalog }) {
+  const [draft, setDraft] = useState<PriceDraft | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const toDraft = (p: ShopPrices): PriceDraft => ({
+    packs: Object.fromEntries(Object.entries(p.packs).map(([k, v]) => [k, String(v)])),
+    cards: Object.fromEntries(Object.entries(p.cards).map(([k, v]) => [k, String(v)])),
+    exchange: Object.fromEntries(Object.entries(p.exchange).map(([k, v]) => [k, String(v)])),
+  });
+  const load = useCallback(async () => {
+    try { setDraft(toDraft(cleanPrices((await callJson<{ prices: unknown }>(api, 'GET', '/api/admin/prices')).prices))); }
+    catch (e) { setErr((e as Error).message); }
+  }, [api]);
+  useEffect(() => { load(); }, [load]);
+  if (!draft) return <div className="panel">{err ? <p className="notice danger">{err}</p> : <p role="status">Loading…</p>}</div>;
+
+  const formats = Object.keys(registries.formats);
+  const groups: { group: PriceGroup; title: string; blurb: string; rows: { key: string; label: string; sub?: string; def: number }[] }[] = [
+    { group: 'packs', title: 'Booster packs', blurb: 'What each booster costs in the Shop.',
+      rows: packDefinitions.filter((p) => p.releaseState === 'released').map((p) => ({ key: p.packDefId, label: p.label, def: p.cost,
+        sub: packOnSale(catalog, p, 'production') ? undefined : 'Not on sale yet' })) },
+    { group: 'cards', title: 'Pick a specific card', blurb: 'The price of buying one exact card, by card type.',
+      rows: formats.map((f) => ({ key: f, label: formatInfo(f).label, def: defaultDirectPrice(f) })) },
+    { group: 'exchange', title: 'Trading in spare cards', blurb: 'What a player gets for trading in one duplicate card from the Binder.',
+      rows: formats.map((f) => ({ key: f, label: formatInfo(f).label, def: defaultExchangeValue(f) })) },
+  ];
+  const set = (g: PriceGroup, k: string, v: string) => { setMsg(null); setDraft({ ...draft, [g]: { ...draft[g], [k]: v.replace(/[^0-9]/g, '').slice(0, 4) } }); };
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault(); setErr(null); setMsg(null);
+    const prices: ShopPrices = { packs: {}, cards: {}, exchange: {} };
+    for (const { group, rows } of groups) for (const r of rows) {
+      const v = draft[group][r.key]?.trim();
+      if (!v) continue; // blank = default
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < 0 || n > MAX_PRICE) { setErr(`${r.label}: choose a whole number from 0 to ${MAX_PRICE}.`); return; }
+      if (n !== r.def) prices[group][r.key] = n;
+    }
+    setSaving(true);
+    try { const res = await callJson<{ prices: unknown }>(api, 'POST', '/api/admin/prices', { json: { prices } }); setDraft(toDraft(cleanPrices(res.prices))); setMsg('Prices saved. Players see them the next time they open the Shop or Binder.'); }
+    catch (e2) { setErr((e2 as Error).message); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <form className="stack" onSubmit={save}>
+      <section className="panel stack">
+        <h1>Shop prices</h1>
+        <p>Prices are in Research Points (RP). Leave a box empty to use the default price. Changes apply to every player and never change what anyone already bought.</p>
+      </section>
+      {groups.map(({ group, title, blurb, rows }) => (
+        <section key={group} className="panel stack">
+          <h2>{title}</h2>
+          <p className="small muted">{blurb}</p>
+          <table className="data">
+            <thead><tr><th>Item</th><th>Default</th><th>Price (RP)</th></tr></thead>
+            <tbody>{rows.map((r) => {
+              const id = `price-${group}-${r.key}`;
+              return (
+                <tr key={r.key}>
+                  <td><label htmlFor={id}>{r.label}</label>{r.sub && <span className="small muted"> · {r.sub}</span>}</td>
+                  <td>{r.def}</td>
+                  <td><input id={id} className="input" style={{ width: '6em' }} inputMode="numeric" placeholder={String(r.def)} value={draft[group][r.key] ?? ''} onChange={(e) => set(group, r.key, e.target.value)} /></td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </section>
+      ))}
+      <div className="row gap">
+        <button className="btn primary" disabled={saving}>{saving ? 'Saving…' : 'Save prices'}</button>
+        <button type="button" className="btn" disabled={saving} onClick={() => { setMsg(null); setDraft({ packs: {}, cards: {}, exchange: {} }); }}>Clear all (back to defaults)</button>
+      </div>
+      {msg && <p role="status" className="notice small">{msg}</p>}
+      {err && <p className="notice danger small" role="alert">{err}</p>}
+    </form>
   );
 }

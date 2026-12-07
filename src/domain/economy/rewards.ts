@@ -1,5 +1,6 @@
 import rewardsJson from '../../content/config/rewards.v1.json';
 import type { Activity, Attempt } from '../study/types';
+import { shopPrices } from './prices';
 
 export type RewardsConfig = typeof rewardsJson;
 export const rewardsConfig: RewardsConfig = rewardsJson;
@@ -112,12 +113,28 @@ export function balanceOf(entries: Pick<LedgerEntry, 'delta'>[]): { balance: num
   return { balance: earned - spent, totalEarned: earned, totalSpent: spent };
 }
 
-export function directPrice(format: string, cfg: RewardsConfig = rewardsConfig): number {
+/** Default card prices from rewards.v1.json, before any admin change. */
+export function defaultDirectPrice(format: string, cfg: RewardsConfig = rewardsConfig): number {
   const p = cfg.shop.directPrice as Record<string, number>;
   return p[format] ?? p._default;
 }
 
+export function directPrice(format: string, cfg: RewardsConfig = rewardsConfig): number {
+  const o = cfg === rewardsConfig ? shopPrices().cards[format] : undefined;
+  if (o !== undefined) return o;
+  const p = cfg.shop.directPrice as Record<string, number>;
+  return p[format] ?? p._default;
+}
+
+/** Default trade-in values from rewards.v1.json, before any admin change. */
+export function defaultExchangeValue(format: string, cfg: RewardsConfig = rewardsConfig): number {
+  const p = cfg.shop.exchangeValue as Record<string, number>;
+  return p[format] ?? p._default;
+}
+
 export function exchangeValue(format: string, cfg: RewardsConfig = rewardsConfig): number {
+  const o = cfg === rewardsConfig ? shopPrices().exchange[format] : undefined;
+  if (o !== undefined) return o;
   const p = cfg.shop.exchangeValue as Record<string, number>;
   return p[format] ?? p._default;
 }

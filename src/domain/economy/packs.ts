@@ -1,6 +1,7 @@
 import packsJson from '../../content/config/packs.v1.json';
 import type { Catalog, CardDefinition } from '../catalog/types';
 import { releaseInfo } from '../catalog/registries';
+import { shopPrices } from './prices';
 
 export interface PoolDef { weights: Record<string, number>; fallback?: string }
 export interface PackDefinition {
@@ -21,6 +22,11 @@ export interface PackDefinition {
 }
 
 export const packDefinitions: PackDefinition[] = packsJson.packs as PackDefinition[];
+
+/** What a pack costs now: the admin's price if one is set, else the default in packs.v1.json. */
+export function packCost(def: PackDefinition): number {
+  return shopPrices().packs[def.packDefId] ?? def.cost;
+}
 
 export type InventoryMode = 'demo' | 'production';
 

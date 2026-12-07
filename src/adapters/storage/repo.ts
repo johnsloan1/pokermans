@@ -5,7 +5,7 @@ import { applyAttempt } from '../../domain/study/scheduler';
 import { advance, isFinished } from '../../domain/study/session';
 import { localDay } from '../../domain/study/exams';
 import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, rewardsConfig, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
-import { drawPack, packDefinitions, eligibleCards, isCollectible, type InventoryMode } from '../../domain/economy/packs';
+import { drawPack, packCost, packDefinitions, eligibleCards, isCollectible, type InventoryMode } from '../../domain/economy/packs';
 import { isEarnedOnly, metAchievements } from '../../domain/economy/achievements';
 import type { Catalog } from '../../domain/catalog/types';
 import { DEFAULT_SETTINGS, type Settings } from '../../domain/settings';
@@ -254,6 +254,7 @@ export async function overrideGrade(db: DB, attemptId: string, now = new Date())
 export async function redeemPack(db: DB, catalog: Catalog, packDefId: string, mode: InventoryMode, requestId: string, rand: () => number, now = new Date()): Promise<PackInstance> {
   const def = packDefinitions.find((p) => p.packDefId === packDefId);
   if (!def || def.releaseState !== 'released') throw new UserFacingError('That pack is not available.');
+  const cost = packCost(def);
   const cards = eligibleCards(catalog, def.setIds, mode);
   // Draw before opening the transaction (pure), then commit atomically.
   let cardIds: string[];
@@ -262,13 +263,13 @@ export async function redeemPack(db: DB, catalog: Catalog, packDefId: string, mo
   const existing = (await tx.objectStore('packs').index('requestId').get(requestId)) as PackInstance | undefined;
   if (existing) { await tx.done; return existing; } // double-click / retry: same pack, no second charge
   const bal = await txBalance(tx);
-  if (bal < def.cost) { abortTx(tx); throw new UserFacingError(`Not enough ${rewardsConfig.currency.short}: this pack costs ${def.cost}, you have ${bal}.`); }
+  if (bal < cost) { abortTx(tx); throw new UserFacingError(`Not enough ${rewardsConfig.currency.short}: this pack costs ${cost}, you have ${bal}.`); }
   const pack: PackInstance = {
-    id: uid('P-'), requestId, packDefId: def.packDefId, packDefVersion: def.version, label: def.label, mode, cost: def.cost, cardIds,
+    id: uid('P-'), requestId, packDefId: def.packDefId, packDefVersion: def.version, label: def.label, mode, cost: cost, cardIds,
     revealed: cardIds.map(() => false), granted: cardIds.map(() => false), wasNew: cardIds.map(() => null), status: 'unopened', acquiredAt: nowIso(now),
   };
   await tx.objectStore('packs').add(pack);
-  await appendGrants(tx, [{ key: `spend:pack:${requestId}`, delta: -def.cost, reason: 'pack_redeem', label: `Redeemed ${def.label}`, rulesVersion: rewardsConfig.rulesVersion, ref: pack.id }], now);
+  await appendGrants(tx, [{ key: `spend:pack:${requestId}`, delta: -cost, reason: 'pack_redeem', label: `Redeemed ${def.label}`, rulesVersion: rewardsConfig.rulesVersion, ref: pack.id }], now);
   await tx.done;
   return pack;
 }
