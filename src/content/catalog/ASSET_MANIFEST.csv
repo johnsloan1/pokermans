@@ -26,9 +26,9 @@ FM-046-ART,card_art,assets/cards/FM/FM-046.webp,63:88,1260,1760,PM-C0004,FM-046,
 PM-C0005-MASTER,master,assets/creatures/PM-C0005/master_v1.png,3:2,1800,1200,PM-C0005,,approved,1,,Approve master before derivative artwork.
 PM-C0005-EXPRESSIONS,expressions,assets/creatures/PM-C0005/expressions_v1.png,3:2,1800,1200,PM-C0005,,approved,1,,Use approved master.
 PM-C0005-POWER,power_sequence,assets/creatures/PM-C0005/power_sequence_v1.png,3:2,1800,1200,PM-C0005,,approved,1,,Use approved master.
-FM-005-ART,card_art,assets/cards/FM/FM-005.webp,5:3,1800,1080,PM-C0005,FM-005,approved,1,,Proud woodland stage performance.
-FM-026-ART,card_art,assets/cards/FM/FM-026.webp,5:3,1800,1080,PM-C0005,FM-026,approved,1,,Sparkling notes and gas cloud; audience collapses.
-FM-047-ART,card_art,assets/cards/FM/FM-047.webp,63:88,1260,1760,PM-C0005,FM-047,approved,1,,Bows before unconscious concert hall.
+FM-005-ART,card_art,assets/cards/FM/FM-005.webp,5:3,1800,1080,PM-C0005,FM-005,approved,2,,Proud woodland stage performance.
+FM-026-ART,card_art,assets/cards/FM/FM-026.webp,5:3,1800,1080,PM-C0005,FM-026,approved,2,,Sparkling notes and gas cloud; audience collapses.
+FM-047-ART,card_art,assets/cards/FM/FM-047.webp,63:88,1260,1760,PM-C0005,FM-047,approved,2,,Bows before unconscious concert hall.
 PM-C0006-MASTER,master,assets/creatures/PM-C0006/master_v1.png,3:2,1800,1200,PM-C0006,,approved,1,,Approve master before derivative artwork.
 PM-C0006-EXPRESSIONS,expressions,assets/creatures/PM-C0006/expressions_v1.png,3:2,1800,1200,PM-C0006,,approved,1,,Use approved master.
 PM-C0006-POWER,power_sequence,assets/creatures/PM-C0006/power_sequence_v1.png,3:2,1800,1200,PM-C0006,,approved,1,,Use approved master.
