@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/store';
-import { href } from '../../app/router';
+import { href, navigate } from '../../app/router';
+import { starterRound, FIRST_ROUND } from '../../adapters/quickStart';
+import { reportBackground } from '../welcome/firstUpload';
 import { browserApi } from '../../adapters/sync/api';
 import { claudeStatus, CLAUDE_READER_ID, type ClaudeStatus } from '../../adapters/ocr/claude';
 import { claudeReader, deviceReader } from '../../adapters/readers';
@@ -60,7 +62,26 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
     setStep(null);
     try {
       const useClaude = w === 'claude';
+      // Right after an upload: jump into a 5-card flashcard round as soon as 5 cards
+      // are ready; the rest keep being written in the background (shown on Headquarters).
+      const jump = auto && !reviewFirst;
+      const unit = (await db.get('units', source.unitId)) as { name: string; subjectId: string } | undefined;
+      const subj = unit ? ((await db.get('subjects', unit.subjectId)) as { name: string } | undefined) : undefined;
+      const label = subj?.name ?? unit?.name ?? 'your';
+      let roundId: string | null = null;
+      let starting: Promise<void> = Promise.resolve();
+      const go = async (ids: string[]) => {
+        if (roundId || !ids.length) return;
+        roundId = (await starterRound(db, source.unitId, ids)).id;
+        refresh();
+        reportBackground({ running: true, subject: label, byClaude: useClaude, ready: ids.length, sessionId: roundId, message: 'Writing the rest of your cards…' });
+        navigate(`session/${roundId}`);
+      };
       const r = await buildStudyMaterial(db, source.id, {
+        onReady: jump ? (ids) => {
+          if (roundId) reportBackground({ running: true, subject: label, byClaude: useClaude, ready: ids.length, sessionId: roundId, message: 'Writing the rest of your cards…' });
+          else if (ids.length >= FIRST_ROUND) starting = starting.then(() => go(ids));
+        } : undefined,
         writer: useClaude ? claudeWriter(api) : mockProvider,
         promptVersion: useClaude ? CLAUDE_PROMPT_VERSION : MOCK_PROMPT_VERSION,
         reader: useClaude && settings.aiConsent[CLAUDE_READER_ID] ? claudeReader : deviceReader,
@@ -70,6 +91,13 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
         onProgress: setBusy,
         onStep: (p) => setStep((prev) => ({ ...p, writer: w, photos: p.stage === 'reading' ? p.total : prev?.photos ?? 0, since: prev && prev.stage === p.stage ? prev.since : Date.now() })),
       });
+      await starting;
+      // Fewer than 5 cards in all: start with what there is.
+      if (jump && !roundId && r.ready > 0) {
+        const qs = (await db.getAll('questions')) as { id: string; status: string; sourceRefs?: { sourceId: string }[] }[];
+        await go(qs.filter((q) => q.status === 'approved' && q.sourceRefs?.some((x) => x.sourceId === source.id)).map((q) => q.id));
+      }
+      if (roundId) reportBackground({ running: false, subject: label, byClaude: useClaude, ready: r.ready, sessionId: roundId, stage: 'done', message: `${r.ready} questions ready.` });
       setResult({ ...r, writer: w });
     } catch (e) {
       setResult({ ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, notes: [(e as Error).message], cancelled: false, writer: w });

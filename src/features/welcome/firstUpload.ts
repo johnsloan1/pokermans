@@ -85,8 +85,8 @@ export interface DeliveryDeps {
   updateSettings: (patch: Partial<Settings>) => Promise<void>;
   refresh: () => void;
   toast: (msg: string) => void;
-  /** Called once, when a brand-new player's first flashcard round is ready. */
-  onRound?: (sessionId: string) => void;
+  /** Called once, when the 5-card flashcard round from this material is ready. */
+  onRound?: (sessionId: string, subject: string) => void;
 }
 
 let checking = false;
@@ -119,7 +119,6 @@ export async function receiveMaterial(d: DeliveryDeps): Promise<boolean> {
       const now = new Date().toISOString();
       await d.updateSettings({ aiConsent: { ...d.settings.aiConsent, [CLAUDE_WRITER_ID]: d.settings.aiConsent[CLAUDE_WRITER_ID] ?? now, [CLAUDE_READER_ID]: d.settings.aiConsent[CLAUDE_READER_ID] ?? now } });
     }
-    // A brand-new player gets the same quick 5-card first round as their own first upload.
     const firstTime = !d.settings.firstUploadAt;
     if (firstTime) await d.updateSettings({ firstUploadAt: new Date().toISOString() });
     emit({ running: true, subject: drop.subject, byClaude, delivered: true, stage: 'saving', ready: 0, message: 'Saving the new pages…' });
@@ -131,11 +130,10 @@ export async function receiveMaterial(d: DeliveryDeps): Promise<boolean> {
       reader: byClaude ? claudeReader : deviceReader,
       fallbackReader: deviceReader,
       unitName: drop.unit ?? 'Added for you',
-      firstRound: firstTime,
     }, (s) => {
       emit({ ...current!, ...s, running: s.stage !== 'done' && s.stage !== 'failed' });
       if (s.sourceId && !confirmed) { confirmed = true; d.refresh(); void confirmMaterial(api, drop.id).catch(() => { confirmed = false; }); }
-      if (s.sessionId && !told) { told = true; d.refresh(); d.onRound?.(s.sessionId); }
+      if (s.sessionId && !told) { told = true; d.refresh(); d.onRound?.(s.sessionId, drop.subject); }
     });
     if (!confirmed) await confirmMaterial(api, drop.id);
     if (current?.stage === 'failed') emit({ ...current, running: false, error: current.message });
@@ -148,3 +146,6 @@ export async function receiveMaterial(d: DeliveryDeps): Promise<boolean> {
     d.refresh();
   }
 }
+
+/** Other uploads (the Import page) report their background progress here too, so Home can show it. */
+export function reportBackground(s: FirstUploadState | null) { emit(s); }

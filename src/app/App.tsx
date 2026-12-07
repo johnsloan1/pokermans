@@ -63,7 +63,7 @@ function MaterialPickup() {
     let stopped = false;
     const check = async () => {
       // Keep going while uploads keep arriving (one at a time).
-      while (!stopped && await receiveMaterial({ ...deps.current, onRound: () => toast('Your first flashcard round is ready on Headquarters.') })) { /* next */ }
+      while (!stopped && await receiveMaterial({ ...deps.current, onRound: (_id, subject) => toast(`5 new ${subject} flash cards are ready. Tap Continue on Headquarters to play them.`) })) { /* next */ }
     };
     void check();
     const onVis = () => { if (document.visibilityState === 'visible') void check(); };

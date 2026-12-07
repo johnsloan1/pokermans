@@ -36,6 +36,15 @@ export type QuickOptions = Pick<BuildOptions, 'writer' | 'promptVersion' | 'read
  * questions are written and put into play batch by batch, and a 5-card flashcard
  * round is created as soon as 5 are ready, while the rest keep being written.
  */
+/**
+ * The quick 5-card flashcard round every upload starts with. It remembers its unit,
+ * so its results can offer the rest of that test's cards.
+ */
+export async function starterRound(db: DB, unitId: string, ids: string[], now = new Date()) {
+  const pick = ids.slice(0, FIRST_ROUND);
+  return repo.createSession(db, { activity: 'flashcards', selection: { kind: 'units', unitIds: [unitId] }, length: pick.length, feedback: 'immediate', questionIds: pick, firstRound: true }, now);
+}
+
 export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[], originals: { blob: Blob; name: string }[], o: QuickOptions, onState: (s: QuickState) => void, now = () => new Date()): Promise<QuickState> {
   let state: QuickState = { stage: 'saving', ready: 0, message: 'Saving your pages…' };
   const set = (patch: Partial<QuickState>) => { state = { ...state, ...patch }; onState(state); };
@@ -59,10 +68,7 @@ export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[]
 
   const startRound = async (ids: string[]) => {
     if (o.firstRound === false || state.sessionId || !ids.length) return;
-    const pick = ids.slice(0, FIRST_ROUND);
-    // The round remembers its unit, so its results can offer more cards from the same test.
-    const s = await repo.createSession(db, { activity: 'flashcards', selection: { kind: 'units', unitIds: [unit.id] }, length: pick.length, feedback: 'immediate', questionIds: pick, firstRound: true }, now());
-    set({ sessionId: s.id });
+    set({ sessionId: (await starterRound(db, unit.id, ids, now())).id });
   };
   let starting: Promise<void> = Promise.resolve();
   const result = await buildStudyMaterial(db, source.id, {
