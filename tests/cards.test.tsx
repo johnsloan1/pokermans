@@ -7,6 +7,7 @@ import { drawPack, eligibleCards, mulberry32, packDefinitions, packOnSale, packS
 import { HiddenCard } from '../src/components/cards/HiddenCard';
 import { dexProgress } from '../src/domain/catalog/dex';
 import { buildCatalog, cardsForCreature, mergeBundle } from '../src/domain/catalog/loader';
+import { isArtApproved } from '../src/domain/catalog/registries';
 import { baseBundle, shippedExpansions } from '../src/domain/catalog/shipped';
 import { EDGE_CASES } from '../src/features/collection/CardGallery';
 import expansion from './fixtures/expansion-synthetic.json';
@@ -99,10 +100,13 @@ describe('PokerDex progress', () => {
 describe('Bad Matchups battle set', () => {
   const full = buildCatalog([baseBundle(), ...shippedExpansions()]);
   const bm = [...full.catalog.cards.values()].filter((c) => c.setId === 'BM');
-  it('loads 21 battle cards, every creature in exactly two, all waiting for art', () => {
+  it('loads 21 battle cards, every creature in exactly two, each released only once its art is in', () => {
     expect(full.rejected).toEqual([]);
     expect(bm).toHaveLength(21);
-    expect(bm.every((c) => c.kind === 'battle' && c.availability === 'planned')).toBe(true);
+    for (const c of bm) {
+      expect(c.kind).toBe('battle');
+      expect(c.availability, c.cardId).toBe(isArtApproved(full.catalog.assets.get(c.artAssetId!)?.status) ? 'released' : 'planned');
+    }
     const count = new Map<string, number>();
     for (const c of bm) for (const id of [c.creatureId!, c.opponentId!]) count.set(id, (count.get(id) ?? 0) + 1);
     const fm = [...full.catalog.creatures.keys()].filter((id) => id <= 'PM-C0021');
@@ -110,7 +114,7 @@ describe('Bad Matchups battle set', () => {
     for (const id of fm) expect(count.get(id), id).toBe(2);
   });
   it('shows under both creatures, renders both names, and planned cards never block PokerDex completion', () => {
-    const cards = cardsForCreature(full.catalog, 'PM-C0003'); // Squirtleak: first-named in none, opponent in two
+    const cards = cardsForCreature(planCards(full.catalog, 'BM'), 'PM-C0003'); // Squirtleak: first-named in none, opponent in two
     expect(cards.filter((c) => c.setId === 'BM').map((c) => c.cardId).sort()).toEqual(['BM-012', 'BM-018']);
     const own = new Map(cards.filter((c) => c.setId === 'FM').map((c) => [c.cardId, { quantity: 1 }]));
     expect(dexProgress(cards, own)).toMatchObject({ complete: true, total: 3 });
@@ -121,13 +125,16 @@ describe('Bad Matchups battle set', () => {
 });
 
 describe('boosters: per-series and all-series', () => {
-  const full = buildCatalog([baseBundle(), ...shippedExpansions()]).catalog;
+  // Start from "no battle card has art yet", whatever has been installed since.
+  const full = planCards(buildCatalog([baseBundle(), ...shippedExpansions()]).catalog, 'BM');
   const def = (id: string) => packDefinitions.find((p) => p.packDefId === id)!;
-  it('the Bad Matchups booster stays off sale until its first cards are released, then draws only Bad Matchups', () => {
+  it('the Bad Matchups booster stays off sale until the whole set is released, then draws only Bad Matchups', () => {
+    const bmIds = [...full.cards.values()].filter((c) => c.setId === 'BM').map((c) => c.cardId);
     expect(packOnSale(full, def('BM-BOOSTER-3'), 'production')).toBe(false);
-    const released = releaseCards(full, ['BM-001', 'BM-011']);
+    expect(packOnSale(releaseCards(full, bmIds.slice(0, 20)), def('BM-BOOSTER-3'), 'production')).toBe(false);
+    const released = releaseCards(full, bmIds);
     expect(packOnSale(released, def('BM-BOOSTER-3'), 'production')).toBe(true);
-    expect(eligibleCards(released, def('BM-BOOSTER-3').setIds, 'production').map((c) => c.cardId).sort()).toEqual(['BM-001', 'BM-011']);
+    expect(eligibleCards(released, def('BM-BOOSTER-3').setIds, 'production').every((c) => c.setId === 'BM')).toBe(true);
   });
   it('the Grab Bag booster draws from every series, picking up new ones automatically, never achievements', () => {
     const grab = def('ALL-BOOSTER-3');
@@ -140,6 +147,12 @@ describe('boosters: per-series and all-series', () => {
     expect([...ids].some((id) => id.startsWith('ACH'))).toBe(false);
   });
 });
+
+function planCards(c: ReturnType<typeof buildCatalog>['catalog'], setId: string) {
+  const cards = new Map(c.cards);
+  for (const [id, card] of cards) if (card.setId === setId) cards.set(id, { ...card, availability: 'planned' });
+  return { ...c, cards };
+}
 
 function releaseCards(c: ReturnType<typeof buildCatalog>['catalog'], ids: string[]) {
   const cards = new Map(c.cards);

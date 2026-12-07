@@ -16,6 +16,8 @@ export interface PackDefinition {
   slots: { pool: string; count: number }[];
   pools: Record<string, PoolDef>;
   drawRule: 'with_replacement';
+  /** Stay off sale until every card in the pack's sets is out (a new set's own booster). */
+  wholeSetFirst?: boolean;
 }
 
 export const packDefinitions: PackDefinition[] = packsJson.packs as PackDefinition[];
@@ -42,9 +44,16 @@ export function packSetIds(catalog: Catalog, def: PackDefinition, mode: Inventor
   return [...new Set(eligibleCards(catalog, def.setIds, mode).map((c) => c.setId))];
 }
 
-/** On sale: released, with at least one card that can be drawn. A new set's pack appears once its first cards are out. */
+/** On sale: released, with cards to draw (and, for wholeSetFirst packs, the whole set out). */
 export function packOnSale(catalog: Catalog, def: PackDefinition, mode: InventoryMode): boolean {
-  return def.releaseState === 'released' && packOdds(def, eligibleCards(catalog, def.setIds, mode)).available;
+  if (def.releaseState !== 'released') return false;
+  const cards = eligibleCards(catalog, def.setIds, mode);
+  if (def.wholeSetFirst) {
+    const sets = new Set(def.setIds);
+    const all = [...catalog.cards.values()].filter((c) => sets.has(c.setId) && c.availability !== 'earned');
+    if (!all.length || cards.length < all.length) return false;
+  }
+  return packOdds(def, cards).available;
 }
 
 export interface SlotOdds {

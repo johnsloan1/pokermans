@@ -24,6 +24,7 @@
       "packDefId": "BM-BOOSTER-3",
       "version": 1,
       "label": "Bad Matchups Booster",
+      "wholeSetFirst": true,
       "setIds": [
         "BM"
       ],
