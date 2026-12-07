@@ -28,9 +28,23 @@ export function isCollectible(card: CardDefinition, mode: InventoryMode): boolea
   return mode === 'demo' && card.availability === 'planned';
 }
 
+/** A pack whose setIds contain this draws from every set (new sets join automatically). */
+export const ALL_SETS = '*';
+
 export function eligibleCards(catalog: Catalog, setIds: string[], mode: InventoryMode): CardDefinition[] {
+  const all = setIds.includes(ALL_SETS);
   const s = new Set(setIds);
-  return [...catalog.cards.values()].filter((c) => s.has(c.setId) && isCollectible(c, mode));
+  return [...catalog.cards.values()].filter((c) => (all || s.has(c.setId)) && isCollectible(c, mode));
+}
+
+/** The sets a pack actually draws from right now (for "*", every set with collectible cards). */
+export function packSetIds(catalog: Catalog, def: PackDefinition, mode: InventoryMode): string[] {
+  return [...new Set(eligibleCards(catalog, def.setIds, mode).map((c) => c.setId))];
+}
+
+/** On sale: released, with at least one card that can be drawn. A new set's pack appears once its first cards are out. */
+export function packOnSale(catalog: Catalog, def: PackDefinition, mode: InventoryMode): boolean {
+  return def.releaseState === 'released' && packOdds(def, eligibleCards(catalog, def.setIds, mode)).available;
 }
 
 export interface SlotOdds {

@@ -5,7 +5,7 @@ import type { PlayerSummary } from '../../adapters/sync/sync';
 import { buildCatalog } from '../../domain/catalog/loader';
 import { baseBundle, shippedExpansions } from '../../domain/catalog/shipped';
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
-import { isCollectible, packDefinitions } from '../../domain/economy/packs';
+import { isCollectible, packDefinitions, packOnSale } from '../../domain/economy/packs';
 import { isEarnedOnly } from '../../domain/economy/achievements';
 import { balanceOf, type LedgerEntry } from '../../domain/economy/rewards';
 import type { Attempt, Question, StudySession, Subject, Unit } from '../../domain/study/types';
@@ -254,7 +254,7 @@ function toLocalInput(d: Date): string {
 }
 
 function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id: string; name: string }; catalog: Catalog; onClose: () => void }) {
-  const packs = packDefinitions.filter((p) => p.releaseState === 'released');
+  const packs = packDefinitions.filter((p) => packOnSale(catalog, p, 'production'));
   // Cards a player can hold: released cards, earned-only (achievement) cards, and planned ones (those only arrive while the player is in demo mode).
   const cards = useMemo(() => [...catalog.cards.values()].filter((c) => isCollectible(c, 'demo') || isEarnedOnly(c)).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber), [catalog]);
   const [kind, setKind] = useState<'rp' | 'pack' | 'card'>('rp');

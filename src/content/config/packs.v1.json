@@ -19,6 +19,86 @@
         "special": { "weights": { "rare": 70, "ultra_rare": 30 }, "fallback": "base" }
       },
       "drawRule": "with_replacement"
+    },
+    {
+      "packDefId": "BM-BOOSTER-3",
+      "version": 1,
+      "label": "Bad Matchups Booster",
+      "setIds": [
+        "BM"
+      ],
+      "wrapperAssetId": "BM-PACK-001",
+      "wrapperAssetIds": [
+        "BM-PACK-001"
+      ],
+      "cost": 20,
+      "releaseState": "released",
+      "slots": [
+        {
+          "pool": "base",
+          "count": 2
+        },
+        {
+          "pool": "special",
+          "count": 1
+        }
+      ],
+      "pools": {
+        "base": {
+          "weights": {
+            "common": 75,
+            "uncommon": 25
+          }
+        },
+        "special": {
+          "weights": {
+            "rare": 70,
+            "ultra_rare": 30
+          },
+          "fallback": "base"
+        }
+      },
+      "drawRule": "with_replacement"
+    },
+    {
+      "packDefId": "ALL-BOOSTER-3",
+      "version": 1,
+      "label": "Grab Bag Booster",
+      "setIds": [
+        "*"
+      ],
+      "wrapperAssetId": "ALL-PACK-001",
+      "wrapperAssetIds": [
+        "ALL-PACK-001"
+      ],
+      "cost": 20,
+      "releaseState": "released",
+      "slots": [
+        {
+          "pool": "base",
+          "count": 2
+        },
+        {
+          "pool": "special",
+          "count": 1
+        }
+      ],
+      "pools": {
+        "base": {
+          "weights": {
+            "common": 75,
+            "uncommon": 25
+          }
+        },
+        "special": {
+          "weights": {
+            "rare": 70,
+            "ultra_rare": 30
+          },
+          "fallback": "base"
+        }
+      },
+      "drawRule": "with_replacement"
     }
   ]
 }

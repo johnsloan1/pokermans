@@ -3,7 +3,7 @@ import { useApp, useData, cryptoRand, newRequestId } from '../../app/store';
 import { href, navigate } from '../../app/router';
 import { loadPacks, loadOwnership } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
-import { packDefinitions, packOdds, eligibleCards, packSize, wrapperFor, type PackDefinition } from '../../domain/economy/packs';
+import { packDefinitions, packOdds, eligibleCards, packSize, wrapperFor, packOnSale, packSetIds, type PackDefinition } from '../../domain/economy/packs';
 import { directPrice } from '../../domain/economy/rewards';
 import { rarityInfo } from '../../domain/catalog/registries';
 import { cardsInSet } from '../../domain/catalog/loader';
@@ -44,7 +44,7 @@ export function Shop() {
         </section>
       )}
 
-      {packDefinitions.map((def) => {
+      {packDefinitions.filter((def) => packOnSale(catalog, def, mode)).map((def) => {
         const cards = eligibleCards(catalog, def.setIds, mode);
         const odds = packOdds(def, cards);
         const can = odds.available && balance.balance >= def.cost;
@@ -54,7 +54,7 @@ export function Shop() {
               <PackWrapper catalog={catalog} assetId={wrapperFor(def)} label={def.label} count={packSize(def)} />
               <div style={{ flex: 1, minWidth: 240 }}>
                 <h2>{def.label}</h2>
-                <p>{packSize(def)} cards · {def.cost} {currency.short} · sets: {def.setIds.map((s) => catalog.sets.get(s)?.title ?? s).join(', ')}</p>
+                <p>{packSize(def)} cards · {def.cost} {currency.short} · sets: {packSetIds(catalog, def, mode).map((s) => catalog.sets.get(s)?.title ?? s).join(', ')}{def.setIds.includes('*') ? ' (every series, including new ones as they come out)' : ''}</p>
                 <table className="data odds-table">
                   <caption className="sr-only">Odds per slot</caption>
                   <thead><tr><th>Slot</th><th>Rarity</th><th>Chance</th></tr></thead>

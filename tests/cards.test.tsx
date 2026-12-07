@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CardFront } from '../src/components/cards/CardFront';
 import { CardBack } from '../src/components/cards/CardBack';
 import { CardGrid } from '../src/components/cards/CardGrid';
+import { drawPack, eligibleCards, mulberry32, packDefinitions, packOnSale, packSetIds } from '../src/domain/economy/packs';
 import { HiddenCard } from '../src/components/cards/HiddenCard';
 import { dexProgress } from '../src/domain/catalog/dex';
 import { buildCatalog, cardsForCreature, mergeBundle } from '../src/domain/catalog/loader';
@@ -118,3 +119,30 @@ describe('Bad Matchups battle set', () => {
     expect(out).toContain('Double knockout');
   });
 });
+
+describe('boosters: per-series and all-series', () => {
+  const full = buildCatalog([baseBundle(), ...shippedExpansions()]).catalog;
+  const def = (id: string) => packDefinitions.find((p) => p.packDefId === id)!;
+  it('the Bad Matchups booster stays off sale until its first cards are released, then draws only Bad Matchups', () => {
+    expect(packOnSale(full, def('BM-BOOSTER-3'), 'production')).toBe(false);
+    const released = releaseCards(full, ['BM-001', 'BM-011']);
+    expect(packOnSale(released, def('BM-BOOSTER-3'), 'production')).toBe(true);
+    expect(eligibleCards(released, def('BM-BOOSTER-3').setIds, 'production').map((c) => c.cardId).sort()).toEqual(['BM-001', 'BM-011']);
+  });
+  it('the Grab Bag booster draws from every series, picking up new ones automatically, never achievements', () => {
+    const grab = def('ALL-BOOSTER-3');
+    expect(packOnSale(full, grab, 'production')).toBe(true);
+    expect(packSetIds(full, grab, 'production')).toEqual(['FM']);
+    const released = releaseCards(full, ['BM-001']);
+    expect(packSetIds(released, grab, 'production').sort()).toEqual(['BM', 'FM']);
+    const ids = new Set(Array.from({ length: 200 }, (_, i) => drawPack(grab, eligibleCards(released, grab.setIds, 'production'), mulberry32(i))).flat());
+    expect(ids.has('BM-001')).toBe(true);
+    expect([...ids].some((id) => id.startsWith('ACH'))).toBe(false);
+  });
+});
+
+function releaseCards(c: ReturnType<typeof buildCatalog>['catalog'], ids: string[]) {
+  const cards = new Map(c.cards);
+  for (const id of ids) cards.set(id, { ...cards.get(id)!, availability: 'released' });
+  return { ...c, cards };
+}
