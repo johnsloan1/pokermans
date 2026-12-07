@@ -5,8 +5,8 @@ import { CardBack } from '../src/components/cards/CardBack';
 import { CardGrid } from '../src/components/cards/CardGrid';
 import { HiddenCard } from '../src/components/cards/HiddenCard';
 import { dexProgress } from '../src/domain/catalog/dex';
-import { buildCatalog, mergeBundle } from '../src/domain/catalog/loader';
-import { baseBundle } from '../src/domain/catalog/shipped';
+import { buildCatalog, cardsForCreature, mergeBundle } from '../src/domain/catalog/loader';
+import { baseBundle, shippedExpansions } from '../src/domain/catalog/shipped';
 import { EDGE_CASES } from '../src/features/collection/CardGallery';
 import expansion from './fixtures/expansion-synthetic.json';
 import type { CatalogBundle } from '../src/domain/catalog/types';
@@ -92,5 +92,29 @@ describe('PokerDex progress', () => {
     expect(dexProgress(cards, own(cards.map((c) => c.cardId)))).toMatchObject({ unlocked: true, complete: true });
     expect(dexProgress(cards, new Map([[cards[0].cardId, { quantity: 0 }]])).unlocked).toBe(false);
     expect(dexProgress([], own([])).complete).toBe(false);
+  });
+});
+
+describe('Bad Matchups battle set', () => {
+  const full = buildCatalog([baseBundle(), ...shippedExpansions()]);
+  const bm = [...full.catalog.cards.values()].filter((c) => c.setId === 'BM');
+  it('loads 21 battle cards, every creature in exactly two, all waiting for art', () => {
+    expect(full.rejected).toEqual([]);
+    expect(bm).toHaveLength(21);
+    expect(bm.every((c) => c.kind === 'battle' && c.availability === 'planned')).toBe(true);
+    const count = new Map<string, number>();
+    for (const c of bm) for (const id of [c.creatureId!, c.opponentId!]) count.set(id, (count.get(id) ?? 0) + 1);
+    const fm = [...full.catalog.creatures.keys()].filter((id) => id <= 'PM-C0021');
+    expect(fm).toHaveLength(21);
+    for (const id of fm) expect(count.get(id), id).toBe(2);
+  });
+  it('shows under both creatures, renders both names, and planned cards never block PokerDex completion', () => {
+    const cards = cardsForCreature(full.catalog, 'PM-C0003'); // Squirtleak: first-named in none, opponent in two
+    expect(cards.filter((c) => c.setId === 'BM').map((c) => c.cardId).sort()).toEqual(['BM-012', 'BM-018']);
+    const own = new Map(cards.filter((c) => c.setId === 'FM').map((c) => [c.cardId, { quantity: 1 }]));
+    expect(dexProgress(cards, own)).toMatchObject({ complete: true, total: 3 });
+    const out = renderToStaticMarkup(<CardFront card={full.catalog.cards.get('BM-018')!} catalog={full.catalog} />);
+    expect(out).toContain('Chickapu vs. Squirtleak');
+    expect(out).toContain('Double knockout');
   });
 });

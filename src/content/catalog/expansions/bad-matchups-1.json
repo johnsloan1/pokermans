@@ -1,0 +1,814 @@
+{
+  "bundleId": "bad-matchups-1",
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "creatures": [],
+  "sets": [
+    {
+      "setId": "BM",
+      "title": "Bad Matchups",
+      "advertisedCardCount": 21,
+      "status": "planned"
+    }
+  ],
+  "cards": [
+    {
+      "cardId": "BM-001",
+      "setId": "BM",
+      "collectorNumber": 1,
+      "kind": "battle",
+      "creatureId": "PM-C0010",
+      "opponentId": "PM-C0007",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Gengrrr vs. Psyduh",
+      "typeId": "ghost",
+      "species": "Psyduh wins (by accident)",
+      "moves": [
+        {
+          "name": "Invisible Ambush",
+          "damage": 90,
+          "energy": [
+            "ghost",
+            "ghost"
+          ],
+          "effect": "Sneaks up invisibly, then shouts \"I'm right behind you!\""
+        },
+        {
+          "name": "Mental Blank",
+          "damage": 0,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Reads Gengrrr's mind, finds him, forgets him, and wanders off unbothered."
+        }
+      ],
+      "flavor": "You can't scare someone who has already forgotten you were there.",
+      "artAssetId": "BM-001-ART",
+      "artScene": "Night-time park: a bell-jangling outline of invisible Gengrrr shouting BOO behind Psyduh, who strolls away scratching his head, a thought bubble going blank. Gengrrr's mouth hangs open.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-002",
+      "setId": "BM",
+      "collectorNumber": 2,
+      "kind": "battle",
+      "creatureId": "PM-C0015",
+      "opponentId": "PM-C0019",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Abra-caduh vs. Slowbruh",
+      "typeId": "psychic",
+      "species": "No contact. Both claim the win.",
+      "moves": [
+        {
+          "name": "Wrong Turn",
+          "damage": 90,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Teleports in for the big attack and lands on the wrong hill."
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 120,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Saw the attack coming. Dodges it ten seconds after Abra-caduh left."
+        }
+      ],
+      "flavor": "The referee is still waiting for something to happen.",
+      "artAssetId": "BM-002-ART",
+      "artScene": "Grassy arena: Slowbruh leaning dramatically out of the way of empty air, while a tiny distant Abra-caduh appears on a far hilltop looking around confused. A bored referee holds a whistle.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-003",
+      "setId": "BM",
+      "collectorNumber": 3,
+      "kind": "battle",
+      "creatureId": "PM-C0007",
+      "opponentId": "PM-C0015",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Psyduh vs. Abra-caduh",
+      "typeId": "psychic",
+      "species": "Draw (both forgot why they came)",
+      "moves": [
+        {
+          "name": "Mental Blank",
+          "damage": 0,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Reads Abra-caduh's only thought, \"Where am I?\", then forgets it."
+        },
+        {
+          "name": "Wrong Turn",
+          "damage": 90,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Teleports away to regroup and arrives right back where he started."
+        }
+      ],
+      "flavor": "They called it a tie and shared a snack.",
+      "artAssetId": "BM-003-ART",
+      "artScene": "Snowy mountaintop: Psyduh and Abra-caduh sitting side by side, equally confused, sharing a bag of crackers. Two empty thought bubbles drift above them.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-004",
+      "setId": "BM",
+      "collectorNumber": 4,
+      "kind": "battle",
+      "creatureId": "PM-C0002",
+      "opponentId": "PM-C0016",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Charblunder vs. Diglettuce",
+      "typeId": "fire",
+      "species": "Double forfeit",
+      "moves": [
+        {
+          "name": "Panic Inferno",
+          "damage": 120,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Sees the flame on his own tail and runs the other way."
+        },
+        {
+          "name": "Salad Surprise",
+          "damage": 50,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Sees the same flame, dives underground and comes back up with an even bigger lettuce."
+        }
+      ],
+      "flavor": "Both fled. Both were proud of fleeing well.",
+      "artAssetId": "BM-004-ART",
+      "artScene": "Vegetable garden: Charblunder sprinting left away from his own tail flame, Diglettuce bursting up on the right with a towering lettuce crown, both screaming, running in opposite directions.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-005",
+      "setId": "BM",
+      "collectorNumber": 5,
+      "kind": "battle",
+      "creatureId": "PM-C0013",
+      "opponentId": "PM-C0016",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Onyxpected vs. Diglettuce",
+      "typeId": "rock",
+      "species": "No contest (never met)",
+      "moves": [
+        {
+          "name": "Wrong Exit",
+          "damage": 110,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Tunnels toward Diglettuce and comes up in the wrong country."
+        },
+        {
+          "name": "Salad Surprise",
+          "damage": 50,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Tunnels toward Onyxpected and comes up under a picnic."
+        }
+      ],
+      "flavor": "The match was rescheduled for whenever they find each other.",
+      "artAssetId": "BM-005-ART",
+      "artScene": "Cut-away underground view: two tangled tunnels looping past each other without ever meeting. Onyxpected pops out of one end squinting at a blank map, Diglettuce pops out of the other end under a picnic blanket.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-006",
+      "setId": "BM",
+      "collectorNumber": 6,
+      "kind": "battle",
+      "creatureId": "PM-C0018",
+      "opponentId": "PM-C0020",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Laprascal vs. Butterfreezer",
+      "typeId": "water",
+      "species": "Laprascal wins (and apologizes)",
+      "moves": [
+        {
+          "name": "Ocean Voyage",
+          "damage": 80,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Finally not seasick. He gently nudges her off the ice and says sorry three times."
+        },
+        {
+          "name": "Brain Freeze",
+          "damage": 90,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Freezes the whole sea flat, then freezes her own wings together."
+        }
+      ],
+      "flavor": "He gave her a ride home afterward. Very slowly.",
+      "artAssetId": "BM-006-ART",
+      "artScene": "A frozen-flat bay: a relieved Laprascal gliding happily across the ice, gently nudging Butterfreezer, whose wings are stuck together in an ice block, toward the edge of the ring.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-007",
+      "setId": "BM",
+      "collectorNumber": 7,
+      "kind": "battle",
+      "creatureId": "PM-C0018",
+      "opponentId": "PM-C0019",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Laprascal vs. Slowbruh",
+      "typeId": "water",
+      "species": "Laprascal wins (and apologizes)",
+      "moves": [
+        {
+          "name": "Ocean Voyage",
+          "damage": 80,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Makes one big wave, turns green, and says sorry."
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 120,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Foresees the wave. Says \"oh no\" ten seconds after he's soaked."
+        }
+      ],
+      "flavor": "He saw it coming. He just saw it coming later.",
+      "artAssetId": "BM-007-ART",
+      "artScene": "Seaside arena: a dripping, already-soaked Slowbruh with a delayed shocked face, the wave already rolling away, while a queasy green-tinged Laprascal waves an apology from the water.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-008",
+      "setId": "BM",
+      "collectorNumber": 8,
+      "kind": "battle",
+      "creatureId": "PM-C0017",
+      "opponentId": "PM-C0004",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Meowthwash vs. Bulbasore",
+      "typeId": "normal",
+      "species": "Bulbasore wins (with a sneeze)",
+      "moves": [
+        {
+          "name": "Multilingual Gargle",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Gargles an elegant insult in perfect Plantese."
+        },
+        {
+          "name": "Hay Fever",
+          "damage": 60,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Grows a mint plant, sneezes at it, and blasts Meowthwash's mouthwash everywhere."
+        }
+      ],
+      "flavor": "Without his mouthwash, the insult was just gargling.",
+      "artAssetId": "BM-008-ART",
+      "artScene": "Herb garden: Bulbasore mid-sneeze beside a mint plant, the blast knocking a mouthwash bottle out of Meowthwash's paws, a minty green spray arcing through the air while Meowthwash gapes, speechless.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-009",
+      "setId": "BM",
+      "collectorNumber": 9,
+      "kind": "battle",
+      "creatureId": "PM-C0004",
+      "opponentId": "PM-C0014",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Bulbasore vs. Eevee'tually",
+      "typeId": "grass",
+      "species": "Double knockout (pollen)",
+      "moves": [
+        {
+          "name": "Hay Fever",
+          "damage": 60,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Grows a calming flower to help Eevee'tually make up his mind. Starts sneezing."
+        },
+        {
+          "name": "Pending Evolution",
+          "damage": 0,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Finally picks a form: a grass type, to match. Starts sneezing too."
+        }
+      ],
+      "flavor": "For once, Eevee'tually made a decision. It was the wrong one.",
+      "artAssetId": "BM-009-ART",
+      "artScene": "Sunny flower meadow: Bulbasore and a leafy grass-form Eevee'tually both mid-sneeze in a golden cloud of pollen, tissues flying, flowers everywhere.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-010",
+      "setId": "BM",
+      "collectorNumber": 10,
+      "kind": "battle",
+      "creatureId": "PM-C0014",
+      "opponentId": "PM-C0008",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Battle",
+      "name": "Eevee'tually vs. Magiflop",
+      "typeId": "normal",
+      "species": "Eevee'tually wins (by ring-out)",
+      "moves": [
+        {
+          "name": "Pending Evolution",
+          "damage": 0,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Still choosing a form when the referee calls it."
+        },
+        {
+          "name": "Terminal Splash",
+          "damage": 100,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Launches straight up to attack from above and doesn't come down."
+        }
+      ],
+      "flavor": "Magiflop is expected back sometime Thursday.",
+      "artAssetId": "BM-010-ART",
+      "artScene": "Arena at midday: Eevee'tually in the ring, flickering between colored forms with question marks around him. Far above, a tiny Magiflop shoots into the clouds and out of the arena.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-011",
+      "setId": "BM",
+      "collectorNumber": 11,
+      "kind": "battle",
+      "creatureId": "PM-C0002",
+      "opponentId": "PM-C0020",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Battle",
+      "name": "Charblunder vs. Butterfreezer",
+      "typeId": "fire",
+      "species": "Butterfreezer wins (by default)",
+      "moves": [
+        {
+          "name": "Panic Inferno",
+          "damage": 120,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Blasts a huge fireball that melts Butterfreezer's frozen wings free, then faints at the sight of it."
+        },
+        {
+          "name": "Brain Freeze",
+          "damage": 90,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Thanks him politely and flies away."
+        }
+      ],
+      "flavor": "The most helpful attack in history.",
+      "artAssetId": "BM-011-ART",
+      "artScene": "Snowy clearing: a giant fireball melting the ice block off Butterfreezer's wings as she gracefully lifts off, waving thanks, while Charblunder lies fainted flat on his back, his own tail flame startling him.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-012",
+      "setId": "BM",
+      "collectorNumber": 12,
+      "kind": "battle",
+      "creatureId": "PM-C0012",
+      "opponentId": "PM-C0003",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Battle",
+      "name": "Geodud vs. Squirtleak",
+      "typeId": "rock",
+      "species": "Squirtleak wins (by mud)",
+      "moves": [
+        {
+          "name": "Dead Weight",
+          "damage": 100,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Plants himself, unbreakable. Starts sinking into the mud."
+        },
+        {
+          "name": "Hydro Dribble",
+          "damage": 15,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "His water blast is just a trickle, but it was enough to turn the ground to mud."
+        }
+      ],
+      "flavor": "Water beats rock. Slowly.",
+      "artAssetId": "BM-012-ART",
+      "artScene": "Muddy field: Geodud sunk up to his eyebrows in mud, only his angry brows and eyes showing, while grumpy Squirtleak stands nearby with a feeble trickle dribbling from his cracked shell, slightly smug.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-013",
+      "setId": "BM",
+      "collectorNumber": 13,
+      "kind": "battle",
+      "creatureId": "PM-C0017",
+      "opponentId": "PM-C0005",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Battle",
+      "name": "Meowthwash vs. Jigglypoot",
+      "typeId": "normal",
+      "species": "Jigglypoot wins",
+      "moves": [
+        {
+          "name": "Multilingual Gargle",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Gargles a devastating review of her singing in her own language."
+        },
+        {
+          "name": "Silent but Deadly",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Sings back. The cloud makes him swallow the mouthwash, and he falls asleep."
+        }
+      ],
+      "flavor": "He had notes. He didn't get to share them.",
+      "artAssetId": "BM-013-ART",
+      "artScene": "Theater stage: Jigglypoot singing happily as a sparkly stink-and-music cloud billows from behind her. Meowthwash slumps asleep in the front row, gagging, mouthwash bottle tipping from his paw.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-014",
+      "setId": "BM",
+      "collectorNumber": 14,
+      "kind": "battle",
+      "creatureId": "PM-C0001",
+      "opponentId": "PM-C0009",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Battle",
+      "name": "Chickapu vs. Mewtoo",
+      "typeId": "electric",
+      "species": "Mewtoo wins (takes all the credit)",
+      "moves": [
+        {
+          "name": "Butt Bolt",
+          "damage": 100,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Fires a massive Butt Bolt. Also shocks himself, as usual."
+        },
+        {
+          "name": "Borrowed Force",
+          "damage": 130,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "The bolt is already moving, so Mewtoo can steer it, straight back at Chickapu."
+        }
+      ],
+      "flavor": "Mewtoo bowed for ten minutes. He did very little.",
+      "artAssetId": "BM-014-ART",
+      "artScene": "Lightning-lit arena: a lightning bolt U-turning in midair back toward a frazzled, smoking Chickapu, while Mewtoo floats with one paw raised theatrically, eyes closed, soaking up imaginary applause.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-015",
+      "setId": "BM",
+      "collectorNumber": 15,
+      "kind": "battle",
+      "creatureId": "PM-C0011",
+      "opponentId": "PM-C0012",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Battle",
+      "name": "Machump vs. Geodud",
+      "typeId": "fighting",
+      "species": "Geodud wins (without moving)",
+      "moves": [
+        {
+          "name": "Four-Fisted Fury",
+          "damage": 100,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Throws all four punches at once. Two land on Geodud. Two land on Machump."
+        },
+        {
+          "name": "Dead Weight",
+          "damage": 100,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Sits there, unbreakable and unbothered."
+        }
+      ],
+      "flavor": "Geodud would like it noted that he didn't even try.",
+      "artAssetId": "BM-015-ART",
+      "artScene": "Training gym: Machump dizzy with stars, two of his fists bonking his own head, while Geodud sits arms-crossed and unscratched, rolling his eyes.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-016",
+      "setId": "BM",
+      "collectorNumber": 16,
+      "kind": "battle",
+      "creatureId": "PM-C0010",
+      "opponentId": "PM-C0006",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Battle",
+      "name": "Gengrrr vs. Napocalypse",
+      "typeId": "ghost",
+      "species": "Napocalypse wins (asleep)",
+      "moves": [
+        {
+          "name": "Invisible Ambush",
+          "damage": 90,
+          "energy": [
+            "ghost",
+            "ghost"
+          ],
+          "effect": "Sneaks up invisible to scare him and announces \"BOO! I'm right here!\""
+        },
+        {
+          "name": "Seismic Snore",
+          "damage": 150,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Snores. The ground shakes Gengrrr's bell loose and he flops over."
+        }
+      ],
+      "flavor": "Napocalypse woke up to his own snore, saw nothing, and went back to sleep.",
+      "artAssetId": "BM-016-ART",
+      "artScene": "Moonlit bedroom: Napocalypse snoring in a blanket nest, a visible shockwave rippling across the floor, while a half-visible Gengrrr tumbles backward, his bell flying off, mid-BOO.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-017",
+      "setId": "BM",
+      "collectorNumber": 17,
+      "kind": "battle",
+      "creatureId": "PM-C0013",
+      "opponentId": "PM-C0021",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Battle",
+      "name": "Onyxpected vs. Dragonmight",
+      "typeId": "rock",
+      "species": "Onyxpected wins (by accident)",
+      "moves": [
+        {
+          "name": "Wrong Exit",
+          "damage": 110,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Tunnels up through a mountain, right under Dragonmight's feet, and asks for directions."
+        },
+        {
+          "name": "Ground-Level Devastation",
+          "damage": 80,
+          "energy": [
+            "dragon",
+            "dragon"
+          ],
+          "effect": "Looks down, realizes he's on a mountaintop, and faints."
+        }
+      ],
+      "flavor": "Onyxpected still doesn't know he won. Or where he is.",
+      "artAssetId": "BM-017-ART",
+      "artScene": "Rocky mountaintop: Onyxpected popping out of the peak holding a blank map, looking around, while Dragonmight topples backward, fainted, eyes swirling, clouds far below.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-018",
+      "setId": "BM",
+      "collectorNumber": 18,
+      "kind": "battle",
+      "creatureId": "PM-C0001",
+      "opponentId": "PM-C0003",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Battle",
+      "name": "Chickapu vs. Squirtleak",
+      "typeId": "electric",
+      "species": "Double knockout",
+      "moves": [
+        {
+          "name": "Butt Bolt",
+          "damage": 100,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Fires a Butt Bolt into the puddle under them both."
+        },
+        {
+          "name": "Hydro Dribble",
+          "damage": 15,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Leaks a puddle before he can even attack. The puddle conducts."
+        }
+      ],
+      "flavor": "They agreed never to fight near water again. Squirtleak is always near water.",
+      "artAssetId": "BM-018-ART",
+      "artScene": "Rainy pond-side arena: Chickapu and Squirtleak both frazzled, fur and feathers on end, sparks crackling across the puddle between them. Both are knocked out cold, smoke curling up.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-019",
+      "setId": "BM",
+      "collectorNumber": 19,
+      "kind": "battle",
+      "creatureId": "PM-C0005",
+      "opponentId": "PM-C0006",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Battle",
+      "name": "Jigglypoot vs. Napocalypse",
+      "typeId": "normal",
+      "species": "Still going (round 47)",
+      "moves": [
+        {
+          "name": "Silent but Deadly",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Sings him to sleep. Again."
+        },
+        {
+          "name": "Seismic Snore",
+          "damage": 150,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Snores the stage down, which wakes him up. Again."
+        }
+      ],
+      "flavor": "Neither has lost. Neither has won. The audience has gone home.",
+      "artAssetId": "BM-019-ART",
+      "artScene": "Grand concert hall stage, cracked floor: Jigglypoot mid-song, cloud billowing behind her, while Napocalypse snores at her feet, the snore shockwave cracking the floorboards and toppling stage lights. An empty audience; a scoreboard reads 47.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-020",
+      "setId": "BM",
+      "collectorNumber": 20,
+      "kind": "battle",
+      "creatureId": "PM-C0011",
+      "opponentId": "PM-C0009",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Battle",
+      "name": "Machump vs. Mewtoo",
+      "typeId": "fighting",
+      "species": "Mewtoo wins (takes all the credit)",
+      "moves": [
+        {
+          "name": "Four-Fisted Fury",
+          "damage": 100,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Swings all four arms at once in four different directions."
+        },
+        {
+          "name": "Borrowed Force",
+          "damage": 130,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "The arms are already moving, so Mewtoo steers them into a knot."
+        }
+      ],
+      "flavor": "Mewtoo called it \"a masterclass.\" Machump called it \"my arms.\"",
+      "artAssetId": "BM-020-ART",
+      "artScene": "Wrestling ring under spotlights: Machump tied into a pretzel of his own four arms, puzzled, while Mewtoo floats above with one paw raised, monocle glinting, bowing to the crowd.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "BM-021",
+      "setId": "BM",
+      "collectorNumber": 21,
+      "kind": "battle",
+      "creatureId": "PM-C0008",
+      "opponentId": "PM-C0021",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Battle",
+      "name": "Magiflop vs. Dragonmight",
+      "typeId": "water",
+      "species": "Double knockout (crash landing)",
+      "moves": [
+        {
+          "name": "Terminal Splash",
+          "damage": 100,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Launches skyward and lands on Dragonmight's back, way above the clouds."
+        },
+        {
+          "name": "Ground-Level Devastation",
+          "damage": 80,
+          "energy": [
+            "dragon",
+            "dragon"
+          ],
+          "effect": "Sees how high up he is and freezes in terror."
+        }
+      ],
+      "flavor": "It was the highest either of them had ever been. Briefly.",
+      "artAssetId": "BM-021-ART",
+      "artScene": "High above the clouds: a terrified, frozen Dragonmight with Magiflop flopping on his back, both starting to plummet; far below, a tiny landing spot with a crater already drawn in.",
+      "availability": "planned"
+    }
+  ]
+}

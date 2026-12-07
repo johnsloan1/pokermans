@@ -31,7 +31,8 @@
     "creature": { "label": "Creature", "needsCreature": true },
     "trainer": { "label": "Trainer", "needsCreature": false },
     "item": { "label": "Item", "needsCreature": false },
-    "environment": { "label": "Environment", "needsCreature": false }
+    "environment": { "label": "Environment", "needsCreature": false },
+    "battle": { "label": "Battle", "needsCreature": true }
   },
   "classifications": {
     "Basic": { "label": "Basic" },

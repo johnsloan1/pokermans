@@ -54,6 +54,8 @@ export interface CardDefinition {
   collectorNumber: number;
   kind: string;
   creatureId?: string | null;
+  /** Battle cards: the other creature in the fight (creatureId is the first-named one). */
+  opponentId?: string;
   format: string;
   rarity: string;
   classification?: string;

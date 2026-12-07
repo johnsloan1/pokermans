@@ -96,6 +96,7 @@ export function validateBundle(bundle: CatalogBundle, existing: Catalog = emptyC
     else if (!kindInfo(c.kind).known) issues.push(warn(w, `unknown kind "${c.kind}" (renders with fallback)`));
     if (kindInfo(c.kind).needsCreature && !c.creatureId) issues.push(err(w, 'creature card needs creatureId'));
     if (c.creatureId && !creatureIds.has(c.creatureId)) issues.push(err(w, `creatureId "${c.creatureId}" does not exist`));
+    if (c.opponentId !== undefined && (typeof c.opponentId !== 'string' || !creatureIds.has(c.opponentId))) issues.push(err(w, `opponentId "${String(c.opponentId)}" does not exist`));
     if (c.artAssetId && !assetIds.has(c.artAssetId)) issues.push(warn(w, `artAssetId "${c.artAssetId}" not in manifest (placeholder will show)`));
     if (typeof c.format !== 'string' || typeof c.rarity !== 'string') issues.push(err(w, 'format and rarity required'));
     if (typeof c.availability !== 'string') issues.push(err(w, 'availability required'));
@@ -163,7 +164,7 @@ export function cardsInSet(catalog: Catalog, setId: string): CardDefinition[] {
 }
 
 export function cardsForCreature(catalog: Catalog, creatureId: string): CardDefinition[] {
-  return [...catalog.cards.values()].filter((c) => c.creatureId === creatureId).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber);
+  return [...catalog.cards.values()].filter((c) => c.creatureId === creatureId || c.opponentId === creatureId).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber);
 }
 
 /**
