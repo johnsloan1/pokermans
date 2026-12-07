@@ -10,7 +10,7 @@ PM-C0002-EXPRESSIONS,expressions,assets/creatures/PM-C0002/expressions_v1.png,3:
 PM-C0002-POWER,power_sequence,assets/creatures/PM-C0002/power_sequence_v1.png,3:2,1800,1200,PM-C0002,,approved,1,,Use approved master.
 FM-002-ART,card_art,assets/cards/FM/FM-002.webp,5:3,1800,1080,PM-C0002,FM-002,approved,1,,Examines own tail beside campfire.
 FM-023-ART,card_art,assets/cards/FM/FM-023.webp,5:3,1800,1080,PM-C0002,FM-023,approved,1,,Breathes fire while running away from it.
-FM-044-ART,card_art,assets/cards/FM/FM-044.webp,63:88,1260,1760,PM-C0002,FM-044,approved,1,,Oven mitts and fire extinguisher beside smoke detector.
+FM-044-ART,card_art,assets/cards/FM/FM-044.webp,63:88,1260,1760,PM-C0002,FM-044,approved,2,,Oven mitts and fire extinguisher beside smoke detector.
 PM-C0003-MASTER,master,assets/creatures/PM-C0003/master_v1.png,3:2,1800,1200,PM-C0003,,approved,1,,Approve master before derivative artwork.
 PM-C0003-EXPRESSIONS,expressions,assets/creatures/PM-C0003/expressions_v1.png,3:2,1800,1200,PM-C0003,,approved,1,,Use approved master.
 PM-C0003-POWER,power_sequence,assets/creatures/PM-C0003/power_sequence_v1.png,3:2,1800,1200,PM-C0003,,approved,1,,Use approved master.
@@ -40,7 +40,7 @@ PM-C0007-EXPRESSIONS,expressions,assets/creatures/PM-C0007/expressions_v1.png,3:
 PM-C0007-POWER,power_sequence,assets/creatures/PM-C0007/power_sequence_v1.png,3:2,1800,1200,PM-C0007,,approved,1,,Use approved master.
 FM-007-ART,card_art,assets/cards/FM/FM-007.webp,5:3,1800,1080,PM-C0007,FM-007,approved,1,,Bewildered by pond reflection.
 FM-028-ART,card_art,assets/cards/FM/FM-028.webp,5:3,1800,1080,PM-C0007,FM-028,approved,1,,Brilliant psychic energy with empty thought bubbles.
-FM-049-ART,card_art,assets/cards/FM/FM-049.webp,63:88,1260,1760,PM-C0007,FM-049,approved,1,,Detective office full of blank sticky notes.
+FM-049-ART,card_art,assets/cards/FM/FM-049.webp,63:88,1260,1760,PM-C0007,FM-049,approved,2,,Detective office full of blank sticky notes.
 PM-C0008-MASTER,master,assets/creatures/PM-C0008/master_v1.png,3:2,1800,1200,PM-C0008,,approved,1,,Approve master before derivative artwork.
 PM-C0008-EXPRESSIONS,expressions,assets/creatures/PM-C0008/expressions_v1.png,3:2,1800,1200,PM-C0008,,approved,1,,Use approved master.
 PM-C0008-POWER,power_sequence,assets/creatures/PM-C0008/power_sequence_v1.png,3:2,1800,1200,PM-C0008,,approved,1,,Use approved master.
@@ -52,7 +52,7 @@ PM-C0009-EXPRESSIONS,expressions,assets/creatures/PM-C0009/expressions_v1.png,3:
 PM-C0009-POWER,power_sequence,assets/creatures/PM-C0009/power_sequence_v1.png,3:2,1800,1200,PM-C0009,,approved,1,,Use approved master.
 FM-009-ART,card_art,assets/cards/FM/FM-009.webp,5:3,1800,1080,PM-C0009,FM-009,approved,1,,Floats ominously in futuristic laboratory.
 FM-030-ART,card_art,assets/cards/FM/FM-030.webp,5:3,1800,1080,PM-C0009,FM-030,approved,1,,Levitation pose above boulder visibly pushed by another creature.
-FM-051-ART,card_art,assets/cards/FM/FM-051.webp,63:88,1260,1760,PM-C0009,FM-051,approved,1,,Triumphantly takes credit for moving escalator.
+FM-051-ART,card_art,assets/cards/FM/FM-051.webp,63:88,1260,1760,PM-C0009,FM-051,approved,2,,Triumphantly takes credit for moving escalator.
 PM-C0010-MASTER,master,assets/creatures/PM-C0010/master_v1.png,3:2,1800,1200,PM-C0010,,approved,1,,"r2 design: stubby legs replace the wisp tail (owner-approved 2026-12-05 23:48). r1 was never installed."
 PM-C0010-EXPRESSIONS,expressions,assets/creatures/PM-C0010/expressions_v1.png,3:2,1800,1200,PM-C0010,,approved,1,,Use approved master.
 PM-C0010-POWER,power_sequence,assets/creatures/PM-C0010/power_sequence_v1.png,3:2,1800,1200,PM-C0010,,approved,1,,Use approved master.
