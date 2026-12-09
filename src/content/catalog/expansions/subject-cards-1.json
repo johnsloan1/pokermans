@@ -51,7 +51,7 @@
         }
       ],
       "canonVersion": 1,
-      "status": "concept",
+      "status": "approved",
       "refAssetId": "PM-C0053-MASTER"
     },
     {
@@ -101,7 +101,7 @@
         }
       ],
       "canonVersion": 1,
-      "status": "concept",
+      "status": "approved",
       "refAssetId": "PM-C0054-MASTER"
     },
     {
@@ -151,7 +151,7 @@
         }
       ],
       "canonVersion": 1,
-      "status": "concept",
+      "status": "approved",
       "refAssetId": "PM-C0055-MASTER"
     }
   ],
