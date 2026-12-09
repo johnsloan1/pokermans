@@ -51,6 +51,8 @@ function wrongChoices(q: Question, siblings: Question[]): string[] {
     // Prefer choices that look like the answer: same kind of question, numbers with numbers, similar length.
     let score = 0;
     if (s.mode === q.mode) score += 2;
+    // Training Ground: capitals with capitals, symbols with symbols.
+    if (q.figure && s.figure?.packId === q.figure.packId) score += s.figure.templateId === q.figure.templateId ? 6 : -6;
     if (hasDigit(s.answer) === hasDigit(q.answer)) score += 2;
     if (Math.abs(s.answer.length - q.answer.length) <= Math.max(6, q.answer.length / 2)) score += 1;
     if (s.unitId === q.unitId) score += 1;

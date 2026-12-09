@@ -126,6 +126,7 @@ export function grade(q: Question, response: string): GradeOutcome {
   switch (q.mode) {
     case 'mcq': return gradeMcq(q, response);
     case 'tf': return gradeTrueFalse(q, response);
+    case 'locate': return response.trim() === q.answer ? 'correct' : 'incorrect';
     case 'short':
     case 'cloze': {
       if (q.answerRule?.kind === 'numeric') return gradeNumeric(q.answerRule, response);
@@ -161,8 +162,9 @@ export function validateQuestion(q: Partial<Question>): QuestionProblem[] {
     if (!TRUE_WORDS.has(a) && !FALSE_WORDS.has(a)) p.push({ field: 'answer', message: 'True/false answer must be true or false' });
   }
   if (q.mode === 'cloze' && !/_{2,}/.test(q.prompt ?? '')) p.push({ field: 'prompt', message: 'Cloze prompt needs a blank (____)' });
-  if (!['flashcard', 'mcq', 'tf', 'short', 'cloze'].includes(q.mode ?? '')) p.push({ field: 'mode', message: 'Unknown mode' });
+  if (q.mode === 'locate' && !q.figure) p.push({ field: 'figure', message: 'A click-the-picture question needs a picture' });
+  if (!['flashcard', 'mcq', 'tf', 'short', 'cloze', 'locate'].includes(q.mode ?? '')) p.push({ field: 'mode', message: 'Unknown mode' });
   return p;
 }
 
-export const QUIZ_MODES = new Set(['mcq', 'tf', 'short', 'cloze']);
+export const QUIZ_MODES = new Set(['mcq', 'tf', 'short', 'cloze', 'locate']);

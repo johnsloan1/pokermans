@@ -8,6 +8,7 @@ import { MOCK_PROMPT_VERSION } from '../../adapters/ai/mock';
 import { Back } from '../../components/ui';
 import { ReadPhotos } from './ReadPhotos';
 import { BuildPanel } from './BuildPanel';
+import { TrainingSuggestion } from '../training/TrainingSuggestion';
 import type { IngestionJob, Source, SourcePage as Page } from '../../domain/sources/types';
 
 const STATUS_LABEL: Record<Page['status'], string> = { ok: 'Readable', needs_text: 'Needs text', low_confidence: 'Low confidence', unreadable: 'Unreadable' };
@@ -60,6 +61,7 @@ export function SourcePage({ sourceId, pageId, highlight, build }: { sourceId: s
       <h1>{source.title} {source.demo && <span className="chip demo">DEMO text</span>}</h1>
       <p className="muted small">{pages.length} page(s) · {source.kind}{source.teacher ? ` · ${source.teacher}` : ''} · added {new Date(source.createdAt).toLocaleDateString()}</p>
 
+      <TrainingSuggestion text={pages.map((p) => p.text).join('\n')} unitId={source.unitId} />
       <BuildPanel source={source} auto={!!build} pageCount={pages.length} onDone={() => { if (build) history.replaceState(null, '', `#/source/${sourceId}`); }} />
 
       <details className="panel more-tools">

@@ -16,6 +16,8 @@ import { Modal } from '../../components/cards/CardInspect';
 import { chickapuLine, ChickapuSays } from '../../components/Host';
 import { RpCoin, useSound } from '../../components/ui';
 import { AssetImage } from '../../components/art';
+import { PackFigure, type Mark } from '../training/PackFigure';
+import { itemOf, packById } from '../../domain/training';
 
 type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
 
@@ -97,6 +99,32 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   const question = q;
 
   const isFlash = session.activity === 'flashcards' || !QUIZ_MODES.has(q.mode);
+  // Training Ground picture, if the question has one.
+  const figPack = q.figure ? packById(q.figure.packId) : undefined;
+  const figTpl = figPack?.templates.find((t) => t.id === q.figure!.templateId);
+  const figKind = figTpl?.kind;
+  const label = (key: string) => (figPack ? itemOf(figPack, key)?.label ?? key : key);
+  const answerText = q.mode === 'locate' ? label(q.answer) : q.answer;
+  const answered = phase === 'revealed' || phase === 'feedback';
+  const figure = (() => {
+    if (!figPack || !q.figure) return null;
+    const marks: Record<string, Mark> = {};
+    if (answered && q.mode === 'locate') {
+      if (isFlash || last?.correct) marks[q.answer] = isFlash ? 'answer' : 'right';
+      else { if (response) marks[response] = 'wrong'; marks[q.answer] = 'answer'; }
+    }
+    const pickable = !isFlash && q.mode === 'locate' && phase === 'answer';
+    return (
+      <PackFigure
+        pack={figPack}
+        highlight={q.mode !== 'locate' && ((figTpl?.highlight ?? q.figure.highlight) || answered) ? q.figure.itemKey : null}
+        showLabels={figKind === 'fact' || answered}
+        onPick={pickable ? setResponse : undefined}
+        selected={pickable ? response || null : null}
+        marks={marks}
+      />
+    );
+  })();
   const prog = progressOf(session);
 
   async function record(result: AttemptResult, origin: Attempt['gradingOrigin'], requeue: boolean, correct: boolean | null) {
@@ -179,9 +207,10 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
               <span className="flashcard-side">{phase === 'answer' ? 'Front' : 'Back'}</span>
               {phase === 'answer'
                 ? <h1 className="prompt" tabIndex={-1} ref={headingRef}>{displayPrompt(q)}</h1>
-                : <span className="flashcard-back"><span className="flashcard-answer">{q.answer}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<span className="small muted flashcard-front-again">{displayPrompt(q)}</span></span>}
+                : <span className="flashcard-back"><span className="flashcard-answer">{answerText}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<span className="small muted flashcard-front-again">{displayPrompt(q)}</span></span>}
               {phase === 'answer' && <span className="small muted flashcard-tap">Tap the card to flip it</span>}
             </button>
+            {figure}
             {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
             {phase === 'answer' && (
               <div className="row gap">
@@ -200,6 +229,8 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         ) : (
           <>
             <h1 className="prompt" tabIndex={-1} ref={headingRef}>{displayPrompt(q)}</h1>
+            {figure}
+            {q.mode === 'locate' && phase === 'answer' && <p className="small muted">{response ? `Selected: ${label(response)}. Press Check, or click another.` : 'Click your answer on the picture.'}</p>}
             {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
           </>
         )}
@@ -243,8 +274,8 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
           <div className="stack">
             <div className={`answer-box ${last.correct ? '' : 'wrong'}`}>
               <strong>{last.correct ? '✓ Correct' : last.attempt.result === 'dont_know' ? 'Here it is' : '✗ Not quite'}</strong>
-              {last.correct && spelling && <p className="small">Close enough! It's spelled <strong>{q.answer}</strong>.</p>}
-              {!last.correct && <p>Correct answer: <strong>{q.answer}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{response}”)</> : null}</p>}
+              {last.correct && spelling && <p className="small">Close enough! It's spelled <strong>{answerText}</strong>.</p>}
+              {!last.correct && <p>Correct answer: <strong>{answerText}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{q.mode === 'locate' ? label(response) : response}”)</> : null}</p>}
               {q.rationale && <p className="small">{q.rationale}</p>}
               {!last.correct && !settings.plainStudy && settings.hostChatter && <ChickapuSays mood="confused" line={chickapuLine('incorrect', last.attempt.id.charCodeAt(3))} />}
             </div>

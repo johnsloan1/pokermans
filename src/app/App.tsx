@@ -26,6 +26,7 @@ import { AchievementReveal } from '../components/AchievementReveal';
 import { AssetImage, useAssetSrc } from '../components/art';
 import { RpCoin } from '../components/ui';
 import type { Catalog } from '../domain/catalog/types';
+import { TrainingGround } from '../features/training/TrainingGround';
 
 /** Approved logo art if installed, else the text wordmark. */
 function Logo() {
@@ -116,6 +117,7 @@ const NAV: { to: string; label: string; ico: string; art?: string; prominent?: b
   { to: '', label: 'Headquarters', ico: '⌂', art: 'UI-ICON-NAV-HOME', match: [''] },
   { to: 'import', label: 'Scan / Import', ico: '⇪', art: 'UI-ICON-NAV-IMPORT', prominent: true, match: ['import'] },
   { to: 'study', label: 'Study', ico: '✎', art: 'UI-ICON-NAV-STUDY', prominent: true, match: ['study', 'session', 'results'] },
+  { to: 'training', label: 'Training Ground', ico: '◎', match: ['training'] },
   { to: 'library', label: 'Library / Lab', ico: '▤', art: 'UI-ICON-NAV-LIBRARY', match: ['library', 'source', 'review'] },
   { to: 'shop', label: 'Packs & Shop', ico: '◈', art: 'UI-ICON-NAV-SHOP', match: ['shop', 'pack'] },
   { to: 'binder', label: 'Binder', ico: '❏', art: 'UI-ICON-NAV-COLLECTION', match: ['binder', 'gallery'] },
@@ -151,6 +153,7 @@ export function App() {
     case 'pokerdex': page = <PokerDex creatureId={a} />; break;
     case 'progress': page = <ProgressPage />; break;
     case 'challenges': page = <Challenges />; break;
+    case 'training': page = <TrainingGround route={route} />; break;
     case 'settings': page = <SettingsPage />; break;
     case 'content': page = <ContentPage />; break;
     case 'art': page = <ArtStudio />; break;

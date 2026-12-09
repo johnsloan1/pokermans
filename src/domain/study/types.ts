@@ -1,4 +1,7 @@
-export type QuestionMode = 'flashcard' | 'mcq' | 'tf' | 'short' | 'cloze';
+import type { QuestionFigure } from '../training/types';
+
+/** locate: click the answer on a Training Ground picture (the answer is the item key). */
+export type QuestionMode = 'flashcard' | 'mcq' | 'tf' | 'short' | 'cloze' | 'locate';
 export type QuestionStatus = 'draft' | 'approved' | 'flagged' | 'archived';
 
 export interface SourceRef {
@@ -24,6 +27,8 @@ export interface Question {
   accepted?: string[];
   answerRule?: NumericRule;
   choices?: string[];
+  /** A Training Ground picture shown with the question. */
+  figure?: QuestionFigure;
   rationale?: string;
   hint?: string;
   difficulty?: 1 | 2 | 3;

@@ -367,3 +367,24 @@ mark { background: #ffe58a; }
 .row.wrap { flex-wrap: wrap; justify-content: center; }
 .subject-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
 .subject-btn { width: 100%; justify-content: space-between; display: flex; }
+
+/* ---------- Training Ground ---------- */
+.tg-figure { width: 100%; height: auto; max-height: 70vh; display: block; background: #fffdf8; border-radius: 12px; border: 1px solid rgba(0,0,0,.08); user-select: none; }
+.tg-item.tg-click { cursor: pointer; }
+.tg-item.tg-click:hover .tg-shape, .tg-item.tg-click:focus-visible .tg-shape { filter: brightness(0.92); stroke-width: 3; }
+.tg-item:focus { outline: none; }
+.tg-item.tg-hi .tg-shape { stroke: #e0245e !important; stroke-width: 4; animation: tg-pulse 1.2s ease-in-out infinite; }
+.tg-item.tg-sel .tg-shape { stroke: #3d5afe !important; stroke-width: 4; }
+.tg-item.tg-right .tg-shape { stroke: #1b9e4b !important; stroke-width: 4; fill-opacity: .85; }
+.tg-item.tg-wrong .tg-shape { stroke: #d32f2f !important; stroke-width: 4; }
+.tg-item.tg-answer .tg-shape { stroke: #1b9e4b !important; stroke-width: 5; stroke-dasharray: 6 3; }
+@keyframes tg-pulse { 50% { stroke-opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .tg-item.tg-hi .tg-shape { animation: none; } }
+.tg-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.tg-pack { text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.tg-pack .tg-figure { max-height: 160px; pointer-events: none; }
+.tg-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; }
+.tg-facts dt { font-weight: 600; }
+.tg-facts dd { margin: 0; }
+.tg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-chips label { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.05); }
