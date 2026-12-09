@@ -1,0 +1,872 @@
+{
+  "bundleId": "subject-cards-1",
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "creatures": [
+    {
+      "creatureId": "PM-C0053",
+      "name": "Taurodeo",
+      "inspirationInternal": "Tauros",
+      "typeId": "normal",
+      "species": "History Buff Longhorn",
+      "personality": "Loud, proud and sentimental; tells Texas history at full volume and reenacts every event alone, playing every part",
+      "design": "Stocky tan-and-cream longhorn bull with absurdly wide horns, wider than any doorway; tooled brown leather vest; brass star belt buckle; rolled timeline scroll tucked in the vest; six small cloth flags (the Six Flags over Texas) hanging from its horns; one ordinary tail; heavy brow and proud jaw",
+      "palette": [
+        "tan",
+        "cream",
+        "dark chocolate brown",
+        "turquoise",
+        "brass"
+      ],
+      "power": "An unstoppable stampede charge",
+      "drawback": "Its horns are so wide it gets stuck in every doorway, including the history museum's",
+      "lore": "Remembers the Alamo. Can't fit in it.",
+      "defaultStats": {
+        "hp": 110,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "History Lesson",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Your opponent's Active creature can't retreat next turn. It's hearing about 1836."
+        },
+        {
+          "name": "Stampede",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Taurodeo gets stuck in a doorway. It can't attack next turn."
+        }
+      ],
+      "canonVersion": 1,
+      "status": "concept",
+      "refAssetId": "PM-C0053-MASTER"
+    },
+    {
+      "creatureId": "PM-C0054",
+      "name": "Clefairhead",
+      "inspirationInternal": "Clefairy",
+      "typeId": "psychic",
+      "species": "Space Cadet",
+      "personality": "Dreamy and drifty; stops mid-sentence and floats off",
+      "design": "Small round moon-rock creature, pale cream-grey with soft craters, stubby arms and legs, calm unfocused gaze; its body shows a Moon phase (one side lit, one in soft blue shadow) that shifts from picture to picture; scuffed fishbowl space helmet with a sticker; a red safety tether trailing behind, clipped to nothing; no pink, no forehead curl, no pointed ears, no wings",
+      "palette": [
+        "moon cream",
+        "crater grey",
+        "night blue",
+        "helmet glass",
+        "tether red"
+      ],
+      "power": "Controls gravity, so it can pull the tides",
+      "drawback": "Forgets which way is down",
+      "lore": "Shows you a different side of itself every night. Every side is confused.",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Moonwalk",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Pull of the Tides",
+          "damage": 60,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Flip a coin. If tails, Clefairhead drifts off and this attack does nothing."
+        }
+      ],
+      "canonVersion": 1,
+      "status": "concept",
+      "refAssetId": "PM-C0054-MASTER"
+    },
+    {
+      "creatureId": "PM-C0055",
+      "name": "Natutor",
+      "inspirationInternal": "Natu",
+      "typeId": "psychic",
+      "species": "Know-It-All Bird",
+      "personality": "Smug, eager and impatient; answers before the question is finished, so it is usually answering a different question",
+      "design": "Small round chalkboard-black bird with chalk-white smudges on chest and wingtips; one wing always raised high as if called on in class; oversized graduation cap sliding over its eyes, gold tassel, red apple sticker; wooden pointer stick; index cards poking out from under a wing",
+      "palette": [
+        "chalkboard black",
+        "chalk white",
+        "tassel gold",
+        "pointer wood",
+        "apple red"
+      ],
+      "power": "Knows every answer",
+      "drawback": "Answers before you finish asking",
+      "lore": "Correct. Just not about what you asked.",
+      "defaultStats": {
+        "hp": 80,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Hand Up",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": "Natutor goes first next turn."
+        },
+        {
+          "name": "Know-It-All",
+          "damage": 70,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Discard an energy from Natutor. It used it explaining."
+        }
+      ],
+      "canonVersion": 1,
+      "status": "concept",
+      "refAssetId": "PM-C0055-MASTER"
+    }
+  ],
+  "sets": [],
+  "cards": [
+    {
+      "cardId": "ACH-002",
+      "setId": "ACH",
+      "collectorNumber": 2,
+      "kind": "creature",
+      "creatureId": "PM-C0013",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Onyxpected",
+      "typeId": "rock",
+      "species": "Misdirected Stone Serpent",
+      "stats": {
+        "hp": 120,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Capital Idea",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong State",
+          "damage": 70,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Onyxpected tunnels out in the wrong state. Move it to your Bench."
+        }
+      ],
+      "flavor": "Knows every capital. Has visited none of them on purpose.",
+      "artAssetId": "ACH-002-ART",
+      "artScene": "Sprawls across a giant floor map of the United States, reading a paper map upside down, head poking out of a tunnel in the wrong state; gold capital-star pins stuck in its rocks.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-geography",
+        "title": "Map Reader",
+        "text": "You finished practice on the US states map."
+      }
+    },
+    {
+      "cardId": "ACH-003",
+      "setId": "ACH",
+      "collectorNumber": 3,
+      "kind": "creature",
+      "creatureId": "PM-C0053",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Taurodeo",
+      "typeId": "normal",
+      "species": "History Buff Longhorn",
+      "stats": {
+        "hp": 110,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "History Lesson",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Your opponent's Active creature can't retreat next turn. It's hearing about 1836."
+        },
+        {
+          "name": "Stampede",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Taurodeo gets stuck in a doorway. It can't attack next turn."
+        }
+      ],
+      "flavor": "Six flags, one bull, zero doorways.",
+      "artAssetId": "ACH-003-ART",
+      "artScene": "Reenacts the Alamo in front of a cardboard Alamo facade, horns jammed in its doorway; six flags flapping, a timeline scroll unrolling; pecan tree and bluebonnets.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-texas",
+        "title": "Texas History buff",
+        "text": "You finished practice on every Texas History picture."
+      }
+    },
+    {
+      "cardId": "ACH-004",
+      "setId": "ACH",
+      "collectorNumber": 4,
+      "kind": "creature",
+      "creatureId": "PM-C0029",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Ditt-uh",
+      "typeId": "normal",
+      "species": "Wrong Copy Blob",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Cell Division",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Close Enough",
+          "damage": null,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Use one of your opponent's attacks. It does half damage."
+        }
+      ],
+      "flavor": "Split perfectly in two. Both halves disagree.",
+      "artAssetId": "ACH-004-ART",
+      "artScene": "Under a giant microscope, mid-cell-division with a nucleus in each half; one half copied a cast feature it has never used before (proposed: Bulbasore's bulb).",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-life",
+        "title": "Life Science",
+        "text": "You finished practice on every Life Science picture."
+      }
+    },
+    {
+      "cardId": "ACH-005",
+      "setId": "ACH",
+      "collectorNumber": 5,
+      "kind": "creature",
+      "creatureId": "PM-C0034",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Grimerror",
+      "typeId": "normal",
+      "species": "Mistake Sludge",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Sticky Note",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Reaction",
+          "damage": 60,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If tails, Grimerror also does 20 damage to itself."
+        }
+      ],
+      "flavor": "Every experiment works. Just not the one in the instructions.",
+      "artAssetId": "ACH-005-ART",
+      "artScene": "A school lab bench mid-disaster: Grimerror has absorbed a beaker, a test tube rack and crooked safety goggles; harmless foam fizzes; a toy model atom stuck in its goop.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-chemistry",
+        "title": "Chemistry and the lab",
+        "text": "You finished practice on every chemistry and lab picture."
+      }
+    },
+    {
+      "cardId": "ACH-006",
+      "setId": "ACH",
+      "collectorNumber": 6,
+      "kind": "creature",
+      "creatureId": "PM-C0012",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Geodud",
+      "typeId": "rock",
+      "species": "Inconvenient Boulder",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Pebble Punch",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Rock Cycle",
+          "damage": 60,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Shuffle 1 energy from Geodud back into your deck. It melted."
+        }
+      ],
+      "flavor": "Melted, squeezed, broken and buried. Still a rock about it.",
+      "artAssetId": "ACH-006-ART",
+      "artScene": "Rides the rock cycle's looping arrows through a cutaway of Earth's layers, half melting into magma and half crumbling into sediment; rain falls from a cloud above.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-earth",
+        "title": "Earth Science",
+        "text": "You finished practice on every Earth Science picture."
+      }
+    },
+    {
+      "cardId": "ACH-007",
+      "setId": "ACH",
+      "collectorNumber": 7,
+      "kind": "creature",
+      "creatureId": "PM-C0054",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Clefairhead",
+      "typeId": "psychic",
+      "species": "Space Cadet",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Moonwalk",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Pull of the Tides",
+          "damage": 60,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Flip a coin. If tails, Clefairhead drifts off and this attack does nothing."
+        }
+      ],
+      "flavor": "Went out for a moonwalk. Came back three phases later.",
+      "artAssetId": "ACH-007-ART",
+      "artScene": "Drifts through the solar system, tether floating free, a planet ring around its waist like a hula hoop; planets in order; a row of Moon phases in the corner.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-space",
+        "title": "Space",
+        "text": "You finished practice on every Space picture."
+      }
+    },
+    {
+      "cardId": "ACH-008",
+      "setId": "ACH",
+      "collectorNumber": 8,
+      "kind": "creature",
+      "creatureId": "PM-C0019",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Slowbruh",
+      "typeId": "psychic",
+      "species": "Delayed Prophet",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Rise Over Run",
+          "damage": 30,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 70,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "This attack happens at the end of your next turn."
+        }
+      ],
+      "flavor": "Its slope is negative. Its speed is zero.",
+      "artAssetId": "ACH-008-ART",
+      "artScene": "Slides extremely slowly down a graphed line on a giant playground coordinate grid while its shell friend draws the rise-over-run staircase; a number line balance beam in front.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-graphing",
+        "title": "Graphing and numbers",
+        "text": "You finished practice on every graphing and number line picture."
+      }
+    },
+    {
+      "cardId": "ACH-009",
+      "setId": "ACH",
+      "collectorNumber": 9,
+      "kind": "creature",
+      "creatureId": "PM-C0037",
+      "format": "standard",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Porygone",
+      "typeId": "normal",
+      "species": "Disconnected Program",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Ping",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Net Gain",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Porygone unfolds. Heal 20 damage from it."
+        }
+      ],
+      "flavor": "Every angle covered. Half of them loaded.",
+      "artAssetId": "ACH-009-ART",
+      "artScene": "Its missing back half unfolds into a flat 3D net; simple shapes float around it; a giant protractor behind; loading circle spinning above.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-geometry",
+        "title": "Geometry",
+        "text": "You finished practice on every Geometry picture."
+      }
+    },
+    {
+      "cardId": "ACH-010",
+      "setId": "ACH",
+      "collectorNumber": 10,
+      "kind": "creature",
+      "creatureId": "PM-C0055",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Natutor",
+      "typeId": "psychic",
+      "species": "Know-It-All Bird",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Hand Up",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": "Natutor goes first next turn."
+        },
+        {
+          "name": "Know-It-All",
+          "damage": 70,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Discard an energy from Natutor. It used it explaining."
+        }
+      ],
+      "flavor": "Graduated top of the class. Also bottom. It was the only one in the class.",
+      "artAssetId": "ACH-010-ART",
+      "artScene": "A graduation stage: accepts a diploma with one wing while the other shoots up to answer a question nobody asked; the other subject-card creatures cheer in the audience.",
+      "availability": "earned",
+      "achievement": {
+        "id": "tg-graduate",
+        "title": "Training Ground graduate",
+        "text": "You finished practice on every picture in the Training Ground."
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "PM-C0053-MASTER",
+      "role": "master",
+      "path": "assets/creatures/PM-C0053/master_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0053",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0053-EXPRESSIONS",
+      "role": "expressions",
+      "path": "assets/creatures/PM-C0053/expressions_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0053",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0053-POWER",
+      "role": "power",
+      "path": "assets/creatures/PM-C0053/power_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0053",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0054-MASTER",
+      "role": "master",
+      "path": "assets/creatures/PM-C0054/master_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0054",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0054-EXPRESSIONS",
+      "role": "expressions",
+      "path": "assets/creatures/PM-C0054/expressions_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0054",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0054-POWER",
+      "role": "power",
+      "path": "assets/creatures/PM-C0054/power_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0054",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0055-MASTER",
+      "role": "master",
+      "path": "assets/creatures/PM-C0055/master_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0055",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0055-EXPRESSIONS",
+      "role": "expressions",
+      "path": "assets/creatures/PM-C0055/expressions_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0055",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "PM-C0055-POWER",
+      "role": "power",
+      "path": "assets/creatures/PM-C0055/power_v1.png",
+      "aspect": "3:2",
+      "target_width": "1800",
+      "target_height": "1200",
+      "creature_id": "PM-C0055",
+      "card_id": "",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval."
+    },
+    {
+      "asset_id": "ACH-002-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-002.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0013",
+      "card_id": "ACH-002",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-003-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-003.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0053",
+      "card_id": "ACH-003",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-004-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-004.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0029",
+      "card_id": "ACH-004",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-005-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-005.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0034",
+      "card_id": "ACH-005",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-006-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-006.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0012",
+      "card_id": "ACH-006",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-007-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-007.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0054",
+      "card_id": "ACH-007",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-008-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-008.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0019",
+      "card_id": "ACH-008",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-009-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-009.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0037",
+      "card_id": "ACH-009",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    },
+    {
+      "asset_id": "ACH-010-ART",
+      "role": "card_art",
+      "path": "assets/cards/ACH/ACH-010.webp",
+      "aspect": "5:3",
+      "target_width": "1800",
+      "target_height": "1080",
+      "creature_id": "PM-C0055",
+      "card_id": "ACH-010",
+      "status": "planned",
+      "revision": "0",
+      "reference_version": "",
+      "notes": "Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md)."
+    }
+  ]
+}

@@ -420,3 +420,8 @@ mark { background: #ffe58a; }
 .tg-explore:fullscreen { background: #fffdf8; padding: 10px; overflow: auto; }
 .tg-explore:fullscreen .tg-figure { max-height: calc(100vh - 70px); }
 .tg-explore:fullscreen .tg-turn { display: none; }
+.tg-subjects { margin-bottom: 18px; }
+.tg-subject-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.tg-subject { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.03); }
+.tg-subject.done { background: #fff6d6; }
+.tg-subject progress { width: 100%; height: 8px; accent-color: #6a4fd8; }

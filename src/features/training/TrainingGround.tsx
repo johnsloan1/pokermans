@@ -6,6 +6,10 @@ import { loadStudy } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { nowIso } from '../../adapters/storage/db';
 import { PACKS, packInfo, itemOf, packQuestions, popupText, type TrainingPack } from '../../domain/training';
+import { SUBJECT_GROUPS } from '../../domain/training/catalog';
+import { achievementOf, finishedPacks } from '../../domain/economy/achievements';
+import { isArtApproved } from '../../domain/catalog/registries';
+import type { StudySession } from '../../domain/study/types';
 import { usePack, PackLoading } from './usePack';
 import { studySet } from '../../domain/training/study';
 import { rewardsConfig } from '../../domain/economy/rewards';
@@ -20,6 +24,7 @@ export function TrainingGround({ route }: { route: Route }) {
     <div>
       <h1>Training Ground</h1>
       <p className="muted">Things you learn by where they are: maps, diagrams, tables and timelines. Explore a picture, practice on it for RP, then add it to one of your units so it joins your study sessions.</p>
+      <SubjectCards />
       {subjects.map((subj) => {
         const packs = PACKS.filter((p) => p.subject === subj);
         const topics = [...new Set(packs.map((p) => p.topic))];
@@ -46,6 +51,42 @@ export function TrainingGround({ route }: { route: Route }) {
       })}
       <p className="small muted" style={{ marginTop: 16 }}>Each pack downloads the first time you open it. When you import a study guide that covers one of these, PokerMans suggests it.</p>
     </div>
+  );
+}
+
+/** Progress toward each subject card (achievement cards ACH-002 to ACH-010). */
+function SubjectCards() {
+  const { catalog } = useApp();
+  const data = useData(async (db) => {
+    const sessions = (await db.getAll('sessions')) as StudySession[];
+    const earned = new Set<string>();
+    for (const g of SUBJECT_GROUPS) if (await db.get('meta', `achievement:${g.id}`)) earned.add(g.id);
+    return { done: finishedPacks(sessions), earned };
+  });
+  const cards = new Map([...catalog.cards.values()].flatMap((c) => { const a = achievementOf(c); return a ? [[a.id, c] as const] : []; }));
+  const rows = SUBJECT_GROUPS.flatMap((g) => { const card = cards.get(g.id); return card ? [{ g, card }] : []; });
+  if (!rows.length || !data) return null;
+  return (
+    <section className="panel tg-subjects" aria-labelledby="tg-subjects-h">
+      <h2 id="tg-subjects-h" style={{ marginTop: 0 }}>Subject cards</h2>
+      <p className="small muted">Finish a practice set on every picture in a subject to earn its card. You can't get these in packs or the shop.</p>
+      <ul className="tg-subject-list">
+        {rows.map(({ g, card }) => {
+          const n = g.packs.filter((p) => data.done.has(p)).length;
+          const all = n === g.packs.length;
+          const ready = !!card.artAssetId && isArtApproved(catalog.assets.get(card.artAssetId)?.status);
+          const status = data.earned.has(g.id) ? 'Earned ✓' : all ? (ready ? 'Earned!' : 'Done. Card art on the way') : `${n} of ${g.packs.length} done`;
+          return (
+            <li key={g.id} className={data.earned.has(g.id) ? 'tg-subject done' : 'tg-subject'}>
+              <strong>{g.title}</strong>
+              <span className="small">{card.name}</span>
+              <progress max={g.packs.length} value={n} aria-label={`${g.title}: ${n} of ${g.packs.length} pictures done`} />
+              <span className="small muted">{status}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

@@ -196,3 +196,22 @@ export function loadPack(id: string): Promise<TrainingPack> {
 
 /** The pack if it's already downloaded. */
 export const loadedPack = (id: string): TrainingPack | undefined => loaded.get(id);
+
+/**
+ * Subject cards: achievement cards earned by finishing practice on every pack
+ * in a group. `id` matches the card's `achievement.id` (ACH-002 to ACH-010).
+ */
+export interface SubjectGroup { id: string; title: string; packs: string[] }
+const byTopic = (...topics: string[]) => PACKS.filter((p) => topics.includes(p.topic)).map((p) => p.id);
+const SPACE = ['solar-system', 'moon-phases'];
+export const SUBJECT_GROUPS: SubjectGroup[] = [
+  { id: 'tg-geography', title: 'Geography', packs: byTopic('Geography') },
+  { id: 'tg-texas', title: 'Texas History', packs: byTopic('Texas History') },
+  { id: 'tg-life', title: 'Life science', packs: byTopic('Life science') },
+  { id: 'tg-chemistry', title: 'Chemistry and the lab', packs: byTopic('Matter & chemistry', 'Physical science') },
+  { id: 'tg-earth', title: 'Earth science', packs: byTopic('Earth and space').filter((id) => !SPACE.includes(id)) },
+  { id: 'tg-space', title: 'Space', packs: SPACE },
+  { id: 'tg-graphing', title: 'Graphing and numbers', packs: byTopic('Graphing', 'Numbers') },
+  { id: 'tg-geometry', title: 'Geometry', packs: byTopic('Geometry') },
+  { id: 'tg-graduate', title: 'Every picture', packs: PACKS.map((p) => p.id) },
+];

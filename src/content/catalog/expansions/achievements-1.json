@@ -29,7 +29,7 @@
     }
   ],
   "sets": [
-    { "setId": "ACH", "title": "Achievements", "advertisedCardCount": 1, "status": "released", "earnedOnly": true }
+    { "setId": "ACH", "title": "Achievements", "advertisedCardCount": 10, "status": "released", "earnedOnly": true }
   ],
   "cards": [
     {
