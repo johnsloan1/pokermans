@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CardFront } from '../src/components/cards/CardFront';
 import { CardBack } from '../src/components/cards/CardBack';
 import { CardGrid } from '../src/components/cards/CardGrid';
-import { drawPack, eligibleCards, mulberry32, packDefinitions, packOnSale, packSetIds } from '../src/domain/economy/packs';
+import { drawPack, eligibleCards, mulberry32, packDefinitions, packOdds, packOnSale, packSetIds } from '../src/domain/economy/packs';
 import { HiddenCard } from '../src/components/cards/HiddenCard';
 import { dexProgress } from '../src/domain/catalog/dex';
 import { buildCatalog, cardsForCreature, mergeBundle } from '../src/domain/catalog/loader';
@@ -139,9 +139,9 @@ describe('boosters: per-series and all-series', () => {
   it('the Grab Bag booster draws from every series, picking up new ones automatically, never achievements', () => {
     const grab = def('ALL-BOOSTER-3');
     expect(packOnSale(full, grab, 'production')).toBe(true);
-    expect(packSetIds(full, grab, 'production')).toEqual(['FM']);
+    expect(packSetIds(full, grab, 'production').sort()).toEqual(['FM', 'ST']);
     const released = releaseCards(full, ['BM-001']);
-    expect(packSetIds(released, grab, 'production').sort()).toEqual(['BM', 'FM']);
+    expect(packSetIds(released, grab, 'production').sort()).toEqual(['BM', 'FM', 'ST']);
     const ids = new Set(Array.from({ length: 200 }, (_, i) => drawPack(grab, eligibleCards(released, grab.setIds, 'production'), mulberry32(i))).flat());
     expect(ids.has('BM-001')).toBe(true);
     expect([...ids].some((id) => id.startsWith('ACH'))).toBe(false);
@@ -159,3 +159,26 @@ function releaseCards(c: ReturnType<typeof buildCatalog>['catalog'], ids: string
   for (const id of ids) cards.set(id, { ...cards.get(id)!, availability: 'released' });
   return { ...c, cards };
 }
+
+describe('Second Thoughts (ST)', () => {
+  const { catalog: cat, rejected } = buildCatalog([baseBundle(), ...shippedExpansions()]);
+  const st = [...cat.cards.values()].filter((c) => c.setId === 'ST');
+  const def = packDefinitions.find((p) => p.packDefId === 'ST-BOOSTER-3')!;
+  it('loads 30 new creatures and 51 cards, all released with approved art', () => {
+    expect(rejected).toEqual([]);
+    expect(st).toHaveLength(51);
+    expect(st.every((c) => c.availability === 'released')).toBe(true);
+    for (let n = 23; n <= 52; n++) expect(cat.creatures.has(`PM-C00${n}`)).toBe(true);
+    expect(cat.sets.get('ST')?.advertisedCardCount).toBe(46);
+    expect(st.filter((c) => c.collectorNumber > 46).map((c) => c.rarity).sort()).toEqual(['error', 'error', 'error', 'legendary', 'legendary']);
+  });
+  it('sells its own booster, whose special slot can hold a legendary or a misprint', () => {
+    expect(packOnSale(cat, def, 'production')).toBe(true);
+    const special = packOdds(def, eligibleCards(cat, def.setIds, 'production')).slots[1].rarities;
+    expect(Object.fromEntries(special.map((r) => [r.rarity, r.probability]))).toEqual({ rare: 0.6, ultra_rare: 0.28, error: 0.08, legendary: 0.04 });
+    const ids = new Set(Array.from({ length: 400 }, (_, i) => drawPack(def, eligibleCards(cat, def.setIds, 'production'), mulberry32(i))).flat());
+    expect([...ids].every((id) => id.startsWith('ST-'))).toBe(true);
+    expect(['ST-047', 'ST-048'].some((id) => ids.has(id))).toBe(true);
+    expect(['ST-049', 'ST-050', 'ST-051'].some((id) => ids.has(id))).toBe(true);
+  });
+});

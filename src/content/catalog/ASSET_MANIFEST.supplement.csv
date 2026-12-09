@@ -95,3 +95,145 @@ BM-020-ART,card_art,assets/cards/BM/BM-020.webp,63:88,1260,1760,PM-C0011,BM-020,
 BM-021-ART,card_art,assets/cards/BM/BM-021.webp,63:88,1260,1760,PM-C0008,BM-021,approved,1,,"Battle: Magiflop vs. Dragonmight. High above the clouds: a terrified, frozen Dragonmight with Magiflop flopping on his back, both starting to plummet; far below, a tiny landing spot with a crater already drawn in."
 BM-PACK-001,pack_art,assets/packs/BM/BM-PACK-001.webp,2:3,1200,1800,,,approved,1,,Bad Matchups Booster wrapper. Text-free; the pack name is live text.
 ALL-PACK-001,pack_art,assets/packs/ALL/ALL-PACK-001.webp,2:3,1200,1800,,,approved,1,,Grab Bag Booster wrapper (draws from every series). Text-free; the pack name is live text.
+PM-C0023-MASTER,master,assets/creatures/PM-C0023/master_v1.png,3:2,1800,1200,PM-C0023,,approved,1,,Ekanope master turnaround (Second Thoughts). Owner approved.
+PM-C0023-EXPRESSIONS,expressions,assets/creatures/PM-C0023/expressions_v1.png,3:2,1800,1200,PM-C0023,,approved,1,,Use approved master.
+PM-C0023-POWER,power_sequence,assets/creatures/PM-C0023/power_sequence_v1.png,3:2,1800,1200,PM-C0023,,approved,1,,Use approved master.
+PM-C0024-MASTER,master,assets/creatures/PM-C0024/master_v1.png,3:2,1800,1200,PM-C0024,,approved,1,,Vulpixel master turnaround (Second Thoughts). Owner approved.
+PM-C0024-EXPRESSIONS,expressions,assets/creatures/PM-C0024/expressions_v1.png,3:2,1800,1200,PM-C0024,,approved,1,,Use approved master.
+PM-C0024-POWER,power_sequence,assets/creatures/PM-C0024/power_sequence_v1.png,3:2,1800,1200,PM-C0024,,approved,1,,Use approved master.
+PM-C0025-MASTER,master,assets/creatures/PM-C0025/master_v1.png,3:2,1800,1200,PM-C0025,,approved,1,,Pidgeyawn master turnaround (Second Thoughts). Owner approved.
+PM-C0025-EXPRESSIONS,expressions,assets/creatures/PM-C0025/expressions_v1.png,3:2,1800,1200,PM-C0025,,approved,1,,Use approved master.
+PM-C0025-POWER,power_sequence,assets/creatures/PM-C0025/power_sequence_v1.png,3:2,1800,1200,PM-C0025,,approved,1,,Use approved master.
+PM-C0026-MASTER,master,assets/creatures/PM-C0026/master_v1.png,3:2,1800,1200,PM-C0026,,approved,1,,Rattatatty master turnaround (Second Thoughts). Owner approved.
+PM-C0026-EXPRESSIONS,expressions,assets/creatures/PM-C0026/expressions_v1.png,3:2,1800,1200,PM-C0026,,approved,1,,Use approved master.
+PM-C0026-POWER,power_sequence,assets/creatures/PM-C0026/power_sequence_v1.png,3:2,1800,1200,PM-C0026,,approved,1,,Use approved master.
+PM-C0027-MASTER,master,assets/creatures/PM-C0027/master_v1.png,3:2,1800,1200,PM-C0027,,approved,1,,Ponytaled master turnaround (Second Thoughts). Owner approved.
+PM-C0027-EXPRESSIONS,expressions,assets/creatures/PM-C0027/expressions_v1.png,3:2,1800,1200,PM-C0027,,approved,1,,Use approved master.
+PM-C0027-POWER,power_sequence,assets/creatures/PM-C0027/power_sequence_v1.png,3:2,1800,1200,PM-C0027,,approved,1,,Use approved master.
+PM-C0028-MASTER,master,assets/creatures/PM-C0028/master_v1.png,3:2,1800,1200,PM-C0028,,approved,1,,Tentacool-guy master turnaround (Second Thoughts). Owner approved.
+PM-C0028-EXPRESSIONS,expressions,assets/creatures/PM-C0028/expressions_v1.png,3:2,1800,1200,PM-C0028,,approved,1,,Use approved master.
+PM-C0028-POWER,power_sequence,assets/creatures/PM-C0028/power_sequence_v1.png,3:2,1800,1200,PM-C0028,,approved,1,,Use approved master.
+PM-C0029-MASTER,master,assets/creatures/PM-C0029/master_v1.png,3:2,1800,1200,PM-C0029,,approved,1,,Ditt-uh master turnaround (Second Thoughts). Owner approved.
+PM-C0029-EXPRESSIONS,expressions,assets/creatures/PM-C0029/expressions_v1.png,3:2,1800,1200,PM-C0029,,approved,1,,Use approved master.
+PM-C0029-POWER,power_sequence,assets/creatures/PM-C0029/power_sequence_v1.png,3:2,1800,1200,PM-C0029,,approved,1,,Use approved master.
+PM-C0030-MASTER,master,assets/creatures/PM-C0030/master_v1.png,3:2,1800,1200,PM-C0030,,approved,1,,Cuboned master turnaround (Second Thoughts). Owner approved.
+PM-C0030-EXPRESSIONS,expressions,assets/creatures/PM-C0030/expressions_v1.png,3:2,1800,1200,PM-C0030,,approved,1,,Use approved master.
+PM-C0030-POWER,power_sequence,assets/creatures/PM-C0030/power_sequence_v1.png,3:2,1800,1200,PM-C0030,,approved,1,,Use approved master.
+PM-C0031-MASTER,master,assets/creatures/PM-C0031/master_v1.png,3:2,1800,1200,PM-C0031,,approved,1,,Drowzzzee master turnaround (Second Thoughts). Owner approved.
+PM-C0031-EXPRESSIONS,expressions,assets/creatures/PM-C0031/expressions_v1.png,3:2,1800,1200,PM-C0031,,approved,1,,Use approved master.
+PM-C0031-POWER,power_sequence,assets/creatures/PM-C0031/power_sequence_v1.png,3:2,1800,1200,PM-C0031,,approved,1,,Use approved master.
+PM-C0032-MASTER,master,assets/creatures/PM-C0032/master_v1.png,3:2,1800,1200,PM-C0032,,approved,1,,Krabbby master turnaround (Second Thoughts). Owner approved.
+PM-C0032-EXPRESSIONS,expressions,assets/creatures/PM-C0032/expressions_v1.png,3:2,1800,1200,PM-C0032,,approved,1,,Use approved master.
+PM-C0032-POWER,power_sequence,assets/creatures/PM-C0032/power_sequence_v1.png,3:2,1800,1200,PM-C0032,,approved,1,,Use approved master.
+PM-C0033-MASTER,master,assets/creatures/PM-C0033/master_v1.png,3:2,1800,1200,PM-C0033,,approved,1,,Voltantrum master turnaround (Second Thoughts). Owner approved.
+PM-C0033-EXPRESSIONS,expressions,assets/creatures/PM-C0033/expressions_v1.png,3:2,1800,1200,PM-C0033,,approved,1,,Use approved master.
+PM-C0033-POWER,power_sequence,assets/creatures/PM-C0033/power_sequence_v1.png,3:2,1800,1200,PM-C0033,,approved,1,,Use approved master.
+PM-C0034-MASTER,master,assets/creatures/PM-C0034/master_v1.png,3:2,1800,1200,PM-C0034,,approved,1,,Grimerror master turnaround (Second Thoughts). Owner approved.
+PM-C0034-EXPRESSIONS,expressions,assets/creatures/PM-C0034/expressions_v1.png,3:2,1800,1200,PM-C0034,,approved,1,,Use approved master.
+PM-C0034-POWER,power_sequence,assets/creatures/PM-C0034/power_sequence_v1.png,3:2,1800,1200,PM-C0034,,approved,1,,Use approved master.
+PM-C0035-MASTER,master,assets/creatures/PM-C0035/master_v1.png,3:2,1800,1200,PM-C0035,,approved,1,,Jynxed master turnaround (Second Thoughts). Owner approved.
+PM-C0035-EXPRESSIONS,expressions,assets/creatures/PM-C0035/expressions_v1.png,3:2,1800,1200,PM-C0035,,approved,1,,Use approved master.
+PM-C0035-POWER,power_sequence,assets/creatures/PM-C0035/power_sequence_v1.png,3:2,1800,1200,PM-C0035,,approved,1,,Use approved master.
+PM-C0036-MASTER,master,assets/creatures/PM-C0036/master_v1.png,3:2,1800,1200,PM-C0036,,approved,1,,Scythern't master turnaround (Second Thoughts). Owner approved.
+PM-C0036-EXPRESSIONS,expressions,assets/creatures/PM-C0036/expressions_v1.png,3:2,1800,1200,PM-C0036,,approved,1,,Use approved master.
+PM-C0036-POWER,power_sequence,assets/creatures/PM-C0036/power_sequence_v1.png,3:2,1800,1200,PM-C0036,,approved,1,,Use approved master.
+PM-C0037-MASTER,master,assets/creatures/PM-C0037/master_v1.png,3:2,1800,1200,PM-C0037,,approved,1,,Porygone master turnaround (Second Thoughts). Owner approved.
+PM-C0037-EXPRESSIONS,expressions,assets/creatures/PM-C0037/expressions_v1.png,3:2,1800,1200,PM-C0037,,approved,1,,Use approved master.
+PM-C0037-POWER,power_sequence,assets/creatures/PM-C0037/power_sequence_v1.png,3:2,1800,1200,PM-C0037,,approved,1,,Use approved master.
+PM-C0038-MASTER,master,assets/creatures/PM-C0038/master_v1.png,3:2,1800,1200,PM-C0038,,approved,1,,Caterpity master turnaround (Second Thoughts). Owner approved.
+PM-C0038-EXPRESSIONS,expressions,assets/creatures/PM-C0038/expressions_v1.png,3:2,1800,1200,PM-C0038,,approved,1,,Use approved master.
+PM-C0038-POWER,power_sequence,assets/creatures/PM-C0038/power_sequence_v1.png,3:2,1800,1200,PM-C0038,,approved,1,,Use approved master.
+PM-C0039-MASTER,master,assets/creatures/PM-C0039/master_v1.png,3:2,1800,1200,PM-C0039,,approved,1,,Zubrat master turnaround (Second Thoughts). Owner approved.
+PM-C0039-EXPRESSIONS,expressions,assets/creatures/PM-C0039/expressions_v1.png,3:2,1800,1200,PM-C0039,,approved,1,,Use approved master.
+PM-C0039-POWER,power_sequence,assets/creatures/PM-C0039/power_sequence_v1.png,3:2,1800,1200,PM-C0039,,approved,1,,Use approved master.
+PM-C0040-MASTER,master,assets/creatures/PM-C0040/master_v1.png,3:2,1800,1200,PM-C0040,,approved,1,,Paranoyd master turnaround (Second Thoughts). Owner approved.
+PM-C0040-EXPRESSIONS,expressions,assets/creatures/PM-C0040/expressions_v1.png,3:2,1800,1200,PM-C0040,,approved,1,,Use approved master.
+PM-C0040-POWER,power_sequence,assets/creatures/PM-C0040/power_sequence_v1.png,3:2,1800,1200,PM-C0040,,approved,1,,Use approved master.
+PM-C0041-MASTER,master,assets/creatures/PM-C0041/master_v1.png,3:2,1800,1200,PM-C0041,,approved,1,,Mankrank master turnaround (Second Thoughts). Owner approved.
+PM-C0041-EXPRESSIONS,expressions,assets/creatures/PM-C0041/expressions_v1.png,3:2,1800,1200,PM-C0041,,approved,1,,Use approved master.
+PM-C0041-POWER,power_sequence,assets/creatures/PM-C0041/power_sequence_v1.png,3:2,1800,1200,PM-C0041,,approved,1,,Use approved master.
+PM-C0042-MASTER,master,assets/creatures/PM-C0042/master_v1.png,3:2,1800,1200,PM-C0042,,approved,1,,Growlite master turnaround (Second Thoughts). Owner approved.
+PM-C0042-EXPRESSIONS,expressions,assets/creatures/PM-C0042/expressions_v1.png,3:2,1800,1200,PM-C0042,,approved,1,,Use approved master.
+PM-C0042-POWER,power_sequence,assets/creatures/PM-C0042/power_sequence_v1.png,3:2,1800,1200,PM-C0042,,approved,1,,Use approved master.
+PM-C0043-MASTER,master,assets/creatures/PM-C0043/master_v1.png,3:2,1800,1200,PM-C0043,,approved,1,,Poliwait master turnaround (Second Thoughts). Owner approved.
+PM-C0043-EXPRESSIONS,expressions,assets/creatures/PM-C0043/expressions_v1.png,3:2,1800,1200,PM-C0043,,approved,1,,Use approved master.
+PM-C0043-POWER,power_sequence,assets/creatures/PM-C0043/power_sequence_v1.png,3:2,1800,1200,PM-C0043,,approved,1,,Use approved master.
+PM-C0044-MASTER,master,assets/creatures/PM-C0044/master_v1.png,3:2,1800,1200,PM-C0044,,approved,1,,Bellspout master turnaround (Second Thoughts). Owner approved.
+PM-C0044-EXPRESSIONS,expressions,assets/creatures/PM-C0044/expressions_v1.png,3:2,1800,1200,PM-C0044,,approved,1,,Use approved master.
+PM-C0044-POWER,power_sequence,assets/creatures/PM-C0044/power_sequence_v1.png,3:2,1800,1200,PM-C0044,,approved,1,,Use approved master.
+PM-C0045-MASTER,master,assets/creatures/PM-C0045/master_v1.png,3:2,1800,1200,PM-C0045,,approved,1,,Magnemitten master turnaround (Second Thoughts). Owner approved.
+PM-C0045-EXPRESSIONS,expressions,assets/creatures/PM-C0045/expressions_v1.png,3:2,1800,1200,PM-C0045,,approved,1,,Use approved master.
+PM-C0045-POWER,power_sequence,assets/creatures/PM-C0045/power_sequence_v1.png,3:2,1800,1200,PM-C0045,,approved,1,,Use approved master.
+PM-C0046-MASTER,master,assets/creatures/PM-C0046/master_v1.png,3:2,1800,1200,PM-C0046,,approved,1,,Farfetched master turnaround (Second Thoughts). Owner approved.
+PM-C0046-EXPRESSIONS,expressions,assets/creatures/PM-C0046/expressions_v1.png,3:2,1800,1200,PM-C0046,,approved,1,,Use approved master.
+PM-C0046-POWER,power_sequence,assets/creatures/PM-C0046/power_sequence_v1.png,3:2,1800,1200,PM-C0046,,approved,1,,Use approved master.
+PM-C0047-MASTER,master,assets/creatures/PM-C0047/master_v1.png,3:2,1800,1200,PM-C0047,,approved,1,,Dodon't master turnaround (Second Thoughts). Owner approved.
+PM-C0047-EXPRESSIONS,expressions,assets/creatures/PM-C0047/expressions_v1.png,3:2,1800,1200,PM-C0047,,approved,1,,Use approved master.
+PM-C0047-POWER,power_sequence,assets/creatures/PM-C0047/power_sequence_v1.png,3:2,1800,1200,PM-C0047,,approved,1,,Use approved master.
+PM-C0048-MASTER,master,assets/creatures/PM-C0048/master_v1.png,3:2,1800,1200,PM-C0048,,approved,1,,Seelfie master turnaround (Second Thoughts). Owner approved.
+PM-C0048-EXPRESSIONS,expressions,assets/creatures/PM-C0048/expressions_v1.png,3:2,1800,1200,PM-C0048,,approved,1,,Use approved master.
+PM-C0048-POWER,power_sequence,assets/creatures/PM-C0048/power_sequence_v1.png,3:2,1800,1200,PM-C0048,,approved,1,,Use approved master.
+PM-C0049-MASTER,master,assets/creatures/PM-C0049/master_v1.png,3:2,1800,1200,PM-C0049,,approved,1,,Shelldone master turnaround (Second Thoughts). Owner approved.
+PM-C0049-EXPRESSIONS,expressions,assets/creatures/PM-C0049/expressions_v1.png,3:2,1800,1200,PM-C0049,,approved,1,,Use approved master.
+PM-C0049-POWER,power_sequence,assets/creatures/PM-C0049/power_sequence_v1.png,3:2,1800,1200,PM-C0049,,approved,1,,Use approved master.
+PM-C0050-MASTER,master,assets/creatures/PM-C0050/master_v1.png,3:2,1800,1200,PM-C0050,,approved,1,,Koffeen master turnaround (Second Thoughts). Owner approved.
+PM-C0050-EXPRESSIONS,expressions,assets/creatures/PM-C0050/expressions_v1.png,3:2,1800,1200,PM-C0050,,approved,1,,Use approved master.
+PM-C0050-POWER,power_sequence,assets/creatures/PM-C0050/power_sequence_v1.png,3:2,1800,1200,PM-C0050,,approved,1,,Use approved master.
+PM-C0051-MASTER,master,assets/creatures/PM-C0051/master_v1.png,3:2,1800,1200,PM-C0051,,approved,1,,Exeggscuse master turnaround (Second Thoughts). Owner approved.
+PM-C0051-EXPRESSIONS,expressions,assets/creatures/PM-C0051/expressions_v1.png,3:2,1800,1200,PM-C0051,,approved,1,,Use approved master.
+PM-C0051-POWER,power_sequence,assets/creatures/PM-C0051/power_sequence_v1.png,3:2,1800,1200,PM-C0051,,approved,1,,Use approved master.
+PM-C0052-MASTER,master,assets/creatures/PM-C0052/master_v1.png,3:2,1800,1200,PM-C0052,,approved,1,,Rhyhonk master turnaround (Second Thoughts). Owner approved.
+PM-C0052-EXPRESSIONS,expressions,assets/creatures/PM-C0052/expressions_v1.png,3:2,1800,1200,PM-C0052,,approved,1,,Use approved master.
+PM-C0052-POWER,power_sequence,assets/creatures/PM-C0052/power_sequence_v1.png,3:2,1800,1200,PM-C0052,,approved,1,,Use approved master.
+ST-001-ART,card_art,assets/cards/ST/ST-001.webp,5:3,1800,1080,PM-C0023,ST-001,approved,1,,"Second Thoughts: Ekanope. A sunny battle field: a trainer points dramatically forward; Ekanope lies coiled with its head turned away, eyes half shut."
+ST-002-ART,card_art,assets/cards/ST/ST-002.webp,5:3,1800,1080,PM-C0024,ST-002,approved,1,,"Second Thoughts: Vulpixel. A painted autumn forest: blocky, not-yet-loaded Vulpixel sits proudly on a smooth, painted log."
+ST-003-ART,card_art,assets/cards/ST/ST-003.webp,5:3,1800,1080,PM-C0025,ST-003,approved,1,,Second Thoughts: Pidgeyawn. Pidgeyawn asleep in its travel pillow on top of a snoring Napocalypse (PM-C0006) in a meadow.
+ST-004-ART,card_art,assets/cards/ST/ST-004.webp,5:3,1800,1080,PM-C0026,ST-004,approved,1,,"Second Thoughts: Rattatatty. A city alley: Rattatatty flexes to show off its badly drawn tattoos, chest puffed out."
+ST-005-ART,card_art,assets/cards/ST/ST-005.webp,5:3,1800,1080,PM-C0027,ST-005,approved,1,,"Second Thoughts: Ponytaled. A racetrack: Ponytaled mid-gallop, looking back in horror at its smoking tail."
+ST-006-ART,card_art,assets/cards/ST/ST-006.webp,5:3,1800,1080,PM-C0028,ST-006,approved,1,,"Second Thoughts: Tentacool-guy. A tropical lagoon: Tentacool-guy drifts past in sunglasses, one tentacle in a lazy peace sign."
+ST-007-ART,card_art,assets/cards/ST/ST-007.webp,5:3,1800,1080,PM-C0029,ST-007,approved,1,,"Second Thoughts: Ditt-uh. A pond's edge: Ditt-uh proudly wears a copy of Squirtleak's cracked shell, backwards, dribbling water."
+ST-008-ART,card_art,assets/cards/ST/ST-008.webp,5:3,1800,1080,PM-C0030,ST-008,approved,1,,"Second Thoughts: Cuboned. A backyard at dusk: little lizard Cuboned in its chewed skull-toy helmet, bone raised bravely."
+ST-009-ART,card_art,assets/cards/ST/ST-009.webp,5:3,1800,1080,PM-C0031,ST-009,approved,1,,"Second Thoughts: Drowzzzee. A carnival tent: Drowzzzee swings its pendulum, its own eyes already spiraling."
+ST-010-ART,card_art,assets/cards/ST/ST-010.webp,5:3,1800,1080,PM-C0032,ST-010,approved,1,,Second Thoughts: Krabbby. A beach: Krabbby raises its two big claws for battle while its back claw pinches its own bandaged toe.
+ST-011-ART,card_art,assets/cards/ST/ST-011.webp,5:3,1800,1080,PM-C0033,ST-011,approved,1,,"Second Thoughts: Voltantrum. A kitchen table: QuestionaBall Voltantrum glares at a slightly-too-dark slice of toast, static fizzing."
+ST-012-ART,card_art,assets/cards/ST/ST-012.webp,5:3,1800,1080,PM-C0034,ST-012,approved,1,,"Second Thoughts: Grimerror. A school hallway: cheerful Grimerror waves, a trail of crumpled homework and odd socks behind it."
+ST-013-ART,card_art,assets/cards/ST/ST-013.webp,5:3,1800,1080,PM-C0035,ST-013,approved,1,,Second Thoughts: Jynxed. A frosty stage: Jynxed belts into its ice microphone as a tiny snow cloud forms overhead.
+ST-014-ART,card_art,assets/cards/ST/ST-014.webp,5:3,1800,1080,PM-C0036,ST-014,approved,1,,"Second Thoughts: Scythern't. A grassy dojo: Scythern't strikes a fierce pose, butter-knife blades raised, a pat of butter on one."
+ST-015-ART,card_art,assets/cards/ST/ST-015.webp,5:3,1800,1080,PM-C0037,ST-015,approved,1,,"Second Thoughts: Porygone. A bright sky: Porygone flies forward, its back half a wireframe with a spinning loading circle."
+ST-016-ART,card_art,assets/cards/ST/ST-016.webp,5:3,1800,1080,PM-C0038,ST-016,approved,1,,Second Thoughts: Caterpity. A garden table set for a party with no guests; Caterpity sighs under its bunting and party hat.
+ST-017-ART,card_art,assets/cards/ST/ST-017.webp,5:3,1800,1080,PM-C0039,ST-017,approved,1,,"Second Thoughts: Zubrat. A dark cave: Zubrat shouts (shout lines only), wing cupped to its ear, waiting."
+ST-018-ART,card_art,assets/cards/ST/ST-018.webp,5:3,1800,1080,PM-C0040,ST-018,approved,1,,Second Thoughts: Paranoyd. A forest floor: Paranoyd peeks from under its own caps through a magnifying glass at a harmless snail.
+ST-019-ART,card_art,assets/cards/ST/ST-019.webp,5:3,1800,1080,PM-C0041,ST-019,approved,1,,"Second Thoughts: Mankrank. A calm, sunny beach: Mankrank stands arms crossed, furious, under its own private storm cloud."
+ST-020-ART,card_art,assets/cards/ST/ST-020.webp,5:3,1800,1080,PM-C0042,ST-020,approved,1,,Second Thoughts: Growlite. A campsite: Growlite tries a scary roar and produces a birthday-sparkler fizz.
+ST-021-ART,card_art,assets/cards/ST/ST-021.webp,5:3,1800,1080,PM-C0043,ST-021,approved,1,,Second Thoughts: Poliwait. A riverbank: hourglass Poliwait hovers mid-move while a bubble progress bar slowly fills.
+ST-022-ART,card_art,assets/cards/ST/ST-022.webp,5:3,1800,1080,PM-C0044,ST-022,approved,1,,"Second Thoughts: Bellspout. A vegetable patch: Bellspout talks excitedly, spraying a nearby scarecrow."
+ST-023-ART,card_art,assets/cards/ST/ST-023.webp,5:3,1800,1080,PM-C0045,ST-023,approved,1,,"Second Thoughts: Magnemitten. A snowy porch: Magnemitten, sparking with static, has a fork, a key and a bottle cap stuck to it."
+ST-024-ART,card_art,assets/cards/ST/ST-024.webp,5:3,1800,1080,PM-C0046,ST-024,approved,1,,"Second Thoughts: Farfetched. A campfire: Farfetched mid-story, waving a half-eaten breadstick, crumbs flying."
+ST-025-ART,card_art,assets/cards/ST/ST-025.webp,5:3,1800,1080,PM-C0047,ST-025,approved,1,,"Second Thoughts: Dodon't. A crossroads with a signpost: Dodon't's two heads yell at each other, one pointing left, one right."
+ST-026-ART,card_art,assets/cards/ST/ST-026.webp,5:3,1800,1080,PM-C0048,ST-026,approved,1,,Second Thoughts: Seelfie. An icy shore: Seelfie in smeared lipstick and gaudy makeup does a duck-face selfie.
+ST-027-ART,card_art,assets/cards/ST/ST-027.webp,5:3,1800,1080,PM-C0049,ST-027,approved,1,,Second Thoughts: Shelldone. A sandy seabed: blue Shelldone already waving its white flag as a tiny fish swims by.
+ST-028-ART,card_art,assets/cards/ST/ST-028.webp,5:3,1800,1080,PM-C0050,ST-028,approved,1,,"Second Thoughts: Koffeen. A café counter: red Koffeen vibrates with jitter lines, clutching its mug."
+ST-029-ART,card_art,assets/cards/ST/ST-029.webp,5:3,1800,1080,PM-C0051,ST-029,approved,1,,Second Thoughts: Exeggscuse. A farm kitchen: six eggs each point at another egg over a yolk splat on the floor.
+ST-030-ART,card_art,assets/cards/ST/ST-030.webp,5:3,1800,1080,PM-C0052,ST-030,approved,1,,"Second Thoughts: Rhyhonk. A rocky canyon: Rhyhonk charges, its bike horn honking (shout lines), dust behind it."
+ST-031-ART,card_art,assets/cards/ST/ST-031.webp,5:3,1800,1080,PM-C0023,ST-031,approved,1,,"Second Thoughts: Ekanope. A packed championship stadium at night: the crowd on its feet, the trainer on their knees begging. Ekanope lies coiled center stage, eyes closed, head turned away."
+ST-032-ART,card_art,assets/cards/ST/ST-032.webp,5:3,1800,1080,PM-C0024,ST-032,approved,1,,"Second Thoughts: Vulpixel. Mid Fire Spin: its ring of fire is just four little green flames, and a blurrier glitched copy of Vulpixel sits beside it in the same pose."
+ST-033-ART,card_art,assets/cards/ST/ST-033.webp,5:3,1800,1080,PM-C0025,ST-033,approved,1,,Second Thoughts: Pidgeyawn. Above the clouds at sunrise: Pidgeyawn sleeps in its travel pillow on Dragonmight's head (PM-C0021) as Dragonmight flies hard.
+ST-034-ART,card_art,assets/cards/ST/ST-034.webp,5:3,1800,1080,PM-C0033,ST-034,approved,1,,"Second Thoughts: Voltantrum. A kitchen mid-explosion: its question mark has flipped to an exclamation mark, the room is sooty and the toaster is flattened. The slice of toast is untouched."
+ST-035-ART,card_art,assets/cards/ST/ST-035.webp,5:3,1800,1080,PM-C0029,ST-035,approved,1,,"Second Thoughts: Ditt-uh. A frozen lake: Ditt-uh tries to copy Butterfreezer (PM-C0020) and ends up with ONE ice wing, frozen in a block. Butterfreezer watches, puzzled."
+ST-036-ART,card_art,assets/cards/ST/ST-036.webp,5:3,1800,1080,PM-C0034,ST-036,approved,1,,"Second Thoughts: Grimerror. A classroom after hours: Grimerror swallows a dodgeball with a grin, its glistening trail of crossed-out homework snaking between the desks."
+ST-037-ART,card_art,assets/cards/ST/ST-037.webp,5:3,1800,1080,PM-C0036,ST-037,approved,1,,Second Thoughts: Scythern't. A kitchen counter: Scythern't performs a ferocious lightning-fast slash… and leaves a neat row of toast perfectly spread with jam.
+ST-038-ART,card_art,assets/cards/ST/ST-038.webp,5:3,1800,1080,PM-C0045,ST-038,approved,1,,"Second Thoughts: Magnemitten. A kitchen: Magnemitten stuck to the fridge door with every metal thing in the room stuck to it (spoons, a whisk, a pot lid), looking blissful."
+ST-039-ART,card_art,assets/cards/ST/ST-039.webp,5:3,1800,1080,PM-C0048,ST-039,approved,1,,"Second Thoughts: Seelfie. An ice floe: Seelfie takes a selfie, pouting, while a huge battle rages unnoticed in the background behind it."
+ST-040-ART,card_art,assets/cards/ST/ST-040.webp,5:3,1800,1080,PM-C0050,ST-040,approved,1,,"Second Thoughts: Koffeen. A coffee shop: Koffeen is a red blur zooming between tables, with cups, saucers and coffee beans frozen mid-air."
+ST-041-ART,card_art,assets/cards/ST/ST-041.webp,63:88,1260,1760,PM-C0025,ST-041,approved,1,,Second Thoughts: Pidgeyawn. A vast sunset ocean: Pidgeyawn fast asleep on Laprascal's head (PM-C0018) as Laprascal swims steadily toward a distant island.
+ST-042-ART,card_art,assets/cards/ST/ST-042.webp,63:88,1260,1760,PM-C0035,ST-042,approved,1,,"Second Thoughts: Jynxed. A village buried in snow up to its rooftops: Jynxed stands on a chimney mid-aria, microphone raised, as villagers dig out below. It looks sheepish."
+ST-043-ART,card_art,assets/cards/ST/ST-043.webp,63:88,1260,1760,PM-C0031,ST-043,approved,1,,"Second Thoughts: Drowzzzee. A grand velvet theater under a single spotlight: Drowzzzee on stage, pendulum swinging, its eyes in deep spirals, mid-topple. An owl in the empty seats is wide awake."
+ST-044-ART,card_art,assets/cards/ST/ST-044.webp,63:88,1260,1760,PM-C0038,ST-044,approved,1,,"Second Thoughts: Caterpity. A twilight garden party with lanterns, bunting, a big cake and twenty empty chairs: Caterpity sits alone at the head of the table in its party hat, sighing."
+ST-045-ART,card_art,assets/cards/ST/ST-045.webp,63:88,1260,1760,PM-C0052,ST-045,approved,1,,"Second Thoughts: Rhyhonk. A quiet library: Rhyhonk charges down the aisle honking (shout lines), with books and loose pages flying and a cat leaping off a shelf."
+ST-046-ART,card_art,assets/cards/ST/ST-046.webp,63:88,1260,1760,PM-C0051,ST-046,approved,1,,"Second Thoughts: Exeggscuse. A kitchen ""crime scene"" with a smashed cookie jar: the six eggs stand in a police-style lineup in front of a height chart (tally marks, no numbers), each pointing at another."
+ST-047-ART,card_art,assets/cards/ST/ST-047.webp,63:88,1260,1760,PM-C0023,ST-047,approved,1,,"Second Thoughts: Ekanope. Coil of the End, at full power. A gold-and-violet storm splits the sky, mountains tremble, and its coils glow with world-ending light. Machump, Dragonmight and Onyxpected cower in awe in the foreground. In the middle of it all, Ekanope yawns and lies back down."
+ST-048-ART,card_art,assets/cards/ST/ST-048.webp,63:88,1260,1760,PM-C0033,ST-048,approved,1,,"Second Thoughts: Voltantrum. The biggest Overreact ever. A towering purple-and-gold starburst of lightning (cartoon starburst, not a mushroom cloud) erupts over a peaceful picnic. The cause, shown small and clear: a single ant on its sandwich."
+ST-049-ART,card_art,assets/cards/ST/ST-049.webp,5:3,1800,1080,PM-C0029,ST-049,approved,1,,"Second Thoughts: Ditt-uh. Ditt-uh copies Gengrrr (PM-C0010 v2), wearing Gengrrr's bell but completely, proudly visible. The whole picture is printed off-register: pink and blue ghost outlines are shifted to one side, like a misaligned print run."
+ST-050-ART,card_art,assets/cards/ST/ST-050.webp,5:3,1800,1080,PM-C0037,ST-050,approved,1,,"Second Thoughts: Porygone. The picture only half ""loaded"": the top half is a finished painted meadow with Porygone flying. The bottom half is a gray checkerboard and wireframe placeholders."
+ST-051-ART,card_art,assets/cards/ST/ST-051.webp,5:3,1800,1080,PM-C0024,ST-051,approved,1,,"Second Thoughts: Vulpixel. Printed at the wrong resolution: the whole world (trees, sky, hills, flowers) is blocky and unloaded, while Vulpixel alone is perfectly smooth. It looks thrilled."
+ST-PACK-001,pack_art,assets/packs/ST/ST-PACK-001.webp,2:3,1200,1800,,,approved,1,,Second Thoughts Booster wrapper. Text-free; the pack name is live text.

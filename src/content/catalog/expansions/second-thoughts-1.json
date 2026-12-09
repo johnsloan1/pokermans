@@ -1,0 +1,3886 @@
+{
+  "bundleId": "second-thoughts-1",
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "creatures": [
+    {
+      "creatureId": "PM-C0023",
+      "name": "Ekanope",
+      "inspirationInternal": "Ekans",
+      "typeId": "normal",
+      "species": "Refusal Serpent",
+      "personality": "unbothered, deadpan, immovable. It says no to everything",
+      "design": "A long, lazy purple snake coiled in a loose pile; heavy half-lidded eyes; a yellow rattle-less tail tip shaped like a tiny \"stop\" hand; a small yellow band at its neck; its head is always turned slightly away.",
+      "palette": [
+        "violet",
+        "mustard yellow",
+        "pale lavender belly"
+      ],
+      "power": "Coil of the End, the single most powerful move in the game, able to end any battle in one strike",
+      "drawback": "it refuses to use it, every time",
+      "lore": "Could win this. Won't.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0023-MASTER",
+      "defaultStats": {
+        "hp": 90,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Head Shake",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Ekanope declines."
+        },
+        {
+          "name": "Coil of the End",
+          "damage": 999,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Ekanope refuses to use this move."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A sunny battle field: a trainer points dramatically forward; Ekanope lies coiled with its head turned away, eyes half shut.",
+        "holo": "A packed championship stadium at night: the crowd on its feet, the trainer on their knees begging. Ekanope lies coiled center stage, eyes closed, head turned away.",
+        "legendary": "Coil of the End, at full power. A gold-and-violet storm splits the sky, mountains tremble, and its coils glow with world-ending light. Machump, Dragonmight and Onyxpected cower in awe in the foreground. In the middle of it all, Ekanope yawns and lies back down."
+      }
+    },
+    {
+      "creatureId": "PM-C0024",
+      "name": "Vulpixel",
+      "inspirationInternal": "Vulpix",
+      "typeId": "fire",
+      "species": "Low-Res Fox",
+      "personality": "proud and dignified, unaware it's low quality",
+      "design": "A lime-green fennec fox with a cream chest and muzzle, big coral-lined ears (one tip still a grey placeholder block), one big bushy tail with a forest-green tip, a part-filled loading bar along its back and a ring of loading dots by its tail. The whole creature is drawn blocky, like a picture that hasn't finished loading; its fire is green.",
+      "palette": [
+        "lime green",
+        "cream",
+        "forest green",
+        "placeholder grey",
+        "coral"
+      ],
+      "power": "Fire Spin",
+      "drawback": "its fire renders as about four little green blocks, and it sometimes glitches and appears twice",
+      "lore": "Loading… still loading.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0024-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Pixel Ember",
+          "damage": 20,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Buffer",
+          "damage": 40,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Flip a coin. If tails, this attack happens next turn instead."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A painted autumn forest: blocky, not-yet-loaded Vulpixel sits proudly on a smooth, painted log.",
+        "holo": "Mid Fire Spin: its ring of fire is just four little green flames, and a blurrier glitched copy of Vulpixel sits beside it in the same pose.",
+        "misprint": "Printed at the wrong resolution: the whole world (trees, sky, hills, flowers) is blocky and unloaded, while Vulpixel alone is perfectly smooth. It looks thrilled."
+      }
+    },
+    {
+      "creatureId": "PM-C0025",
+      "name": "Pidgeyawn",
+      "inspirationInternal": "Pidgey",
+      "typeId": "air",
+      "species": "Hitchhiker Bird",
+      "personality": "lazy, sleepy, freeloading",
+      "design": "A round brown-and-cream songbird with droopy eyelids, a perpetual yawn, a tiny travel pillow around its neck, and stubby folded wings it never opens.",
+      "palette": [
+        "warm brown",
+        "cream",
+        "peach beak",
+        "pale blue pillow"
+      ],
+      "power": "incredibly fast flight",
+      "drawback": "too lazy to fly, so it rides on other creatures' heads",
+      "lore": "Has crossed oceans. Has never flapped.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0025-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "defaultMoves": [
+        {
+          "name": "Hitch a Ride",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Gust of Effort",
+          "damage": 50,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Pidgeyawn can't attack next turn. It's tired."
+        }
+      ],
+      "artConcepts": {
+        "standard": "Pidgeyawn asleep in its travel pillow on top of a snoring Napocalypse (PM-C0006) in a meadow.",
+        "holo": "Above the clouds at sunrise: Pidgeyawn sleeps in its travel pillow on Dragonmight's head (PM-C0021) as Dragonmight flies hard.",
+        "illustration_rare": "A vast sunset ocean: Pidgeyawn fast asleep on Laprascal's head (PM-C0018) as Laprascal swims steadily toward a distant island."
+      }
+    },
+    {
+      "creatureId": "PM-C0026",
+      "name": "Rattatatty",
+      "inspirationInternal": "Rattata",
+      "typeId": "normal",
+      "species": "Inked Rodent",
+      "personality": "tough-talking, secretly sweet",
+      "design": "A purple rat with big front teeth and a curly tail, covered in cartoon \"tattoos\" that are all misspelled or badly drawn: a heart reading \"MOMM\", a lopsided anchor, a scroll reading \"NO REGERTS\". Kid-friendly; the tattoos are clearly doodles.",
+      "palette": [
+        "lilac purple",
+        "cream",
+        "ink blue"
+      ],
+      "power": "lightning-fast bite",
+      "drawback": "it stops mid-fight to show off its tattoos",
+      "lore": "Every tattoo has a story. Every story has a typo.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0026-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Quick Nibble",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Show and Tell",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Your opponent's next attack does 20 less damage because they're reading."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A city alley: Rattatatty flexes to show off its badly drawn tattoos, chest puffed out."
+      }
+    },
+    {
+      "creatureId": "PM-C0027",
+      "name": "Ponytaled",
+      "inspirationInternal": "Ponyta",
+      "typeId": "fire",
+      "species": "Self-Igniting Pony",
+      "personality": "show-offy, dramatic, always flustered",
+      "design": "A cream pony with a flaming mane, and a tail that keeps catching fire from it: the tail end is singed and smoking, and a tiny fire extinguisher is strapped to its side like a saddlebag.",
+      "palette": [
+        "cream",
+        "orange-yellow flame",
+        "soot gray"
+      ],
+      "power": "blazing gallop",
+      "drawback": "it sets its own tail on fire at full speed",
+      "lore": "The fastest pony alive, right up until it smells smoke.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0027-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Hot Trot",
+          "damage": 30,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Blaze Gallop",
+          "damage": 70,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Put 1 damage counter on Ponytaled."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A racetrack: Ponytaled mid-gallop, looking back in horror at its smoking tail."
+      }
+    },
+    {
+      "creatureId": "PM-C0028",
+      "name": "Tentacool-guy",
+      "inspirationInternal": "Tentacool",
+      "typeId": "water",
+      "species": "Too-Cool Jellyfish",
+      "personality": "aloof and smug; acts unbothered",
+      "design": "A translucent blue jellyfish dome with two red gem spots, wearing oversized dark sunglasses; one tentacle is always held up in a lazy \"peace\" sign, and the others dangle; a little gold chain hangs around the top.",
+      "palette": [
+        "translucent sky blue",
+        "ruby red",
+        "black shades",
+        "gold"
+      ],
+      "power": "a powerful stinging sweep",
+      "drawback": "too cool to help anyone",
+      "lore": "Saw you needed help. Kept floating.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0028-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Whatever",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Chill Sting",
+          "damage": 50,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Only works if Tentacool-guy feels like it. Flip a coin."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A tropical lagoon: Tentacool-guy drifts past in sunglasses, one tentacle in a lazy peace sign."
+      }
+    },
+    {
+      "creatureId": "PM-C0029",
+      "name": "Ditt-uh",
+      "inspirationInternal": "Ditto",
+      "typeId": "normal",
+      "species": "Wrong Copy Blob",
+      "personality": "eager and helpful, always slightly wrong",
+      "design": "A soft pink-lilac blob with a simple dot-eye face that copies other creatures and always gets a piece wrong.",
+      "palette": [
+        "lilac pink",
+        "borrowed colors"
+      ],
+      "power": "copies any creature perfectly",
+      "drawback": "copies them wrong every time",
+      "lore": "Nailed it. (It did not nail it.)",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0029-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Copy Paste",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Close Enough",
+          "damage": null,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Use one of your opponent's attacks. It does half damage."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A pond's edge: Ditt-uh proudly wears a copy of Squirtleak's cracked shell, backwards, dribbling water.",
+        "holo": "A frozen lake: Ditt-uh tries to copy Butterfreezer (PM-C0020) and ends up with ONE ice wing, frozen in a block. Butterfreezer watches, puzzled.",
+        "misprint": "Ditt-uh copies Gengrrr (PM-C0010 v2), wearing Gengrrr's bell but completely, proudly visible. The whole picture is printed off-register: pink and blue ghost outlines are shifted to one side, like a misaligned print run."
+      }
+    },
+    {
+      "creatureId": "PM-C0030",
+      "name": "Cuboned",
+      "inspirationInternal": "Cubone",
+      "typeId": "rock",
+      "species": "Lonely Helmet Kid",
+      "personality": "shy, sweet, a bit melancholy, then cheerfully oblivious",
+      "design": "A small brown bipedal lizard with a tail, wearing an oversized helmet that is a chewed rubber dog toy shaped like a skull (bite marks, a squeaky nub on top), carrying a chewed rubber bone like a club.",
+      "palette": [
+        "tan brown",
+        "cream",
+        "faded toy-white helmet",
+        "rubber-red squeaker"
+      ],
+      "power": "a mighty bone-club swing",
+      "drawback": "the bone is a squeaky toy, and every hit squeaks",
+      "lore": "Found the helmet in a dog bed. Never looked back.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0030-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Squeak",
+          "damage": 10,
+          "energy": [
+            "rock"
+          ],
+          "effect": "Flip a coin. If heads, the Defending creature can't attack next turn."
+        },
+        {
+          "name": "Bone Bonk",
+          "damage": 50,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": ""
+        }
+      ],
+      "artConcepts": {
+        "standard": "A backyard at dusk: little lizard Cuboned in its chewed skull-toy helmet, bone raised bravely."
+      }
+    },
+    {
+      "creatureId": "PM-C0031",
+      "name": "Drowzzzee",
+      "inspirationInternal": "Drowzee",
+      "typeId": "psychic",
+      "species": "Self-Hypnotist",
+      "personality": "confident showman who keeps zoning out",
+      "design": "A chunky yellow-and-brown tapir-like creature with a short trunk, a striped waistcoat, and a pendulum on a string that it keeps staring into. Its eyes are always slightly spiraled.",
+      "palette": [
+        "mustard yellow",
+        "chocolate brown",
+        "purple pendulum"
+      ],
+      "power": "Hypnosis",
+      "drawback": "only manages to hypnotize itself",
+      "lore": "You are getting very sleepy. No, wait. I am getting very sleepy.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0031-MASTER",
+      "defaultStats": {
+        "hp": 80,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Watch Closely",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": "Drowzzzee is now Asleep."
+        },
+        {
+          "name": "Mind Swing",
+          "damage": 60,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": ""
+        }
+      ],
+      "artConcepts": {
+        "standard": "A carnival tent: Drowzzzee swings its pendulum, its own eyes already spiraling.",
+        "illustration_rare": "A grand velvet theater under a single spotlight: Drowzzzee on stage, pendulum swinging, its eyes in deep spirals, mid-topple. An owl in the empty seats is wide awake."
+      }
+    },
+    {
+      "creatureId": "PM-C0032",
+      "name": "Krabbby",
+      "inspirationInternal": "Krabby",
+      "typeId": "water",
+      "species": "Three-Claw Crab",
+      "personality": "overeager, apologetic",
+      "design": "A red-orange crab with two big claws and a THIRD smaller extra claw sprouting off its back, which pinches whoever is holding or standing near it, often its own trainer. Bandages on a couple of fingers nearby. It must read clearly apart from the FM-060 shopkeeper crab: no hat, no glasses, and the third claw.",
+      "palette": [
+        "red-orange",
+        "cream belly",
+        "bandage beige"
+      ],
+      "power": "Crab Hammer",
+      "drawback": "the extra pincer pinches its own team",
+      "lore": "Two claws for battle. One for betrayal.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0032-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Pinch",
+          "damage": 20,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Crab Hammer",
+          "damage": 60,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Put 1 damage counter on one of your own Benched creatures."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A beach: Krabbby raises its two big claws for battle while its back claw pinches its own bandaged toe."
+      }
+    },
+    {
+      "creatureId": "PM-C0033",
+      "name": "Voltantrum",
+      "inspirationInternal": "Voltorb",
+      "typeId": "electric",
+      "species": "Tantrum Orb",
+      "personality": "furious about tiny things",
+      "design": "A living QuestionaBall: glossy purple top with a big cream question mark (it flips to an exclamation mark when it blows up), cream bottom, gold band with a yellow diamond gem, angry eyebrows, one puffed cheek, tiny stubby feet and crackling static.",
+      "palette": [
+        "glossy purple",
+        "cream",
+        "gold",
+        "yellow static"
+      ],
+      "power": "Self-Destruct-level explosions",
+      "drawback": "it explodes over minor inconveniences",
+      "lore": "Went off because the toast was slightly too toasted.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0033-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Grumble",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Overreact",
+          "damage": 90,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Voltantrum is Knocked Out."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A kitchen table: QuestionaBall Voltantrum glares at a slightly-too-dark slice of toast, static fizzing.",
+        "holo": "A kitchen mid-explosion: its question mark has flipped to an exclamation mark, the room is sooty and the toaster is flattened. The slice of toast is untouched.",
+        "legendary": "The biggest Overreact ever. A towering purple-and-gold starburst of lightning (cartoon starburst, not a mushroom cloud) erupts over a peaceful picnic. The cause, shown small and clear: a single ant on its sandwich."
+      }
+    },
+    {
+      "creatureId": "PM-C0034",
+      "name": "Grimerror",
+      "inspirationInternal": "Grimer",
+      "typeId": "normal",
+      "species": "Mistake Sludge",
+      "personality": "cheerful and oblivious",
+      "design": "A purple sludge blob with a big goofy smile; stuck in it are crumpled homework with red X's, a dropped spoon, an odd sock, and a backwards cap; it leaves a glistening trail behind. Kid-friendly and goopy, not gross.",
+      "palette": [
+        "grape purple",
+        "lilac highlights",
+        "red-ink marks"
+      ],
+      "power": "absorbs anything",
+      "drawback": "it leaves a trail of mistakes everywhere it goes",
+      "lore": "Followed by a trail of oops.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0034-MASTER",
+      "defaultStats": {
+        "hp": 80,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Sticky Note",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Spill",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If heads, your opponent's next attack misses."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A school hallway: cheerful Grimerror waves, a trail of crumpled homework and odd socks behind it.",
+        "holo": "A classroom after hours: Grimerror swallows a dodgeball with a grin, its glistening trail of crossed-out homework snaking between the desks."
+      }
+    },
+    {
+      "creatureId": "PM-C0035",
+      "name": "Jynxed",
+      "inspirationInternal": "Jynx",
+      "typeId": "ice",
+      "species": "Cursed Crooner",
+      "personality": "diva, dramatic, well-meaning",
+      "design": "An original, NON-human-looking creature: a frosty lilac songbird-diva with a puffy golden \"hair\" crest made of musical swirls, a tiny ice-crystal microphone, a frilly snowflake collar and a big purple bow. Avoid any human-face or caricature look.",
+      "palette": [
+        "icy lilac",
+        "gold",
+        "snow white",
+        "purple"
+      ],
+      "power": "songs that come true",
+      "drawback": "they come true in the worst way",
+      "lore": "Sang 'Let It Snow.' The whole town is still digging out.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0035-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Hum",
+          "damage": 10,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wishful Aria",
+          "damage": 60,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Flip a coin. If tails, the effect hits Jynxed's own side."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A frosty stage: Jynxed belts into its ice microphone as a tiny snow cloud forms overhead.",
+        "illustration_rare": "A village buried in snow up to its rooftops: Jynxed stands on a chimney mid-aria, microphone raised, as villagers dig out below. It looks sheepish."
+      }
+    },
+    {
+      "creatureId": "PM-C0036",
+      "name": "Scythern't",
+      "inspirationInternal": "Scyther",
+      "typeId": "air",
+      "species": "Butter-Knife Mantis",
+      "personality": "fierce, intense, unaware of how harmless it is",
+      "design": "A green praying mantis with a fierce face and dramatic wings; its forearm blades are rounded butter knives, one with a pat of butter on it.",
+      "palette": [
+        "leaf green",
+        "cream",
+        "steel gray",
+        "butter yellow"
+      ],
+      "power": "lightning slashes",
+      "drawback": "the blades are butter knives",
+      "lore": "Fears no one. Spreads jam.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0036-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Spread",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Slash-ish",
+          "damage": 40,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": ""
+        }
+      ],
+      "artConcepts": {
+        "standard": "A grassy dojo: Scythern't strikes a fierce pose, butter-knife blades raised, a pat of butter on one.",
+        "holo": "A kitchen counter: Scythern't performs a ferocious lightning-fast slash… and leaves a neat row of toast perfectly spread with jam."
+      }
+    },
+    {
+      "creatureId": "PM-C0037",
+      "name": "Porygone",
+      "inspirationInternal": "Porygon",
+      "typeId": "normal",
+      "species": "Disconnected Program",
+      "personality": "glitchy, apologetic, half-present",
+      "design": "An angular pink-and-blue low-poly bird creature whose back half is missing, replaced by a wireframe outline and a spinning loading circle; flickering bars float above its head.",
+      "palette": [
+        "hot pink",
+        "sky blue",
+        "wireframe white"
+      ],
+      "power": "digital teleport",
+      "drawback": "it disconnects mid-move and is always half-loaded",
+      "lore": "Connection lost. Please try again.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0037-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Ping",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Reconnect",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A bright sky: Porygone flies forward, its back half a wireframe with a spinning loading circle.",
+        "misprint": "The picture only half \"loaded\": the top half is a finished painted meadow with Porygone flying. The bottom half is a gray checkerboard and wireframe placeholders."
+      }
+    },
+    {
+      "creatureId": "PM-C0038",
+      "name": "Caterpity",
+      "inspirationInternal": "Caterpie",
+      "typeId": "grass",
+      "species": "Pity-Party Caterpillar",
+      "personality": "mopey, dramatic, sighs a lot",
+      "design": "A green caterpillar with a cream belly and big teary eyes, wearing a tiny crooked party hat, with party bunting and a single streamer.",
+      "palette": [
+        "lime green",
+        "cream",
+        "party pink",
+        "yellow"
+      ],
+      "power": "String Shot",
+      "drawback": "it comes out as party streamers for its own pity party",
+      "lore": "Throws a party every day. Nobody comes. Including Caterpity.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0038-MASTER",
+      "defaultStats": {
+        "hp": 40,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Sigh",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Streamer Shot",
+          "damage": 30,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "The Defending creature can't retreat next turn."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A garden table set for a party with no guests; Caterpity sighs under its bunting and party hat.",
+        "illustration_rare": "A twilight garden party with lanterns, bunting, a big cake and twenty empty chairs: Caterpity sits alone at the head of the table in its party hat, sighing."
+      }
+    },
+    {
+      "creatureId": "PM-C0039",
+      "name": "Zubrat",
+      "inspirationInternal": "Zubat",
+      "typeId": "air",
+      "species": "Lost Echo Bat",
+      "personality": "loud, confused, persistent",
+      "design": "A blue bat with no visible eyes (a band of shadow), huge wings and a wide-open shouting mouth; cupped wing tips near its ear listening for a reply.",
+      "palette": [
+        "navy blue",
+        "violet wing membranes",
+        "pink mouth"
+      ],
+      "power": "echolocation",
+      "drawback": "it yells \"MARCO?\" and waits for \"POLO\". Shown with shout lines, never letters",
+      "lore": "Still waiting for Polo.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0039-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Echo",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wing Bonk",
+          "damage": 40,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Flip a coin. If tails, Zubrat bonks into a wall and this does nothing."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A dark cave: Zubrat shouts (shout lines only), wing cupped to its ear, waiting."
+      }
+    },
+    {
+      "creatureId": "PM-C0040",
+      "name": "Paranoyd",
+      "inspirationInternal": "Paras",
+      "typeId": "grass",
+      "species": "Paranoid Mushroom Crab",
+      "personality": "suspicious, jumpy, conspiratorial",
+      "design": "A small orange crab-bug with two oversized red-and-cream spotted mushroom caps on its back; it hides under its own caps, peeking out with shifty eyes; it holds a tiny magnifying glass.",
+      "palette": [
+        "tangerine",
+        "mushroom red",
+        "cream spots"
+      ],
+      "power": "spore cloud",
+      "drawback": "it's convinced everyone is plotting against it, so it hides instead",
+      "lore": "Trust no one. Especially mushrooms. Wait—",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0040-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Peek",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Paranoid Spores",
+          "damage": 40,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "The Defending creature is now Confused. So is Paranoyd."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A forest floor: Paranoyd peeks from under its own caps through a magnifying glass at a harmless snail."
+      }
+    },
+    {
+      "creatureId": "PM-C0041",
+      "name": "Mankrank",
+      "inspirationInternal": "Mankey",
+      "typeId": "fighting",
+      "species": "Grump Monkey",
+      "personality": "angry about everything, including being calm",
+      "design": "A round, fluffy beige monkey-ball with a pig-snout nose, crossed arms, a furious brow and a small storm cloud hovering over its head.",
+      "palette": [
+        "beige",
+        "pink snout",
+        "brown limbs",
+        "gray storm cloud"
+      ],
+      "power": "rage-powered punches",
+      "drawback": "it's furious about everything, including nothing",
+      "lore": "Woke up angry. Went to bed angrier.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0041-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Grumble Jab",
+          "damage": 20,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Tantrum Punch",
+          "damage": 60,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Mankrank is now Confused."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A calm, sunny beach: Mankrank stands arms crossed, furious, under its own private storm cloud."
+      }
+    },
+    {
+      "creatureId": "PM-C0042",
+      "name": "Growlite",
+      "inspirationInternal": "Growlithe",
+      "typeId": "fire",
+      "species": "Diet Fire Puppy",
+      "personality": "big-hearted, wants to be scary, too gentle",
+      "design": "An orange puppy with black tiger stripes and a cream fluffy mane and tail. Its flames are tiny birthday-sparkler sparks, and a \"LITE\"-style low-calorie badge on its collar is shown as a leaf icon, never letters.",
+      "palette": [
+        "orange",
+        "black stripes",
+        "cream",
+        "sparkler gold"
+      ],
+      "power": "blazing fire breath",
+      "drawback": "it's the diet version, so sparkler-sized flames only",
+      "lore": "Zero calories. Zero degrees. Zero threat.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0042-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Sparkle",
+          "damage": 10,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Lite Flame",
+          "damage": 30,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "If the target is a fire type, heal it 10 instead."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A campsite: Growlite tries a scary roar and produces a birthday-sparkler fizz."
+      }
+    },
+    {
+      "creatureId": "PM-C0043",
+      "name": "Poliwait",
+      "inspirationInternal": "Poliwag",
+      "typeId": "water",
+      "species": "Buffering Hourglass",
+      "personality": "patient, polite, frozen mid-action",
+      "design": "A floating hourglass creature with a teal frame, little fins and a fish tail; its sand trickles while it loads, and a row of bubbles beside it fills like a progress bar.",
+      "palette": [
+        "teal",
+        "sand gold",
+        "water blue"
+      ],
+      "power": "powerful water jets",
+      "drawback": "it freezes mid-move while it loads",
+      "lore": "Please wait…",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0043-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Bubble",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Buffered Blast",
+          "damage": 60,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "This attack can't be used two turns in a row."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A riverbank: hourglass Poliwait hovers mid-move while a bubble progress bar slowly fills."
+      }
+    },
+    {
+      "creatureId": "PM-C0044",
+      "name": "Bellspout",
+      "inspirationInternal": "Bellsprout",
+      "typeId": "grass",
+      "species": "Spitting Sprout",
+      "personality": "chatty, enthusiastic, oblivious",
+      "design": "A skinny stick-figure plant with a yellow bell-shaped head and two leaf arms; a little spray of spit droplets flies whenever it talks; a tiny umbrella is held by anyone nearby.",
+      "palette": [
+        "yellow",
+        "leaf green",
+        "pink mouth"
+      ],
+      "power": "Vine Whip",
+      "drawback": "it spits when it talks, and it never stops talking",
+      "lore": "Say it, don't spray it. It can't.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0044-MASTER",
+      "defaultStats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Chit-Chat",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": "The Defending creature is now wet."
+        },
+        {
+          "name": "Vine Whip",
+          "damage": 40,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": ""
+        }
+      ],
+      "artConcepts": {
+        "standard": "A vegetable patch: Bellspout talks excitedly, spraying a nearby scarecrow."
+      }
+    },
+    {
+      "creatureId": "PM-C0045",
+      "name": "Magnemitten",
+      "inspirationInternal": "Magnemite",
+      "typeId": "electric",
+      "species": "Clingy Mitten",
+      "personality": "needy, affectionate, sticky",
+      "design": "A cozy knitted mustard-yellow wool mitten with a navy cuff, a star patch and a stitched face, crackling with static, with forks, keys, chains and other metal junk stuck all over it.",
+      "palette": [
+        "mustard yellow",
+        "navy",
+        "steel silver",
+        "static yellow"
+      ],
+      "power": "magnetic pull",
+      "drawback": "it sticks to fridges, forks, braces and anything metal",
+      "lore": "Has been stuck to the fridge since Tuesday.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0045-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Magnet Pull",
+          "damage": 40,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Switch the Defending creature with one of your opponent's Benched creatures."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A snowy porch: Magnemitten, sparking with static, has a fork, a key and a bottle cap stuck to it.",
+        "holo": "A kitchen: Magnemitten stuck to the fridge door with every metal thing in the room stuck to it (spoons, a whisk, a pot lid), looking blissful."
+      }
+    },
+    {
+      "creatureId": "PM-C0046",
+      "name": "Farfetched",
+      "inspirationInternal": "Farfetch'd",
+      "typeId": "air",
+      "species": "Tall-Tale Duck",
+      "personality": "boastful storyteller",
+      "design": "A brown-and-cream duck with a jaunty explorer's scarf, holding a long breadstick like a sword (half eaten); crumbs on its beak; one eyebrow raised mid-story.",
+      "palette": [
+        "warm brown",
+        "cream",
+        "green scarf",
+        "golden breadstick"
+      ],
+      "power": "legendary breadstick fencing",
+      "drawback": "it eats its weapon mid-battle and tells unbelievable stories",
+      "lore": "Once fought a dragon. (Allegedly.) (It was a lizard.)",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0046-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Tall Tale",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Breadstick Slash",
+          "damage": 50,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Can't be used again until Farfetched finds another breadstick: flip a coin each turn."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A campfire: Farfetched mid-story, waving a half-eaten breadstick, crumbs flying."
+      }
+    },
+    {
+      "creatureId": "PM-C0047",
+      "name": "Dodon't",
+      "inspirationInternal": "Doduo",
+      "typeId": "fighting",
+      "species": "Two-Minded Lizard",
+      "personality": "two heads, two opinions, zero agreement",
+      "design": "A stocky orange spotted lizard with one body and two heads that never agree; one head holds a map, the other wears a compass.",
+      "palette": [
+        "orange",
+        "tan",
+        "brown spots",
+        "brass compass"
+      ],
+      "power": "blazing running speed",
+      "drawback": "its two heads never agree on which way to go",
+      "lore": "Has run 500 miles. Is still at the start line.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0047-MASTER",
+      "defaultStats": {
+        "hp": 80,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Bicker",
+          "damage": 10,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Split Decision",
+          "damage": 60,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Flip 2 coins. If they don't match, this attack does nothing."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A crossroads with a signpost: Dodon't's two heads yell at each other, one pointing left, one right."
+      }
+    },
+    {
+      "creatureId": "PM-C0048",
+      "name": "Seelfie",
+      "inspirationInternal": "Seel",
+      "typeId": "water",
+      "species": "Selfie Seal",
+      "personality": "vain, upbeat, always posing",
+      "design": "A plump grey spotted seal with two front flippers and one tail, smeared pink lipstick, heavy turquoise eyeshadow, clumpy lashes, round pink blush and a snaggletooth, always holding a phone on a selfie stick.",
+      "palette": [
+        "seal grey",
+        "lipstick pink",
+        "turquoise",
+        "purple phone"
+      ],
+      "power": "Ice Beam",
+      "drawback": "it misses every battle because it's taking selfies",
+      "lore": "Pics or it didn't happen. It didn't happen.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0048-MASTER",
+      "defaultStats": {
+        "hp": 70,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Pose",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ice Beam",
+          "damage": 60,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Seelfie can't attack next turn. It's checking the photo."
+        }
+      ],
+      "artConcepts": {
+        "standard": "An icy shore: Seelfie in smeared lipstick and gaudy makeup does a duck-face selfie.",
+        "holo": "An ice floe: Seelfie takes a selfie, pouting, while a huge battle rages unnoticed in the background behind it."
+      }
+    },
+    {
+      "creatureId": "PM-C0049",
+      "name": "Shelldone",
+      "inspirationInternal": "Shellder",
+      "typeId": "water",
+      "species": "Quitter Clam",
+      "personality": "gives up instantly; dramatic sighs",
+      "design": "A blue bivalve shell with a big tongue and two small eyes peeking out, a tiny white flag waving from inside, the shell half-shut.",
+      "palette": [
+        "blue",
+        "pale blue",
+        "pink tongue",
+        "white flag"
+      ],
+      "power": "an unbreakable shell",
+      "drawback": "it gives up instantly and snaps shut",
+      "lore": "Undefeated. Also: has never finished a fight.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0049-MASTER",
+      "defaultStats": {
+        "hp": 40,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Clam Up",
+          "damage": 0,
+          "energy": [
+            "water"
+          ],
+          "effect": "Prevent all damage to Shelldone next turn."
+        },
+        {
+          "name": "I Quit",
+          "damage": 20,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Shelldone retreats for free."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A sandy seabed: blue Shelldone already waving its white flag as a tiny fish swims by."
+      }
+    },
+    {
+      "creatureId": "PM-C0050",
+      "name": "Koffeen",
+      "inspirationInternal": "Koffing",
+      "typeId": "normal",
+      "species": "Jittery Gas Cloud",
+      "personality": "hyper, fast-talking, twitchy",
+      "design": "A red round gas-ball creature with craters, wide caffeine-jitter eyes and a grin, holding a coffee mug; little steam puffs and coffee-bean shapes swirl around it; motion-blur jitter lines.",
+      "palette": [
+        "red",
+        "coffee brown",
+        "cream foam"
+      ],
+      "power": "smog attack",
+      "drawback": "too caffeinated to sit still or aim",
+      "lore": "Has been awake since last week. Feels great.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0050-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Jitter",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Flip a coin. If heads, attack again."
+        },
+        {
+          "name": "Espresso Smog",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Koffeen is now Confused."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A café counter: red Koffeen vibrates with jitter lines, clutching its mug.",
+        "holo": "A coffee shop: Koffeen is a red blur zooming between tables, with cups, saucers and coffee beans frozen mid-air."
+      }
+    },
+    {
+      "creatureId": "PM-C0051",
+      "name": "Exeggscuse",
+      "inspirationInternal": "Exeggcute",
+      "typeId": "grass",
+      "species": "Blame-Game Eggs",
+      "personality": "six eggs, six excuses",
+      "design": "A cluster of six pinkish-cream eggs with cracked shells and expressive faces, each pointing at another; a small splat of yolk on the ground in front of them.",
+      "palette": [
+        "blush pink",
+        "cream",
+        "yolk yellow"
+      ],
+      "power": "Barrage",
+      "drawback": "every egg blames another egg",
+      "lore": "It wasn't me. It was him. It was HIM.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0051-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Pass the Blame",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Egg Barrage",
+          "damage": "20×",
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Flip 6 coins. 20 damage for each heads."
+        }
+      ],
+      "artConcepts": {
+        "standard": "A farm kitchen: six eggs each point at another egg over a yolk splat on the floor.",
+        "illustration_rare": "A kitchen \"crime scene\" with a smashed cookie jar: the six eggs stand in a police-style lineup in front of a height chart (tally marks, no numbers), each pointing at another."
+      }
+    },
+    {
+      "creatureId": "PM-C0052",
+      "name": "Rhyhonk",
+      "inspirationInternal": "Rhyhorn",
+      "typeId": "rock",
+      "species": "Honking Rhino",
+      "personality": "earnest, clumsy, loud",
+      "design": "A gray rocky rhino with plated armor and a bright red-and-yellow bicycle-horn bulb on its nose in place of a horn; little \"honk\" shout lines when it charges (lines, not letters).",
+      "palette": [
+        "slate gray",
+        "red bulb",
+        "yellow trumpet",
+        "rust spots"
+      ],
+      "power": "Horn Drill",
+      "drawback": "the horn is a bike horn, and it honks",
+      "lore": "Charges into battle. Everyone hears it coming.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0052-MASTER",
+      "defaultStats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Honk",
+          "damage": 10,
+          "energy": [
+            "rock"
+          ],
+          "effect": "Flip a coin. If heads, the Defending creature can't attack next turn."
+        },
+        {
+          "name": "Head Charge",
+          "damage": 60,
+          "energy": [
+            "rock",
+            "rock",
+            "rock"
+          ],
+          "effect": ""
+        }
+      ],
+      "artConcepts": {
+        "standard": "A rocky canyon: Rhyhonk charges, its bike horn honking (shout lines), dust behind it.",
+        "illustration_rare": "A quiet library: Rhyhonk charges down the aisle honking (shout lines), with books and loose pages flying and a cat leaping off a shelf."
+      }
+    }
+  ],
+  "sets": [
+    {
+      "setId": "ST",
+      "title": "Second Thoughts",
+      "advertisedCardCount": 46,
+      "status": "released"
+    }
+  ],
+  "cards": [
+    {
+      "cardId": "ST-001",
+      "setId": "ST",
+      "collectorNumber": 1,
+      "kind": "creature",
+      "creatureId": "PM-C0023",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Ekanope",
+      "typeId": "normal",
+      "species": "Refusal Serpent",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Head Shake",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Ekanope declines."
+        },
+        {
+          "name": "Coil of the End",
+          "damage": 999,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Ekanope refuses to use this move."
+        }
+      ],
+      "flavor": "Could win this. Won't.",
+      "artAssetId": "ST-001-ART",
+      "artScene": "A sunny battle field: a trainer points dramatically forward; Ekanope lies coiled with its head turned away, eyes half shut.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-002",
+      "setId": "ST",
+      "collectorNumber": 2,
+      "kind": "creature",
+      "creatureId": "PM-C0024",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Vulpixel",
+      "typeId": "fire",
+      "species": "Low-Res Fox",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Pixel Ember",
+          "damage": 20,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Buffer",
+          "damage": 40,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Flip a coin. If tails, this attack happens next turn instead."
+        }
+      ],
+      "flavor": "Loading… still loading.",
+      "artAssetId": "ST-002-ART",
+      "artScene": "A painted autumn forest: blocky, not-yet-loaded Vulpixel sits proudly on a smooth, painted log.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-003",
+      "setId": "ST",
+      "collectorNumber": 3,
+      "kind": "creature",
+      "creatureId": "PM-C0025",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Pidgeyawn",
+      "typeId": "air",
+      "species": "Hitchhiker Bird",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "moves": [
+        {
+          "name": "Hitch a Ride",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Gust of Effort",
+          "damage": 50,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Pidgeyawn can't attack next turn. It's tired."
+        }
+      ],
+      "flavor": "Has crossed oceans. Has never flapped.",
+      "artAssetId": "ST-003-ART",
+      "artScene": "Pidgeyawn asleep in its travel pillow on top of a snoring Napocalypse (PM-C0006) in a meadow.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-004",
+      "setId": "ST",
+      "collectorNumber": 4,
+      "kind": "creature",
+      "creatureId": "PM-C0026",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Rattatatty",
+      "typeId": "normal",
+      "species": "Inked Rodent",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Quick Nibble",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Show and Tell",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Your opponent's next attack does 20 less damage because they're reading."
+        }
+      ],
+      "flavor": "Every tattoo has a story. Every story has a typo.",
+      "artAssetId": "ST-004-ART",
+      "artScene": "A city alley: Rattatatty flexes to show off its badly drawn tattoos, chest puffed out.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-005",
+      "setId": "ST",
+      "collectorNumber": 5,
+      "kind": "creature",
+      "creatureId": "PM-C0027",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Ponytaled",
+      "typeId": "fire",
+      "species": "Self-Igniting Pony",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Hot Trot",
+          "damage": 30,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Blaze Gallop",
+          "damage": 70,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Put 1 damage counter on Ponytaled."
+        }
+      ],
+      "flavor": "The fastest pony alive, right up until it smells smoke.",
+      "artAssetId": "ST-005-ART",
+      "artScene": "A racetrack: Ponytaled mid-gallop, looking back in horror at its smoking tail.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-006",
+      "setId": "ST",
+      "collectorNumber": 6,
+      "kind": "creature",
+      "creatureId": "PM-C0028",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Tentacool-guy",
+      "typeId": "water",
+      "species": "Too-Cool Jellyfish",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Whatever",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Chill Sting",
+          "damage": 50,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Only works if Tentacool-guy feels like it. Flip a coin."
+        }
+      ],
+      "flavor": "Saw you needed help. Kept floating.",
+      "artAssetId": "ST-006-ART",
+      "artScene": "A tropical lagoon: Tentacool-guy drifts past in sunglasses, one tentacle in a lazy peace sign.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-007",
+      "setId": "ST",
+      "collectorNumber": 7,
+      "kind": "creature",
+      "creatureId": "PM-C0029",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Ditt-uh",
+      "typeId": "normal",
+      "species": "Wrong Copy Blob",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Copy Paste",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Close Enough",
+          "damage": null,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Use one of your opponent's attacks. It does half damage."
+        }
+      ],
+      "flavor": "Nailed it. (It did not nail it.)",
+      "artAssetId": "ST-007-ART",
+      "artScene": "A pond's edge: Ditt-uh proudly wears a copy of Squirtleak's cracked shell, backwards, dribbling water.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-008",
+      "setId": "ST",
+      "collectorNumber": 8,
+      "kind": "creature",
+      "creatureId": "PM-C0030",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Cuboned",
+      "typeId": "rock",
+      "species": "Lonely Helmet Kid",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Squeak",
+          "damage": 10,
+          "energy": [
+            "rock"
+          ],
+          "effect": "Flip a coin. If heads, the Defending creature can't attack next turn."
+        },
+        {
+          "name": "Bone Bonk",
+          "damage": 50,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "Found the helmet in a dog bed. Never looked back.",
+      "artAssetId": "ST-008-ART",
+      "artScene": "A backyard at dusk: little lizard Cuboned in its chewed skull-toy helmet, bone raised bravely.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-009",
+      "setId": "ST",
+      "collectorNumber": 9,
+      "kind": "creature",
+      "creatureId": "PM-C0031",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Drowzzzee",
+      "typeId": "psychic",
+      "species": "Self-Hypnotist",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Watch Closely",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": "Drowzzzee is now Asleep."
+        },
+        {
+          "name": "Mind Swing",
+          "damage": 60,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "You are getting very sleepy. No, wait. I am getting very sleepy.",
+      "artAssetId": "ST-009-ART",
+      "artScene": "A carnival tent: Drowzzzee swings its pendulum, its own eyes already spiraling.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-010",
+      "setId": "ST",
+      "collectorNumber": 10,
+      "kind": "creature",
+      "creatureId": "PM-C0032",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Krabbby",
+      "typeId": "water",
+      "species": "Three-Claw Crab",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Pinch",
+          "damage": 20,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Crab Hammer",
+          "damage": 60,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Put 1 damage counter on one of your own Benched creatures."
+        }
+      ],
+      "flavor": "Two claws for battle. One for betrayal.",
+      "artAssetId": "ST-010-ART",
+      "artScene": "A beach: Krabbby raises its two big claws for battle while its back claw pinches its own bandaged toe.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-011",
+      "setId": "ST",
+      "collectorNumber": 11,
+      "kind": "creature",
+      "creatureId": "PM-C0033",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Voltantrum",
+      "typeId": "electric",
+      "species": "Tantrum Orb",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Grumble",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Overreact",
+          "damage": 90,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Voltantrum is Knocked Out."
+        }
+      ],
+      "flavor": "Went off because the toast was slightly too toasted.",
+      "artAssetId": "ST-011-ART",
+      "artScene": "A kitchen table: QuestionaBall Voltantrum glares at a slightly-too-dark slice of toast, static fizzing.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-012",
+      "setId": "ST",
+      "collectorNumber": 12,
+      "kind": "creature",
+      "creatureId": "PM-C0034",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Grimerror",
+      "typeId": "normal",
+      "species": "Mistake Sludge",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Sticky Note",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Spill",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If heads, your opponent's next attack misses."
+        }
+      ],
+      "flavor": "Followed by a trail of oops.",
+      "artAssetId": "ST-012-ART",
+      "artScene": "A school hallway: cheerful Grimerror waves, a trail of crumpled homework and odd socks behind it.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-013",
+      "setId": "ST",
+      "collectorNumber": 13,
+      "kind": "creature",
+      "creatureId": "PM-C0035",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Jynxed",
+      "typeId": "ice",
+      "species": "Cursed Crooner",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Hum",
+          "damage": 10,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wishful Aria",
+          "damage": 60,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Flip a coin. If tails, the effect hits Jynxed's own side."
+        }
+      ],
+      "flavor": "Sang \"Let It Snow.\" The whole town is still digging out.",
+      "artAssetId": "ST-013-ART",
+      "artScene": "A frosty stage: Jynxed belts into its ice microphone as a tiny snow cloud forms overhead.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-014",
+      "setId": "ST",
+      "collectorNumber": 14,
+      "kind": "creature",
+      "creatureId": "PM-C0036",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Scythern't",
+      "typeId": "air",
+      "species": "Butter-Knife Mantis",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Spread",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Slash-ish",
+          "damage": 40,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "Fears no one. Spreads jam.",
+      "artAssetId": "ST-014-ART",
+      "artScene": "A grassy dojo: Scythern't strikes a fierce pose, butter-knife blades raised, a pat of butter on one.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-015",
+      "setId": "ST",
+      "collectorNumber": 15,
+      "kind": "creature",
+      "creatureId": "PM-C0037",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Porygone",
+      "typeId": "normal",
+      "species": "Disconnected Program",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Ping",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Reconnect",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        }
+      ],
+      "flavor": "Connection lost. Please try again.",
+      "artAssetId": "ST-015-ART",
+      "artScene": "A bright sky: Porygone flies forward, its back half a wireframe with a spinning loading circle.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-016",
+      "setId": "ST",
+      "collectorNumber": 16,
+      "kind": "creature",
+      "creatureId": "PM-C0038",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Caterpity",
+      "typeId": "grass",
+      "species": "Pity-Party Caterpillar",
+      "stats": {
+        "hp": 40,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Sigh",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Streamer Shot",
+          "damage": 30,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "The Defending creature can't retreat next turn."
+        }
+      ],
+      "flavor": "Throws a party every day. Nobody comes. Including Caterpity.",
+      "artAssetId": "ST-016-ART",
+      "artScene": "A garden table set for a party with no guests; Caterpity sighs under its bunting and party hat.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-017",
+      "setId": "ST",
+      "collectorNumber": 17,
+      "kind": "creature",
+      "creatureId": "PM-C0039",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Zubrat",
+      "typeId": "air",
+      "species": "Lost Echo Bat",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Echo",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wing Bonk",
+          "damage": 40,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Flip a coin. If tails, Zubrat bonks into a wall and this does nothing."
+        }
+      ],
+      "flavor": "Still waiting for Polo.",
+      "artAssetId": "ST-017-ART",
+      "artScene": "A dark cave: Zubrat shouts (shout lines only), wing cupped to its ear, waiting.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-018",
+      "setId": "ST",
+      "collectorNumber": 18,
+      "kind": "creature",
+      "creatureId": "PM-C0040",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Paranoyd",
+      "typeId": "grass",
+      "species": "Paranoid Mushroom Crab",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Peek",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Paranoid Spores",
+          "damage": 40,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "The Defending creature is now Confused. So is Paranoyd."
+        }
+      ],
+      "flavor": "Trust no one. Especially mushrooms. Wait—",
+      "artAssetId": "ST-018-ART",
+      "artScene": "A forest floor: Paranoyd peeks from under its own caps through a magnifying glass at a harmless snail.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-019",
+      "setId": "ST",
+      "collectorNumber": 19,
+      "kind": "creature",
+      "creatureId": "PM-C0041",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Mankrank",
+      "typeId": "fighting",
+      "species": "Grump Monkey",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Grumble Jab",
+          "damage": 20,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Tantrum Punch",
+          "damage": 60,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Mankrank is now Confused."
+        }
+      ],
+      "flavor": "Woke up angry. Went to bed angrier.",
+      "artAssetId": "ST-019-ART",
+      "artScene": "A calm, sunny beach: Mankrank stands arms crossed, furious, under its own private storm cloud.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-020",
+      "setId": "ST",
+      "collectorNumber": 20,
+      "kind": "creature",
+      "creatureId": "PM-C0042",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Growlite",
+      "typeId": "fire",
+      "species": "Diet Fire Puppy",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Sparkle",
+          "damage": 10,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Lite Flame",
+          "damage": 30,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "If the target is a fire type, heal it 10 instead."
+        }
+      ],
+      "flavor": "Zero calories. Zero degrees. Zero threat.",
+      "artAssetId": "ST-020-ART",
+      "artScene": "A campsite: Growlite tries a scary roar and produces a birthday-sparkler fizz.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-021",
+      "setId": "ST",
+      "collectorNumber": 21,
+      "kind": "creature",
+      "creatureId": "PM-C0043",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Poliwait",
+      "typeId": "water",
+      "species": "Buffering Hourglass",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Bubble",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Buffered Blast",
+          "damage": 60,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "This attack can't be used two turns in a row."
+        }
+      ],
+      "flavor": "Please wait…",
+      "artAssetId": "ST-021-ART",
+      "artScene": "A riverbank: hourglass Poliwait hovers mid-move while a bubble progress bar slowly fills.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-022",
+      "setId": "ST",
+      "collectorNumber": 22,
+      "kind": "creature",
+      "creatureId": "PM-C0044",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Bellspout",
+      "typeId": "grass",
+      "species": "Spitting Sprout",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Chit-Chat",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": "The Defending creature is now wet."
+        },
+        {
+          "name": "Vine Whip",
+          "damage": 40,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "Say it, don't spray it. It can't.",
+      "artAssetId": "ST-022-ART",
+      "artScene": "A vegetable patch: Bellspout talks excitedly, spraying a nearby scarecrow.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-023",
+      "setId": "ST",
+      "collectorNumber": 23,
+      "kind": "creature",
+      "creatureId": "PM-C0045",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Magnemitten",
+      "typeId": "electric",
+      "species": "Clingy Mitten",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Magnet Pull",
+          "damage": 40,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Switch the Defending creature with one of your opponent's Benched creatures."
+        }
+      ],
+      "flavor": "Has been stuck to the fridge since Tuesday.",
+      "artAssetId": "ST-023-ART",
+      "artScene": "A snowy porch: Magnemitten, sparking with static, has a fork, a key and a bottle cap stuck to it.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-024",
+      "setId": "ST",
+      "collectorNumber": 24,
+      "kind": "creature",
+      "creatureId": "PM-C0046",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Farfetched",
+      "typeId": "air",
+      "species": "Tall-Tale Duck",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Tall Tale",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Breadstick Slash",
+          "damage": 50,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Can't be used again until Farfetched finds another breadstick: flip a coin each turn."
+        }
+      ],
+      "flavor": "Once fought a dragon. (Allegedly.) (It was a lizard.)",
+      "artAssetId": "ST-024-ART",
+      "artScene": "A campfire: Farfetched mid-story, waving a half-eaten breadstick, crumbs flying.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-025",
+      "setId": "ST",
+      "collectorNumber": 25,
+      "kind": "creature",
+      "creatureId": "PM-C0047",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Dodon't",
+      "typeId": "fighting",
+      "species": "Two-Minded Lizard",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Bicker",
+          "damage": 10,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Split Decision",
+          "damage": 60,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Flip 2 coins. If they don't match, this attack does nothing."
+        }
+      ],
+      "flavor": "Has run 500 miles. Is still at the start line.",
+      "artAssetId": "ST-025-ART",
+      "artScene": "A crossroads with a signpost: Dodon't's two heads yell at each other, one pointing left, one right.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-026",
+      "setId": "ST",
+      "collectorNumber": 26,
+      "kind": "creature",
+      "creatureId": "PM-C0048",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Seelfie",
+      "typeId": "water",
+      "species": "Selfie Seal",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Pose",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ice Beam",
+          "damage": 60,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Seelfie can't attack next turn. It's checking the photo."
+        }
+      ],
+      "flavor": "Pics or it didn't happen. It didn't happen.",
+      "artAssetId": "ST-026-ART",
+      "artScene": "An icy shore: Seelfie in smeared lipstick and gaudy makeup does a duck-face selfie.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-027",
+      "setId": "ST",
+      "collectorNumber": 27,
+      "kind": "creature",
+      "creatureId": "PM-C0049",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Shelldone",
+      "typeId": "water",
+      "species": "Quitter Clam",
+      "stats": {
+        "hp": 40,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Clam Up",
+          "damage": 0,
+          "energy": [
+            "water"
+          ],
+          "effect": "Prevent all damage to Shelldone next turn."
+        },
+        {
+          "name": "I Quit",
+          "damage": 20,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Shelldone retreats for free."
+        }
+      ],
+      "flavor": "Undefeated. Also: has never finished a fight.",
+      "artAssetId": "ST-027-ART",
+      "artScene": "A sandy seabed: blue Shelldone already waving its white flag as a tiny fish swims by.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-028",
+      "setId": "ST",
+      "collectorNumber": 28,
+      "kind": "creature",
+      "creatureId": "PM-C0050",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Koffeen",
+      "typeId": "normal",
+      "species": "Jittery Gas Cloud",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Jitter",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Flip a coin. If heads, attack again."
+        },
+        {
+          "name": "Espresso Smog",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Koffeen is now Confused."
+        }
+      ],
+      "flavor": "Has been awake since last week. Feels great.",
+      "artAssetId": "ST-028-ART",
+      "artScene": "A café counter: red Koffeen vibrates with jitter lines, clutching its mug.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-029",
+      "setId": "ST",
+      "collectorNumber": 29,
+      "kind": "creature",
+      "creatureId": "PM-C0051",
+      "format": "standard",
+      "rarity": "uncommon",
+      "classification": "Basic",
+      "name": "Exeggscuse",
+      "typeId": "grass",
+      "species": "Blame-Game Eggs",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Pass the Blame",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Egg Barrage",
+          "damage": "20×",
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Flip 6 coins. 20 damage for each heads."
+        }
+      ],
+      "flavor": "It wasn't me. It was him. It was HIM.",
+      "artAssetId": "ST-029-ART",
+      "artScene": "A farm kitchen: six eggs each point at another egg over a yolk splat on the floor.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-030",
+      "setId": "ST",
+      "collectorNumber": 30,
+      "kind": "creature",
+      "creatureId": "PM-C0052",
+      "format": "standard",
+      "rarity": "common",
+      "classification": "Basic",
+      "name": "Rhyhonk",
+      "typeId": "rock",
+      "species": "Honking Rhino",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Honk",
+          "damage": 10,
+          "energy": [
+            "rock"
+          ],
+          "effect": "Flip a coin. If heads, the Defending creature can't attack next turn."
+        },
+        {
+          "name": "Head Charge",
+          "damage": 60,
+          "energy": [
+            "rock",
+            "rock",
+            "rock"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "Charges into battle. Everyone hears it coming.",
+      "artAssetId": "ST-030-ART",
+      "artScene": "A rocky canyon: Rhyhonk charges, its bike horn honking (shout lines), dust behind it.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-031",
+      "setId": "ST",
+      "collectorNumber": 31,
+      "kind": "creature",
+      "creatureId": "PM-C0023",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Ekanope",
+      "typeId": "normal",
+      "species": "Refusal Serpent",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Head Shake",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Ekanope declines."
+        },
+        {
+          "name": "Coil of the End",
+          "damage": 999,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Ekanope refuses to use this move."
+        }
+      ],
+      "flavor": "The crowd begged. The coach begged. Ekanope napped.",
+      "artAssetId": "ST-031-ART",
+      "artScene": "A packed championship stadium at night: the crowd on its feet, the trainer on their knees begging. Ekanope lies coiled center stage, eyes closed, head turned away.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-032",
+      "setId": "ST",
+      "collectorNumber": 32,
+      "kind": "creature",
+      "creatureId": "PM-C0024",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Vulpixel",
+      "typeId": "fire",
+      "species": "Low-Res Fox",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Pixel Ember",
+          "damage": 20,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Buffer",
+          "damage": 40,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Flip a coin. If tails, this attack happens next turn instead."
+        }
+      ],
+      "flavor": "Fire Spin: now loading at four squares per second.",
+      "artAssetId": "ST-032-ART",
+      "artScene": "Mid Fire Spin: its ring of fire is just four little green flames, and a blurrier glitched copy of Vulpixel sits beside it in the same pose.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-033",
+      "setId": "ST",
+      "collectorNumber": 33,
+      "kind": "creature",
+      "creatureId": "PM-C0025",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Pidgeyawn",
+      "typeId": "air",
+      "species": "Hitchhiker Bird",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "moves": [
+        {
+          "name": "Hitch a Ride",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Gust of Effort",
+          "damage": 50,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Pidgeyawn can't attack next turn. It's tired."
+        }
+      ],
+      "flavor": "Has seen every sunrise from up here. Slept through all of them.",
+      "artAssetId": "ST-033-ART",
+      "artScene": "Above the clouds at sunrise: Pidgeyawn sleeps in its travel pillow on Dragonmight's head (PM-C0021) as Dragonmight flies hard.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-034",
+      "setId": "ST",
+      "collectorNumber": 34,
+      "kind": "creature",
+      "creatureId": "PM-C0033",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Voltantrum",
+      "typeId": "electric",
+      "species": "Tantrum Orb",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Grumble",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Overreact",
+          "damage": 90,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Voltantrum is Knocked Out."
+        }
+      ],
+      "flavor": "The toast survived. The kitchen did not.",
+      "artAssetId": "ST-034-ART",
+      "artScene": "A kitchen mid-explosion: its question mark has flipped to an exclamation mark, the room is sooty and the toaster is flattened. The slice of toast is untouched.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-035",
+      "setId": "ST",
+      "collectorNumber": 35,
+      "kind": "creature",
+      "creatureId": "PM-C0029",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Ditt-uh",
+      "typeId": "normal",
+      "species": "Wrong Copy Blob",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Copy Paste",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Close Enough",
+          "damage": null,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Use one of your opponent's attacks. It does half damage."
+        }
+      ],
+      "flavor": "Copied the wing. Missed the part where it flies.",
+      "artAssetId": "ST-035-ART",
+      "artScene": "A frozen lake: Ditt-uh tries to copy Butterfreezer (PM-C0020) and ends up with ONE ice wing, frozen in a block. Butterfreezer watches, puzzled.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-036",
+      "setId": "ST",
+      "collectorNumber": 36,
+      "kind": "creature",
+      "creatureId": "PM-C0034",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Grimerror",
+      "typeId": "normal",
+      "species": "Mistake Sludge",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Sticky Note",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Spill",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If heads, your opponent's next attack misses."
+        }
+      ],
+      "flavor": "Ate the dodgeball. Kept the homework.",
+      "artAssetId": "ST-036-ART",
+      "artScene": "A classroom after hours: Grimerror swallows a dodgeball with a grin, its glistening trail of crossed-out homework snaking between the desks.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-037",
+      "setId": "ST",
+      "collectorNumber": 37,
+      "kind": "creature",
+      "creatureId": "PM-C0036",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Scythern't",
+      "typeId": "air",
+      "species": "Butter-Knife Mantis",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Spread",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Slash-ish",
+          "damage": 40,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "Fastest blade in the valley. Breakfast is served.",
+      "artAssetId": "ST-037-ART",
+      "artScene": "A kitchen counter: Scythern't performs a ferocious lightning-fast slash… and leaves a neat row of toast perfectly spread with jam.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-038",
+      "setId": "ST",
+      "collectorNumber": 38,
+      "kind": "creature",
+      "creatureId": "PM-C0045",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Magnemitten",
+      "typeId": "electric",
+      "species": "Clingy Mitten",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Magnet Pull",
+          "damage": 40,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Switch the Defending creature with one of your opponent's Benched creatures."
+        }
+      ],
+      "flavor": "Finally, a fridge of its own.",
+      "artAssetId": "ST-038-ART",
+      "artScene": "A kitchen: Magnemitten stuck to the fridge door with every metal thing in the room stuck to it (spoons, a whisk, a pot lid), looking blissful.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-039",
+      "setId": "ST",
+      "collectorNumber": 39,
+      "kind": "creature",
+      "creatureId": "PM-C0048",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Seelfie",
+      "typeId": "water",
+      "species": "Selfie Seal",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Pose",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ice Beam",
+          "damage": 60,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Seelfie can't attack next turn. It's checking the photo."
+        }
+      ],
+      "flavor": "Missed the battle of the century. Got a great selfie.",
+      "artAssetId": "ST-039-ART",
+      "artScene": "An ice floe: Seelfie takes a selfie, pouting, while a huge battle rages unnoticed in the background behind it.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-040",
+      "setId": "ST",
+      "collectorNumber": 40,
+      "kind": "creature",
+      "creatureId": "PM-C0050",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Koffeen",
+      "typeId": "normal",
+      "species": "Jittery Gas Cloud",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Jitter",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Flip a coin. If heads, attack again."
+        },
+        {
+          "name": "Espresso Smog",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Koffeen is now Confused."
+        }
+      ],
+      "flavor": "Orders a double. Leaves before it arrives.",
+      "artAssetId": "ST-040-ART",
+      "artScene": "A coffee shop: Koffeen is a red blur zooming between tables, with cups, saucers and coffee beans frozen mid-air.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-041",
+      "setId": "ST",
+      "collectorNumber": 41,
+      "kind": "creature",
+      "creatureId": "PM-C0025",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Pidgeyawn",
+      "typeId": "air",
+      "species": "Hitchhiker Bird",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "moves": [
+        {
+          "name": "Hitch a Ride",
+          "damage": 10,
+          "energy": [
+            "air"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Gust of Effort",
+          "damage": 50,
+          "energy": [
+            "air",
+            "air"
+          ],
+          "effect": "Pidgeyawn can't attack next turn. It's tired."
+        }
+      ],
+      "flavor": "Crossed the ocean. Never opened an eye.",
+      "artAssetId": "ST-041-ART",
+      "artScene": "A vast sunset ocean: Pidgeyawn fast asleep on Laprascal's head (PM-C0018) as Laprascal swims steadily toward a distant island.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-042",
+      "setId": "ST",
+      "collectorNumber": 42,
+      "kind": "creature",
+      "creatureId": "PM-C0035",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Jynxed",
+      "typeId": "ice",
+      "species": "Cursed Crooner",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Hum",
+          "damage": 10,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wishful Aria",
+          "damage": 60,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Flip a coin. If tails, the effect hits Jynxed's own side."
+        }
+      ],
+      "flavor": "Sang one chorus. The town will thaw by spring.",
+      "artAssetId": "ST-042-ART",
+      "artScene": "A village buried in snow up to its rooftops: Jynxed stands on a chimney mid-aria, microphone raised, as villagers dig out below. It looks sheepish.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-043",
+      "setId": "ST",
+      "collectorNumber": 43,
+      "kind": "creature",
+      "creatureId": "PM-C0031",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Drowzzzee",
+      "typeId": "psychic",
+      "species": "Self-Hypnotist",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Watch Closely",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": "Drowzzzee is now Asleep."
+        },
+        {
+          "name": "Mind Swing",
+          "damage": 60,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "Put the whole audience to sleep. Except the owl. And itself, briefly.",
+      "artAssetId": "ST-043-ART",
+      "artScene": "A grand velvet theater under a single spotlight: Drowzzzee on stage, pendulum swinging, its eyes in deep spirals, mid-topple. An owl in the empty seats is wide awake.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-044",
+      "setId": "ST",
+      "collectorNumber": 44,
+      "kind": "creature",
+      "creatureId": "PM-C0038",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Caterpity",
+      "typeId": "grass",
+      "species": "Pity-Party Caterpillar",
+      "stats": {
+        "hp": 40,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Sigh",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Streamer Shot",
+          "damage": 30,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "The Defending creature can't retreat next turn."
+        }
+      ],
+      "flavor": "Twenty chairs. One guest. Even it wants to leave.",
+      "artAssetId": "ST-044-ART",
+      "artScene": "A twilight garden party with lanterns, bunting, a big cake and twenty empty chairs: Caterpity sits alone at the head of the table in its party hat, sighing.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-045",
+      "setId": "ST",
+      "collectorNumber": 45,
+      "kind": "creature",
+      "creatureId": "PM-C0052",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Rhyhonk",
+      "typeId": "rock",
+      "species": "Honking Rhino",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Honk",
+          "damage": 10,
+          "energy": [
+            "rock"
+          ],
+          "effect": "Flip a coin. If heads, the Defending creature can't attack next turn."
+        },
+        {
+          "name": "Head Charge",
+          "damage": 60,
+          "energy": [
+            "rock",
+            "rock",
+            "rock"
+          ],
+          "effect": ""
+        }
+      ],
+      "flavor": "Shhh. HONK. Shhh.",
+      "artAssetId": "ST-045-ART",
+      "artScene": "A quiet library: Rhyhonk charges down the aisle honking (shout lines), with books and loose pages flying and a cat leaping off a shelf.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-046",
+      "setId": "ST",
+      "collectorNumber": 46,
+      "kind": "creature",
+      "creatureId": "PM-C0051",
+      "format": "illustration_rare",
+      "rarity": "ultra_rare",
+      "classification": "Basic",
+      "name": "Exeggscuse",
+      "typeId": "grass",
+      "species": "Blame-Game Eggs",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Pass the Blame",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Egg Barrage",
+          "damage": "20×",
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Flip 6 coins. 20 damage for each heads."
+        }
+      ],
+      "flavor": "Six suspects. Six alibis. One cookie jar.",
+      "artAssetId": "ST-046-ART",
+      "artScene": "A kitchen \"crime scene\" with a smashed cookie jar: the six eggs stand in a police-style lineup in front of a height chart (tally marks, no numbers), each pointing at another.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-047",
+      "setId": "ST",
+      "collectorNumber": 47,
+      "kind": "creature",
+      "creatureId": "PM-C0023",
+      "format": "illustration_rare",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Ekanope",
+      "typeId": "normal",
+      "species": "Refusal Serpent",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Head Shake",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Ekanope declines."
+        },
+        {
+          "name": "Coil of the End",
+          "damage": 999,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Ekanope refuses to use this move."
+        }
+      ],
+      "flavor": "The most powerful move in the game. Declined.",
+      "artAssetId": "ST-047-ART",
+      "artScene": "Coil of the End, at full power. A gold-and-violet storm splits the sky, mountains tremble, and its coils glow with world-ending light. Machump, Dragonmight and Onyxpected cower in awe in the foreground. In the middle of it all, Ekanope yawns and lies back down.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-048",
+      "setId": "ST",
+      "collectorNumber": 48,
+      "kind": "creature",
+      "creatureId": "PM-C0033",
+      "format": "illustration_rare",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Voltantrum",
+      "typeId": "electric",
+      "species": "Tantrum Orb",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Grumble",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Overreact",
+          "damage": 90,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Voltantrum is Knocked Out."
+        }
+      ],
+      "flavor": "One ant. One sandwich. One very large overreaction.",
+      "artAssetId": "ST-048-ART",
+      "artScene": "The biggest Overreact ever. A towering purple-and-gold starburst of lightning (cartoon starburst, not a mushroom cloud) erupts over a peaceful picnic. The cause, shown small and clear: a single ant on its sandwich.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-049",
+      "setId": "ST",
+      "collectorNumber": 49,
+      "kind": "creature",
+      "creatureId": "PM-C0029",
+      "format": "standard",
+      "rarity": "error",
+      "classification": "Basic",
+      "name": "Ditt-uh",
+      "typeId": "normal",
+      "species": "Wrong Copy Blob",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Copy Paste",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Close Enough",
+          "damage": null,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Use one of your opponent's attacks. It does half damage."
+        }
+      ],
+      "flavor": "Copied a ghost. Forgot the invisible part.",
+      "artAssetId": "ST-049-ART",
+      "artScene": "Ditt-uh copies Gengrrr (PM-C0010 v2), wearing Gengrrr's bell but completely, proudly visible. The whole picture is printed off-register: pink and blue ghost outlines are shifted to one side, like a misaligned print run.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-050",
+      "setId": "ST",
+      "collectorNumber": 50,
+      "kind": "creature",
+      "creatureId": "PM-C0037",
+      "format": "standard",
+      "rarity": "error",
+      "classification": "Basic",
+      "name": "Porygone",
+      "typeId": "normal",
+      "species": "Disconnected Program",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Ping",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Reconnect",
+          "damage": 50,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        }
+      ],
+      "flavor": "Some assembly required. Most of it, actually.",
+      "artAssetId": "ST-050-ART",
+      "artScene": "The picture only half \"loaded\": the top half is a finished painted meadow with Porygone flying. The bottom half is a gray checkerboard and wireframe placeholders.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "ST-051",
+      "setId": "ST",
+      "collectorNumber": 51,
+      "kind": "creature",
+      "creatureId": "PM-C0024",
+      "format": "standard",
+      "rarity": "error",
+      "classification": "Basic",
+      "name": "Vulpixel",
+      "typeId": "fire",
+      "species": "Low-Res Fox",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Pixel Ember",
+          "damage": 20,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Buffer",
+          "damage": 40,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Flip a coin. If tails, this attack happens next turn instead."
+        }
+      ],
+      "flavor": "Finally fully loaded. Nobody believes it.",
+      "artAssetId": "ST-051-ART",
+      "artScene": "Printed at the wrong resolution: the whole world (trees, sky, hills, flowers) is blocky and unloaded, while Vulpixel alone is perfectly smooth. It looks thrilled.",
+      "availability": "planned"
+    }
+  ]
+}

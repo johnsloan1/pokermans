@@ -65,7 +65,7 @@ export function Shop() {
                       <tr key={`${s.slotIndex}-${r.rarity}`}>
                         <td>{j === 0 ? `${s.count}× ${s.pool}${s.usedPool !== s.pool ? ` (using ${s.usedPool})` : ''}` : ''}</td>
                         <td>{rarityInfo(r.rarity).symbol} {rarityInfo(r.rarity).label} <span className="muted small">({r.cardCount} cards)</span></td>
-                        <td>{(r.probability * 100).toFixed(r.probability * 100 % 1 ? 1 : 0)}%</td>
+                        <td>{+(r.probability * 100).toFixed(1)}%</td>
                       </tr>
                     )) : <tr key={s.slotIndex}><td>{s.count}× {s.pool}</td><td colSpan={2}>Nothing eligible</td></tr>)}
                   </tbody>
