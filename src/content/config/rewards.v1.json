@@ -11,6 +11,15 @@
     "recoveryBonus": 2,
     "sessionComplete": 5
   },
+  "trainingGround": {
+    "completion": [25, 15, 10, 5],
+    "perfect": 50,
+    "perfectMinQuestions": 10,
+    "puzzle": [10, 5, 2],
+    "puzzlePerfect": 15,
+    "puzzlesPerDay": 5,
+    "_note": "Training Ground practice, per pack. Finishing a practice set (5+ questions) pays completion[0] the first time, then completion[1], and so on; the last amount repeats. The first time a set of perfectMinQuestions or more is all correct on the first try pays perfect, once per pack. Order puzzles work the same way (puzzle tiers, puzzlePerfect once per pack); after the first tiers, at most puzzlesPerDay paid puzzles per pack per day."
+  },
   "session": {
     "minDistinctAttempts": 5,
     "minFreshAttempts": 3,

@@ -4,7 +4,7 @@ import type { Attempt, AttemptResult, Concept, Question, ReviewState, StudySessi
 import { applyAttempt } from '../../domain/study/scheduler';
 import { advance, isFinished } from '../../domain/study/session';
 import { localDay } from '../../domain/study/exams';
-import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, priceKey, rewardsConfig, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
+import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, priceKey, rewardsConfig, tierAmount, trainingSessionGrants, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
 import { drawPack, packCost, packDefinitions, eligibleCards, isCollectible, type InventoryMode } from '../../domain/economy/packs';
 import { isEarnedOnly, metAchievements } from '../../domain/economy/achievements';
 import type { Catalog } from '../../domain/catalog/types';
@@ -218,6 +218,15 @@ export async function endSession(db: DB, sessionId: string, now = new Date()): P
   const st = sessionStats(attempts, { finishedSelection: finished, endedVoluntarily: true, openEnded: s.length === null });
   const g = sessionBonus(s.id, st, rewardsConfig, s.activity === 'flashcards' ? localDay(now) : undefined);
   const granted = g ? await appendGrants(tx, [g], now) : [];
+  // Training Ground practice: completion bonus (big first, smaller after) and the first-perfect bonus.
+  if (s.trainingPackId && s.status === 'active') {
+    const ledger = (await tx.objectStore('ledger').getAll()) as LedgerEntry[];
+    const completions = ledger.filter((e) => e.key.startsWith(`tg-done:${s.trainingPackId}:`)).length;
+    const perfect = ledger.some((e) => e.key === `tg-perfect:${s.trainingPackId}`);
+    const answered = attempts.filter((a) => a.result !== 'skipped');
+    const allRight = answered.length > 0 && answered.every((a) => a.result === 'correct' && !a.assisted) && new Set(answered.map((a) => a.questionId)).size === s.questionIds.length;
+    await appendGrants(tx, trainingSessionGrants(s.trainingPackId, s.id, { distinctValid: st.distinctValid, finished, allRight, questions: s.questionIds.length }, { completions, perfect }), now);
+  }
   const next: StudySession = s.status === 'active' ? { ...s, status: finished ? 'completed' : 'ended', endedAt: nowIso(now) } : s;
   await tx.objectStore('sessions').put(next);
   await tx.done;
@@ -497,4 +506,45 @@ export async function addTrainingSet(db: DB, set: { concepts: Concept[]; questio
   }
   await tx.done;
   return added;
+}
+
+/**
+ * The Training Ground's own unit for a pack (in a subject named like the pack's
+ * subject), made the first time the pack is practiced. Practice questions live
+ * here, so they earn RP and come back for review like any other question.
+ */
+export async function ensureTrainingUnit(db: DB, pack: { id: string; title: string; subject: string }, now = new Date()): Promise<Unit> {
+  const id = `unit-tg-${pack.id}`;
+  const have = (await db.get('units', id)) as Unit | undefined;
+  if (have) {
+    if (have.archived) { const u = { ...have, archived: false, updatedAt: nowIso(now) }; await db.put('units', u); return u; }
+    return have;
+  }
+  const subjects = ((await db.getAll('subjects')) as Subject[]).filter((s) => !s.archived && !s.demo);
+  const subj = subjects.find((s) => s.name.trim().toLowerCase() === pack.subject.toLowerCase()) ?? await putSubject(db, pack.subject, now);
+  const u: Unit = { id, subjectId: subj.id, name: `${pack.title} (Training Ground)`, createdAt: nowIso(now), updatedAt: nowIso(now) };
+  await db.put('units', u);
+  return u;
+}
+
+/**
+ * RP for finishing a Training Ground order puzzle: a big amount the first time,
+ * smaller after (rewards trainingGround.puzzle), and a one-time bonus the first
+ * time every piece is right. Small repeat payments stop after a few a day.
+ */
+export async function grantTrainingPuzzle(db: DB, packId: string, allRight: boolean, now = new Date()): Promise<LedgerEntry[]> {
+  const tg = rewardsConfig.trainingGround;
+  const tx = db.transaction(['ledger'], 'readwrite');
+  const store = tx.objectStore('ledger');
+  const mine = ((await store.getAll()) as LedgerEntry[]).filter((e) => e.reason === 'training_puzzle' && e.ref === packId && e.key.startsWith('tg-order:'));
+  const n = mine.length;
+  const today = localDay(now);
+  const paidToday = mine.filter((e) => localDay(new Date(e.ts)) === today).length;
+  const rv = rewardsConfig.rulesVersion;
+  const grants: Grant[] = [];
+  if (n < tg.puzzle.length - 1 || paidToday < tg.puzzlesPerDay) grants.push({ key: `tg-order:${packId}:${n}`, delta: tierAmount(tg.puzzle, n), reason: 'training_puzzle', label: n === 0 ? 'First order puzzle!' : 'Order puzzle done', rulesVersion: rv, ref: packId });
+  if (allRight) grants.push({ key: `tg-order-perfect:${packId}`, delta: tg.puzzlePerfect, reason: 'training_puzzle', label: 'First perfect order puzzle!', rulesVersion: rv, ref: packId });
+  const out = await appendGrants(tx, grants, now);
+  await tx.done;
+  return out;
 }

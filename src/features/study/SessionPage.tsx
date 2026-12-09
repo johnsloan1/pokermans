@@ -17,7 +17,8 @@ import { chickapuLine, ChickapuSays } from '../../components/Host';
 import { RpCoin, useSound } from '../../components/ui';
 import { AssetImage } from '../../components/art';
 import { PackFigure, type Mark } from '../training/PackFigure';
-import { itemOf, packById } from '../../domain/training';
+import { itemOf } from '../../domain/training';
+import { usePack, PackLoading } from '../training/usePack';
 
 type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
 
@@ -27,6 +28,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   const [session, setSession] = useState<StudySession | null | undefined>();
   const [q, setQ] = useState<Question | null | undefined>(undefined); // undefined = loading, null = missing
   const [phase, setPhase] = useState<Phase>('answer');
+  const figLoad = usePack(q?.figure?.packId);
   const [response, setResponse] = useState('');
   const [hint, setHint] = useState(false);
   const [where, setWhere] = useState('');
@@ -100,13 +102,14 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
 
   const isFlash = session.activity === 'flashcards' || !QUIZ_MODES.has(q.mode);
   // Training Ground picture, if the question has one.
-  const figPack = q.figure ? packById(q.figure.packId) : undefined;
-  const figTpl = figPack?.templates.find((t) => t.id === q.figure!.templateId);
+  const figPack = figLoad.pack ?? undefined;
+  const figTpl = figPack?.templates.find((t: { id: string }) => t.id === q.figure!.templateId);
   const figKind = figTpl?.kind;
   const label = (key: string) => (figPack ? itemOf(figPack, key)?.label ?? key : key);
   const answerText = q.mode === 'locate' ? label(q.answer) : q.answer;
   const answered = phase === 'revealed' || phase === 'feedback';
   const figure = (() => {
+    if (q.figure && !figPack) return <PackLoading id={q.figure.packId} failed={figLoad.pack === null} onRetry={figLoad.retry} />;
     if (!figPack || !q.figure) return null;
     const marks: Record<string, Mark> = {};
     if (answered && q.mode === 'locate') {

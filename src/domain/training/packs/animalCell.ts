@@ -1,17 +1,9 @@
-import type { TrainingPack } from '../types';
+import type { PackBody } from '../types';
 
 const ring = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${rx * 2},0 a${rx},${ry} 0 1,0 ${-rx * 2},0`;
 const dots = (pts: [number, number][], r = 3.5, fill = '#7a2e4f') => pts.map(([cx, cy]) => ({ shape: { kind: 'ellipse' as const, cx, cy, rx: r, ry: r }, fill }));
 
-export const animalCell: TrainingPack = {
-  id: 'animal-cell',
-  title: 'Animal cell',
-  subject: 'Science',
-  courses: ['Grade 7 Science', 'Biology'],
-  blurb: 'Point to each organelle and name it: nucleus, mitochondria, ER, Golgi and more.',
-  keyNote: 'organelle keys: nucleus, nucleolus, cell-membrane, cytoplasm, mitochondrion, rough-er, smooth-er, golgi, ribosomes, lysosome, vacuole, centrioles',
-  keywords: ['organelle', 'animal cell', 'cell membrane', 'mitochondria', 'mitochondrion', 'nucleus', 'golgi', 'endoplasmic reticulum', 'ribosome', 'lysosome', 'cytoplasm', 'vacuole'],
-  noun: 'organelle',
+const body: PackBody = {
   figure: { viewBox: [0, 0, 640, 440] },
   items: [
     { key: 'cytoplasm', label: 'Cytoplasm', blurb: 'The jelly-like fluid that fills the cell and holds the organelles.',
@@ -52,9 +44,11 @@ export const animalCell: TrainingPack = {
   templates: [
     { id: 'locate', title: 'Find the part', kind: 'locate', prompt: 'Click the {label}.', default: true },
     { id: 'name', title: 'Name the part', kind: 'name', prompt: 'What is the highlighted part of the cell called?', highlight: true, default: true },
-    { id: 'job', title: 'What it does', kind: 'fact', fact: 'job', prompt: 'Which part of the cell is this? {facts.job}' },
+    { id: 'job', title: 'What it does', kind: 'name', prompt: 'Which part of the cell is this? {facts.job}' },
   ],
 };
 
 // "What it does" asks from the blurb.
-for (const it of animalCell.items) it.facts = { ...it.facts, job: it.blurb ?? '' };
+for (const it of body.items) it.facts = { ...it.facts, job: it.blurb ?? '' };
+
+export default body;

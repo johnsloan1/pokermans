@@ -44,8 +44,8 @@ describe('base catalog', () => {
   });
   it('resolves every card art asset through the manifest', () => {
     for (const c of catalog.cards.values()) expect(catalog.assets.get(c.artAssetId!), c.cardId).toBeTruthy();
-    // 136 supplied rows + 8 host portraits, 6 environment backgrounds, 12 UI icons, 13 type icons, 6 rarity icons three holo textures and the app icon added in ASSET_MANIFEST.supplement.csv + 17 host sprites + 21 Bad Matchups card art slots and 2 pack wrappers (planned) + Second Thoughts: 90 creature sheets, 51 card art slots and 1 pack wrapper
-    expect(catalog.assets.size).toBe(374);
+    // 136 supplied rows + 8 host portraits, 6 environment backgrounds, 12 UI icons, 13 type icons, 6 rarity icons three holo textures and the app icon added in ASSET_MANIFEST.supplement.csv + 17 host sprites + 21 Bad Matchups card art slots and 2 pack wrappers (planned) + Second Thoughts: 90 creature sheets, 51 card art slots and 1 pack wrapper + Training Ground loading picture and nav icon (planned)
+    expect(catalog.assets.size).toBe(376);
     for (const id of ['ENV-EXPEDITION_OUTDOOR', 'ENV-LEAGUE_ARENA', 'ENV-TUTORING_ROOM', 'PM-C0001-SPRITE-HAPPY', 'PM-C0001-SPRITE-CONFUSED',
       'HUMAN-MAYO-PORTRAIT', 'HUMAN-MUSTARD-PORTRAIT', 'HUMAN-PEPPER-PORTRAIT', 'FM-PACK-001', 'FM-PACK-021', 'UI-TYPE-AIR']) {
       expect(isArtApproved(catalog.assets.get(id)?.status), id).toBe(true);

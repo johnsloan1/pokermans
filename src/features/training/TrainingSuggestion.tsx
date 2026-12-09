@@ -13,9 +13,9 @@ export function TrainingSuggestion({ text, unitId }: { text: string; unitId: str
       <strong>Picture practice for this guide</strong>
       <span className="small">This material looks like it covers things best learned on a picture. Practice them in the Training Ground, or add them to this unit:</span>
       <div className="row gap">
-        {hits.map(({ pack, keys }) => (
+        {hits.map(({ pack }) => (
           <a key={pack.id} className="btn" href={href(`training/${pack.id}?tab=add&unit=${unitId}`)}>
-            ◎ {pack.title}{keys.length ? <span className="small muted"> · mentions {keys.length} {pack.noun}{keys.length === 1 ? '' : 's'}</span> : null}
+            {pack.icon} {pack.title}
           </a>
         ))}
       </div>

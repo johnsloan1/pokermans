@@ -1,18 +1,34 @@
-import { describe, expect, it } from 'vitest';
-import { TRAINING_PACKS, packById, itemOf, packQuestions, gradePackAnswer, detectPacks } from '../src/domain/training';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { PACKS, loadPack, itemOf, packQuestions, gradePackAnswer, detectPacks, type TrainingPack } from '../src/domain/training';
+import { trainingSessionGrants, tierAmount } from '../src/domain/economy/rewards';
 import { studySet } from '../src/domain/training/study';
 import { grade, validateQuestion } from '../src/domain/study/grading';
 
-const pt = packById('periodic-table')!;
-const states = packById('us-states')!;
-const cell = packById('animal-cell')!;
+let ALL: TrainingPack[] = [];
+let pt: TrainingPack, states: TrainingPack, cell: TrainingPack;
+beforeAll(async () => {
+  ALL = await Promise.all(PACKS.map((p) => loadPack(p.id)));
+  [pt, states, cell] = ['periodic-table', 'us-states', 'animal-cell'].map((id) => ALL.find((p) => p.id === id)!);
+});
 
 describe('Training Ground packs', () => {
   it('every pack has unique item keys, and every template makes questions', () => {
-    for (const p of TRAINING_PACKS) {
+    for (const p of ALL) {
       expect(new Set(p.items.map((i) => i.key)).size).toBe(p.items.length);
-      for (const t of p.templates) expect(packQuestions(p, [t.id]).length, `${p.id}/${t.id}`).toBeGreaterThan(0);
+      for (const t of p.templates.filter((x) => x.kind !== 'order')) expect(packQuestions(p, [t.id]).length, `${p.id}/${t.id}`).toBeGreaterThan(0);
+      expect(p.items.length, p.id).toBeGreaterThan(3);
       for (const s of p.subsets ?? []) for (const k of s.keys) expect(itemOf(p, k), `${p.id} subset ${s.id} key ${k}`).toBeTruthy();
+    }
+  });
+
+  it('no question names its own answer', () => {
+    // Multiple-choice prompts may list the options; otherwise the answer must not appear as a word.
+    for (const p of ALL) for (const t of p.templates.filter((x) => (x.kind === 'name' || x.kind === 'fact') && !x.choices)) {
+      for (const q of packQuestions(p, [t.id])) {
+        if (q.answer.length < 4 || q.id === 'tg-us-states-state-of-capital-OK') continue; // Oklahoma City can't help it
+        const re = new RegExp(`\\b${q.answer.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+        expect(re.test(q.prompt.toLowerCase()), `${p.id}/${t.id}: ${q.prompt}`).toBe(false);
+      }
     }
   });
 
@@ -67,12 +83,12 @@ describe('Training Ground packs', () => {
   });
 
   it('turns pack questions into valid study questions that grade correctly', () => {
-    for (const p of TRAINING_PACKS) {
+    for (const p of ALL) {
       const { questions, concepts } = studySet(p, p.templates.map((t) => t.id), undefined, 'unit-x', '2026-12-08T00:00:00Z');
-      expect(concepts.length).toBe(p.templates.length);
+      expect(concepts.length, p.id).toBe(p.templates.filter((t) => t.kind !== 'order').length);
       for (const q of questions) {
         expect(validateQuestion(q), q.id).toEqual([]);
-        const right = q.mode === 'mcq' ? q.answer : q.answerRule ? String(q.answerRule.value) : q.answer;
+        const right = q.mode === 'mcq' ? q.answer : q.answerRule?.kind === 'numeric' ? String(q.answerRule.value) : q.answer;
         expect(grade(q, right), q.id).toBe('correct');
       }
     }
@@ -87,5 +103,49 @@ describe('Training Ground packs', () => {
     expect(detectPacks('Elements on the periodic table: sodium, chlorine, the halogens and noble gas group.')[0]?.pack.id).toBe('periodic-table');
     expect(detectPacks('Memorize each state capital: Austin, Texas and Sacramento, California.')[0]?.pack.id).toBe('us-states');
     expect(detectPacks('The Treaty of Paris ended the war in 1783.')).toEqual([]);
+  });
+});
+
+describe('Training Ground rewards', () => {
+  const st = { distinctValid: 10, finished: true, allRight: false, questions: 10 };
+  it('pays a big first completion, smaller ones after, and the last amount repeats', () => {
+    const amt = (n: number) => trainingSessionGrants('p', 's', st, { completions: n, perfect: false })[0].delta;
+    expect([0, 1, 2, 3, 4, 9].map(amt)).toEqual([25, 15, 10, 5, 5, 5]);
+    expect(tierAmount([10, 5, 2], 7)).toBe(2);
+  });
+  it('pays the perfect bonus once, only for a full set all right', () => {
+    const g = (o: Partial<typeof st>, perfect = false) => trainingSessionGrants('p', 's', { ...st, ...o }, { completions: 0, perfect }).map((x) => x.key);
+    expect(g({ allRight: true })).toEqual(['tg-done:p:0', 'tg-perfect:p']);
+    expect(g({ allRight: true }, true)).toEqual(['tg-done:p:0']);
+    expect(g({ allRight: true, questions: 5, distinctValid: 5 })).toEqual(['tg-done:p:0']);
+    expect(g({ finished: false })).toEqual([]);
+    expect(g({ distinctValid: 3 })).toEqual([]);
+  });
+});
+
+describe('math answers', () => {
+  it('compares by value, keeps the minus sign and accepts fractions and pairs', async () => {
+    const { mathEqual } = await import('../src/domain/study/grading');
+    expect(mathEqual(['-2'], '2')).toBe(false);
+    expect(mathEqual(['-2'], '−2')).toBe(true);
+    expect(mathEqual(['0.75'], '3/4')).toBe(true);
+    expect(mathEqual(['-1/2'], '-0.5')).toBe(true);
+    expect(mathEqual(['2.25'], '2 1/4')).toBe(true);
+    expect(mathEqual(['(3, -2)'], '3,-2')).toBe(true);
+    expect(mathEqual(['(3, -2)'], '(-2, 3)')).toBe(false);
+    expect(mathEqual(['undefined', 'no slope'], 'No slope')).toBe(true);
+    expect(mathEqual(['2'], 'm = 2')).toBe(true);
+    expect(mathEqual(['2'], '')).toBe(false);
+  });
+  it('math pack questions grade their own answers through study grading', async () => {
+    const { grade } = await import('../src/domain/study/grading');
+    const { studySet } = await import('../src/domain/training/study');
+    for (const id of ['coordinate-plane', 'number-line', 'slope']) {
+      const p = ALL.find((x) => x.id === id)!;
+      const { questions } = studySet(p, p.templates.map((t) => t.id), undefined, 'u', 't');
+      for (const q of questions.filter((x) => x.answerRule?.kind === 'math')) expect(grade(q, q.answer), q.id).toBe('correct');
+      const neg = questions.find((q) => q.answerRule?.kind === 'math' && q.answer.startsWith('-'))!;
+      expect(grade(neg, neg.answer.slice(1)), neg.id).toBe('incorrect');
+    }
   });
 });

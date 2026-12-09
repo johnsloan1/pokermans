@@ -14,6 +14,7 @@ export function toStudyQuestion(pq: PackQuestion, unitId: string, conceptId: str
   };
   if (pq.kind === 'locate') return { ...base, mode: 'locate', answer: pq.answer };
   if (pq.choices) return { ...base, mode: 'mcq', answer: pq.answer, choices: pq.choices };
+  if (pq.math) return { ...base, mode: 'short', answer: pq.answer, accepted: pq.accepted.length ? pq.accepted : undefined, answerRule: { kind: 'math' } };
   if (pq.tolerance !== undefined && Number.isFinite(Number(pq.answer))) {
     return { ...base, mode: 'short', answer: pq.answer, answerRule: { kind: 'numeric', value: Number(pq.answer), tolerance: pq.tolerance } };
   }

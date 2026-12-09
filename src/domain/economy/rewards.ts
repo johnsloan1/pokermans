@@ -10,7 +10,7 @@ export interface LedgerEntry {
   /** Unique idempotency key: the same key can never be recorded twice. */
   key: string;
   delta: number;
-  reason: 'flashcard_review' | 'quiz_attempt' | 'independent_correct' | 'recovery_bonus' | 'session_complete' | 'pack_redeem' | 'card_purchase' | 'duplicate_exchange' | 'grade_correction' | 'admin_gift';
+  reason: 'flashcard_review' | 'quiz_attempt' | 'independent_correct' | 'recovery_bonus' | 'session_complete' | 'pack_redeem' | 'card_purchase' | 'duplicate_exchange' | 'grade_correction' | 'admin_gift' | 'training_puzzle' | 'training_complete';
   label: string;
   rulesVersion: string;
   attemptId?: string;
@@ -105,6 +105,24 @@ export function sessionBonus(sessionId: string, st: SessionStats, cfg: RewardsCo
   if (st.distinctFresh < cfg.session.minFreshAttempts) return null;
   if (flashcardDay) return { key: `session-flashcards:${flashcardDay}`, delta: cfg.events.sessionComplete, reason: 'session_complete', label: 'Flashcard session completed (once a day)', rulesVersion: cfg.rulesVersion, sessionId };
   return { key: `session:${sessionId}`, delta: cfg.events.sessionComplete, reason: 'session_complete', label: 'Session completed', rulesVersion: cfg.rulesVersion, sessionId };
+}
+
+/** Completion amount for the nth (0-based) time; the last amount repeats. */
+export const tierAmount = (tiers: number[], n: number) => tiers[Math.min(n, tiers.length - 1)] ?? 0;
+
+/**
+ * Training Ground bonuses when a pack's practice set is finished: a completion
+ * bonus that starts big and gets smaller each time, and a one-time bonus for the
+ * first set of perfectMinQuestions+ answered all right on the first try.
+ */
+export function trainingSessionGrants(packId: string, sessionId: string, st: { distinctValid: number; finished: boolean; allRight: boolean; questions: number }, prior: { completions: number; perfect: boolean }, cfg: RewardsConfig = rewardsConfig): Grant[] {
+  const tg = cfg.trainingGround;
+  const rv = cfg.rulesVersion;
+  if (!st.finished || st.distinctValid < cfg.session.minDistinctAttempts) return [];
+  const n = prior.completions;
+  const g: Grant[] = [{ key: `tg-done:${packId}:${n}`, delta: tierAmount(tg.completion, n), reason: 'training_complete', label: n === 0 ? 'Training Ground: first time through!' : 'Training Ground practice finished', rulesVersion: rv, sessionId, ref: packId }];
+  if (st.allRight && st.questions >= tg.perfectMinQuestions && !prior.perfect) g.push({ key: `tg-perfect:${packId}`, delta: tg.perfect, reason: 'training_complete', label: 'Training Ground: first perfect set (100%)!', rulesVersion: rv, sessionId, ref: packId });
+  return g;
 }
 
 export function balanceOf(entries: Pick<LedgerEntry, 'delta'>[]): { balance: number; totalEarned: number; totalSpent: number } {

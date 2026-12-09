@@ -17,6 +17,9 @@ export interface NumericRule {
   unit?: string;
 }
 
+/** Math answers: numbers, fractions, mixed numbers and coordinate pairs are compared by value (−2 is not 2; 3/4 is 0.75). */
+export interface MathRule { kind: 'math' }
+
 export interface Question {
   id: string;
   unitId: string;
@@ -25,7 +28,7 @@ export interface Question {
   prompt: string;
   answer: string;
   accepted?: string[];
-  answerRule?: NumericRule;
+  answerRule?: NumericRule | MathRule;
   choices?: string[];
   /** A Training Ground picture shown with the question. */
   figure?: QuestionFigure;
@@ -136,4 +139,6 @@ export interface StudySession {
   endedAt?: string;
   /** The quick 5-card round every upload starts with (its results offer more cards from the same unit). */
   firstRound?: boolean;
+  /** A Training Ground practice set for this pack (earns its completion bonuses). */
+  trainingPackId?: string;
 }

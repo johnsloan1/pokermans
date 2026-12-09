@@ -398,3 +398,11 @@ mark { background: #ffe58a; }
 .tg-facts dd { margin: 0; }
 .tg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .tg-chips label { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.05); }
+.tg-loading { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 32px 16px; }
+.tg-loading-img { width: 160px; height: 160px; object-fit: contain; animation: tg-bob 1.4s ease-in-out infinite; }
+.tg-loading-ball { width: 72px; height: 72px; font-size: 56px; line-height: 72px; display: inline-block; animation: tg-spin 1.6s linear infinite; }
+@keyframes tg-bob { 50% { transform: translateY(-10px) rotate(-3deg); } }
+@keyframes tg-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tg-loading-img, .tg-loading-ball { animation: none; } }
+.tg-group h2 { margin: 18px 0 8px; }
+.tg-pack .tg-icon { font-size: 34px; line-height: 1; }

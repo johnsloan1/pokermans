@@ -1,4 +1,4 @@
-import type { Decoration, FigureText, PackItem, Shape, TrainingPack } from '../types';
+import type { PackBody, Decoration, FigureText, PackItem, Shape } from '../types';
 import { US_STATE_SHAPES } from './usStatesShapes';
 
 type Region = 'Northeast' | 'Midwest' | 'South' | 'West';
@@ -23,7 +23,7 @@ const STATES: [string, string, string, Region][] = [
 ];
 
 const CAPITAL_ALIASES: Record<string, string[]> = { MN: ['St. Paul', 'St Paul'] };
-const REGION_FILL: Record<Region, string> = { Northeast: '#cfe3ff', Midwest: '#fdf1b8', South: '#ffd6c9', West: '#d4f2d2' };
+const REGION_FILL: Record<Region, string> = { Northeast: '#e3d0f5', Midwest: '#fdf1b8', South: '#ffd6c9', West: '#d4f2d2' };
 
 /**
  * States too small to click or label on the map get a labelled box out in the
@@ -60,15 +60,7 @@ const KEY = (['West', 'Midwest', 'South', 'Northeast'] as Region[]).map((r, i) =
 
 const byRegion = (r: Region) => STATES.filter((s) => s[3] === r).map((s) => s[0]);
 
-export const usStates: TrainingPack = {
-  id: 'us-states',
-  title: 'US states & capitals',
-  subject: 'Social Studies',
-  courses: ['Grade 8 US History', 'Grade 6–7 Geography', 'US Government'],
-  blurb: 'A map of the 50 states. Find each state, name it, and learn its capital.',
-  keyNote: 'two-letter postal codes (TX, CA, NY …)',
-  keywords: ['state capital', 'capitals', 'fifty states', '50 states', 'united states map', 'us map', 'regions of the united states'],
-  noun: 'state',
+const body: PackBody = {
   figure: {
     viewBox: [-62, 10, 1052, 600],
     background: KEY.map(({ r, x, y }) => ({ shape: { kind: 'rect' as const, x, y, w: 16, h: 16, rx: 3 }, fill: REGION_FILL[r], stroke: '#6d6480' })),
@@ -91,3 +83,5 @@ export const usStates: TrainingPack = {
     { id: 'northeast', title: 'Northeast', keys: byRegion('Northeast') },
   ],
 };
+
+export default body;

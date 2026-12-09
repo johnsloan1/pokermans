@@ -5,46 +5,66 @@ import { Back } from '../../components/ui';
 import { loadStudy } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { nowIso } from '../../adapters/storage/db';
-import { TRAINING_PACKS, packById, itemOf, packQuestions, gradePackAnswer, type PackQuestion, type TrainingPack } from '../../domain/training';
+import { PACKS, packInfo, itemOf, packQuestions, type TrainingPack } from '../../domain/training';
+import { usePack, PackLoading } from './usePack';
 import { studySet } from '../../domain/training/study';
-import { PackFigure, type Mark } from './PackFigure';
+import { rewardsConfig } from '../../domain/economy/rewards';
+import { PackFigure } from './PackFigure';
 
 export function TrainingGround({ route }: { route: Route }) {
-  const pack = route.path[1] ? packById(route.path[1]) : undefined;
-  if (route.path[1] && !pack) return <div><Back to="training" label="Training Ground" /><p>That pack wasn't found.</p></div>;
-  if (pack) return <PackPage pack={pack} tab={route.query.get('tab') ?? 'explore'} unitId={route.query.get('unit')} />;
+  const id = route.path[1];
+  if (id && !packInfo(id)) return <div><Back to="training" label="Training Ground" /><p>That pack wasn't found.</p></div>;
+  if (id) return <PackPage id={id} tab={route.query.get('tab') ?? 'explore'} unitId={route.query.get('unit')} />;
+  const subjects = [...new Set(PACKS.map((p) => p.subject))];
   return (
     <div>
       <h1>Training Ground</h1>
-      <p className="muted">Things you learn by where they are: maps, diagrams and tables. Explore a picture, practice on it, then add it to one of your units so it joins your study sessions.</p>
-      <div className="tg-packs">
-        {TRAINING_PACKS.map((p) => (
-          <a key={p.id} className="panel tg-pack" href={href(`training/${p.id}`)}>
-            <PackFigure pack={p} title={`${p.title} preview`} zoomable={false} />
-            <strong>{p.title}</strong>
-            <span className="small muted">{p.subject} · {p.courses.join(', ')}</span>
-            <span className="small">{p.blurb}</span>
-          </a>
-        ))}
-      </div>
-      <p className="small muted" style={{ marginTop: 16 }}>More packs are on the way. When you import a study guide that covers one of these, PokerMans suggests it.</p>
+      <p className="muted">Things you learn by where they are: maps, diagrams, tables and timelines. Explore a picture, practice on it for RP, then add it to one of your units so it joins your study sessions.</p>
+      {subjects.map((subj) => {
+        const packs = PACKS.filter((p) => p.subject === subj);
+        const topics = [...new Set(packs.map((p) => p.topic))];
+        return (
+          <section key={subj} className="tg-group">
+            <h2>{subj}</h2>
+            {topics.map((topic) => (
+              <div key={topic} className="stack" style={{ marginBottom: 14 }}>
+                <h3 className="small muted" style={{ margin: 0, textTransform: 'uppercase', letterSpacing: '.04em' }}>{topic}</h3>
+                <div className="tg-packs">
+                  {packs.filter((p) => p.topic === topic).map((p) => (
+                    <a key={p.id} className="panel tg-pack" href={href(`training/${p.id}`)}>
+                      <span className="tg-icon" aria-hidden="true">{p.icon}</span>
+                      <strong>{p.title}</strong>
+                      <span className="small">{p.blurb}</span>
+                      <span className="small muted">{p.courses.join(' · ')}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        );
+      })}
+      <p className="small muted" style={{ marginTop: 16 }}>Each pack downloads the first time you open it. When you import a study guide that covers one of these, PokerMans suggests it.</p>
     </div>
   );
 }
 
 const TABS: [string, string][] = [['explore', 'Explore'], ['practice', 'Practice'], ['add', 'Add to my study']];
 
-function PackPage({ pack, tab, unitId }: { pack: TrainingPack; tab: string; unitId: string | null }) {
-  const go = (t: string) => navigate(`training/${pack.id}?tab=${t}${unitId ? `&unit=${unitId}` : ''}`);
+function PackPage({ id, tab, unitId }: { id: string; tab: string; unitId: string | null }) {
+  const { pack, retry } = usePack(id);
+  const info = packInfo(id)!;
+  const go = (t: string) => navigate(`training/${id}?tab=${t}${unitId ? `&unit=${unitId}` : ''}`);
   return (
     <div>
       <Back to="training" label="Training Ground" />
-      <h1>{pack.title}</h1>
-      <p className="muted">{pack.blurb}</p>
+      <h1>{info.title}</h1>
+      <p className="muted">{info.blurb}</p>
       <div className="row gap" role="tablist" style={{ marginBottom: 12 }}>
-        {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={`btn ${tab === id ? 'primary' : ''}`} onClick={() => go(id)}>{label}</button>)}
+        {TABS.map(([t, label]) => <button key={t} role="tab" aria-selected={tab === t} className={`btn ${tab === t ? 'primary' : ''}`} onClick={() => go(t)}>{label}</button>)}
       </div>
-      {tab === 'practice' ? <Practice pack={pack} /> : tab === 'add' ? <AddToStudy pack={pack} presetUnit={unitId} /> : <Explore pack={pack} />}
+      {!pack ? <PackLoading id={id} failed={pack === null} onRetry={retry} />
+        : tab === 'practice' ? <Practice pack={pack} /> : tab === 'add' ? <AddToStudy pack={pack} presetUnit={unitId} /> : <Explore pack={pack} />}
     </div>
   );
 }
@@ -55,6 +75,8 @@ function Explore({ pack }: { pack: TrainingPack }) {
   const factName: Record<string, string> = {
     symbol: 'Symbol', number: 'Atomic number', mass: 'Atomic mass (amu)', massNumber: 'Mass number (most stable)', state: 'State at room temperature', kind: 'Type',
     family: 'Family', group: 'Group', period: 'Period', valence: 'Valence electrons', capital: 'Capital', code: 'Postal code', region: 'Region', job: 'What it does',
+    event: 'What happened', year: 'Year', culture: 'Culture group', border: 'Border', city: 'City on it', span: 'When', start: 'Began', date: 'Date',
+    ...pack.factNames,
   };
   return (
     <div className="stack">
@@ -65,9 +87,9 @@ function Explore({ pack }: { pack: TrainingPack }) {
           <h2 style={{ marginTop: 0 }}>{item.label}</h2>
           {item.aliases?.length ? <p className="small muted">Also called: {item.aliases.join(', ')}</p> : null}
           <dl className="tg-facts">
-            {Object.entries(item.facts ?? {}).filter(([k]) => factName[k] && !(k === 'job')).map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt>{factName[k]}</dt><dd>{v}</dd></div>)}
+            {Object.entries(item.facts ?? {}).filter(([k]) => factName[k] && k !== 'job' && k !== 'desc').map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt>{factName[k]}</dt><dd>{v}</dd></div>)}
           </dl>
-          {item.facts?.job && <p>{item.facts.job}</p>}
+          {(item.facts?.job ?? item.facts?.desc ?? item.blurb) && <p>{item.facts?.job ?? item.facts?.desc ?? item.blurb}</p>}
         </div>
       )}
     </div>
@@ -91,7 +113,7 @@ function usePicker(pack: TrainingPack) {
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>What to practice</legend>
         <div className="tg-chips">
-          {pack.templates.map((t) => (
+          {pack.templates.filter((t) => t.kind !== 'order').map((t) => (
             <label key={t.id}><input type="checkbox" checked={templates.includes(t.id)} onChange={(e) => setTemplates((cur) => (e.target.checked ? [...cur, t.id] : cur.filter((x) => x !== t.id)))} /> {t.title}</label>
           ))}
         </div>
@@ -108,12 +130,25 @@ function shuffle<T>(a: T[]): T[] {
 }
 
 function Practice({ pack }: { pack: TrainingPack }) {
+  const { db, refresh } = useApp();
   const { templates, keys, ui } = usePicker(pack);
   const pool = useMemo(() => packQuestions(pack, templates, keys), [pack, templates, keys]);
   const [length, setLength] = useState(10);
   const [withChoices, setWithChoices] = useState(false);
-  const [run, setRun] = useState<PackQuestion[] | null>(null);
-  if (run) return <PracticeRun pack={pack} questions={run} pool={pool} withChoices={withChoices} onDone={() => setRun(null)} />;
+  const [busy, setBusy] = useState(false);
+  async function start() {
+    setBusy(true);
+    try {
+      const unit = await repo.ensureTrainingUnit(db, pack);
+      const set = studySet(pack, templates, keys, unit.id, nowIso());
+      await repo.addTrainingSet(db, set);
+      const ids = shuffle(set.questions.map((q) => q.id)).slice(0, length);
+      const activity = withChoices ? 'quiz' : 'test';
+      const s = await repo.createSession(db, { activity, selection: { kind: 'custom', questionIds: ids }, length: ids.length, feedback: 'immediate', questionIds: ids, trainingPackId: pack.id });
+      refresh();
+      navigate(`session/${s.id}`);
+    } finally { setBusy(false); }
+  }
   return (
     <div className="stack">
       {ui}
@@ -122,68 +157,69 @@ function Practice({ pack }: { pack: TrainingPack }) {
           <select id="tg-len" value={length} onChange={(e) => setLength(Number(e.target.value))}>{[5, 10, 20, 50].map((n) => <option key={n} value={n}>{n}</option>)}<option value={9999}>All ({pool.length})</option></select>
         </div>
         <label className="row gap" style={{ fontWeight: 500 }}><input type="checkbox" checked={withChoices} onChange={(e) => setWithChoices(e.target.checked)} /> Give me choices instead of typing</label>
-        <button className="btn primary" disabled={!pool.length} onClick={() => setRun(shuffle(pool).slice(0, length))}>Start</button>
+        <button className="btn primary" disabled={!pool.length || busy} onClick={start}>Start</button>
       </div>
-      <p className="small muted">Practice here is just for you: no score is saved. To earn RP and get spaced review, add the pack to a unit and study it from Study.</p>
+      {pack.templates.some((t) => t.kind === 'order') && <OrderPuzzle pack={pack} />}
+      <TrainingRewards />
+      <p className="small muted">Every answer earns RP, just like Study. The questions you practice are saved in a “{pack.title} (Training Ground)” unit, so they come back for review later and show up in Study too.</p>
     </div>
   );
 }
 
-function PracticeRun({ pack, questions, pool, withChoices, onDone }: { pack: TrainingPack; questions: PackQuestion[]; pool: PackQuestion[]; withChoices: boolean; onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [response, setResponse] = useState('');
-  const [checked, setChecked] = useState<null | boolean>(null);
-  const [right, setRight] = useState(0);
-  const q = questions[i];
-  const choices = useMemo(() => {
-    if (!q || q.kind === 'locate') return null;
-    if (q.choices) return q.choices;
-    if (!withChoices) return null;
-    const others = shuffle([...new Set(pool.filter((p) => p.figure.templateId === q.figure.templateId && p.answer !== q.answer).map((p) => p.answer))]).slice(0, 3);
-    return shuffle([q.answer, ...others]);
-  }, [q, pool, withChoices]);
-  if (!q) {
-    return (
-      <div className="panel stack">
-        <h2 style={{ marginTop: 0 }}>{right} of {questions.length} right</h2>
-        <div className="row gap"><button className="btn primary" onClick={onDone}>Practice again</button></div>
-      </div>
-    );
-  }
-  const check = (r: string) => { const ok = gradePackAnswer(q, r); setResponse(r); setChecked(ok); if (ok) setRight((n) => n + 1); };
-  const next = () => { setI((n) => n + 1); setResponse(''); setChecked(null); };
-  const marks: Record<string, Mark> = {};
-  if (q.kind === 'locate' && checked !== null) { if (!checked) { marks[response] = 'wrong'; marks[q.answer] = 'answer'; } else marks[q.answer] = 'right'; }
-  const showItem = q.figure.highlight || (checked !== null && q.kind !== 'locate');
+function TrainingRewards() {
+  const tg = rewardsConfig.trainingGround;
   return (
-    <div className="stack">
-      <p className="small muted">Question {i + 1} of {questions.length} · {right} right</p>
-      <h2 style={{ margin: 0 }}>{q.prompt}</h2>
-      <PackFigure
-        key={q.id}
-        pack={pack}
-        highlight={showItem && q.kind !== 'locate' ? q.figure.itemKey : null}
-        showLabels={q.kind === 'fact' || checked !== null}
-        onPick={q.kind === 'locate' && checked === null ? check : undefined}
-        marks={marks}
-      />
-      {q.kind !== 'locate' && checked === null && (
-        choices
-          ? <div className="mcq">{choices.map((c) => <button key={c} className="btn" onClick={() => check(c)}>{c}</button>)}</div>
-          : <form className="row gap" onSubmit={(e) => { e.preventDefault(); if (response.trim()) check(response); }}>
-              <input aria-label="Your answer" autoComplete="off" autoFocus value={response} onChange={(e) => setResponse(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
-              <button className="btn primary" disabled={!response.trim()}>Check</button>
-              <button type="button" className="btn" onClick={() => check('')}>I don't know</button>
-            </form>
-      )}
-      {checked !== null && (
-        <div className={`answer-box ${checked ? 'good' : 'bad'}`} aria-live="polite">
-          <strong>{checked ? 'Right!' : 'Not quite.'}</strong>{' '}
-          {q.kind === 'locate' ? (checked ? '' : `That was ${itemOf(pack, response)?.label ?? 'something else'}. The answer is outlined.`) : `Answer: ${q.answer}`}
-          <br /><span className="small">{q.rationale}</span>
-          <div className="row gap" style={{ marginTop: 8 }}><button className="btn primary" autoFocus onClick={next}>Next</button></div>
+    <p className="small notice" style={{ margin: 0 }}>
+      🏅 Finish a set: <strong>+{tg.completion[0]} RP</strong> the first time, then +{tg.completion.slice(1).join(', +')} RP after that.
+      Get a set of {tg.perfectMinQuestions} or more all right on the first try for a one-time <strong>+{tg.perfect} RP</strong>.
+    </p>
+  );
+}
+
+/** Timelines: tap the items in order. Earns RP like a question (a few puzzles a day per pack). */
+function OrderPuzzle({ pack }: { pack: TrainingPack }) {
+  const { db, refresh, toast, settings } = useApp();
+  const t = pack.templates.find((x) => x.kind === 'order')!;
+  // The right order is the template's key list if it has one, otherwise the pack's own order.
+  const pool = t.keys ? t.keys.map((k) => itemOf(pack, k)!).filter(Boolean) : pack.items;
+  const deal = () => shuffle(shuffle(pool).slice(0, Math.min(5, pool.length)));
+  const [cards, setCards] = useState(deal);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [done, setDone] = useState<null | boolean>(null);
+  const rank = (k: string) => pool.findIndex((i) => i.key === k);
+  const right = [...cards].sort((a, b) => rank(a.key) - rank(b.key)).map((c) => c.key);
+  async function check(order: string[]) {
+    const ok = order.every((k, i) => k === right[i]);
+    setDone(ok);
+    const g = await repo.grantTrainingPuzzle(db, pack.id, ok);
+    refresh();
+    if (g.length && !settings.hideRewards) toast(`+${g.reduce((n, e) => n + e.delta, 0)} RP: ${g.map((e) => e.label).join(' · ')}`);
+  }
+  function tap(k: string) {
+    if (done !== null || picked.includes(k)) return;
+    const next = [...picked, k];
+    setPicked(next);
+    if (next.length === cards.length) void check(next);
+  }
+  return (
+    <div className="panel stack">
+      <h2 style={{ margin: 0 }}>🧩 {t.title}</h2>
+      <p style={{ margin: 0 }}>{t.prompt} Tap them one at a time.</p>
+      <div className="row gap">
+        {cards.map((c) => {
+          const n = picked.indexOf(c.key);
+          const wrong = done === false && n >= 0 && right[n] !== c.key;
+          return <button key={c.key} className={`btn ${n >= 0 ? 'primary' : ''}`} style={wrong ? { outline: '3px solid #d32f2f' } : undefined} onClick={() => tap(c.key)} disabled={done !== null}>{n >= 0 ? `${n + 1}. ` : ''}{c.label}</button>;
+        })}
+      </div>
+      {done === null && picked.length > 0 && <div><button className="btn ghost small" onClick={() => setPicked([])}>Start over</button></div>}
+      {done !== null && (
+        <div className={`answer-box ${done ? 'good' : 'bad'}`} aria-live="polite">
+          <strong>{done ? 'All in order!' : 'Not quite.'}</strong> The right order: {right.map((k) => itemOf(pack, k)!.label).join(' → ')}.
+          <div className="row gap" style={{ marginTop: 8 }}><button className="btn primary" onClick={() => { setCards(deal()); setPicked([]); setDone(null); }}>Another one</button></div>
         </div>
       )}
+      {done !== null && <PackFigure pack={pack} marks={Object.fromEntries(cards.map((c) => [c.key, 'answer' as const]))} />}
     </div>
   );
 }

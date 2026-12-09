@@ -41,6 +41,34 @@ export function gradeNumeric(rule: { value: number; tolerance: number; unit?: st
   return Math.abs(n - rule.value) <= rule.tolerance ? 'correct' : 'incorrect';
 }
 
+/** One number from a typed answer: 3, -2.5, .75, 3/4, -1/2 or 2 1/4. */
+function mathNumber(s: string): number | null {
+  const t = s.trim();
+  let m = t.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (m) return (m[1] ? -1 : 1) * (Number(m[2]) + Number(m[3]) / Number(m[4]));
+  m = t.match(/^(-?\d*\.?\d+)\s*\/\s*(-?\d*\.?\d+)$/);
+  if (m) return Number(m[2]) === 0 ? null : Number(m[1]) / Number(m[2]);
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
+  return Number(t);
+}
+/** A typed math answer as a list of values ("(3, -2)" → [3, -2]), or null if it isn't one. */
+export function mathValues(s: string): number[] | null {
+  const t = s.normalize('NFKC').replace(/[−–—]/g, '-').replace(/[()[\]{}]/g, '').replace(/^\s*[a-z]\s*=\s*/i, '').trim();
+  if (!t) return null;
+  const out = t.split(/\s*[,;]\s*/).map(mathNumber);
+  return out.every((n) => n !== null) ? (out as number[]) : null;
+}
+/** Math grading: equal values count (3/4 = 0.75, "(3,-2)" = "3, -2"); words like "undefined" are compared as text. */
+export function mathEqual(expected: string[], response: string): boolean {
+  const got = mathValues(response);
+  for (const e of expected) {
+    const want = mathValues(e);
+    if (want && got) { if (want.length === got.length && want.every((w, i) => Math.abs(w - got[i]) < 1e-9)) return true; }
+    else if (!want && normalizeAnswer(e) === normalizeAnswer(response) && normalizeAnswer(response)) return true;
+  }
+  return false;
+}
+
 /** Typing mistakes (letters added, missed, swapped or wrong) between two strings. */
 export function typoDistance(a: string, b: string): number {
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -130,6 +158,7 @@ export function grade(q: Question, response: string): GradeOutcome {
     case 'short':
     case 'cloze': {
       if (q.answerRule?.kind === 'numeric') return gradeNumeric(q.answerRule, response);
+      if (q.answerRule?.kind === 'math') return mathEqual([q.answer, ...(q.accepted ?? [])], response) ? 'correct' : 'incorrect';
       const r = normalizeAnswer(response);
       if (!r) return 'incorrect';
       const variants = [q.answer, ...(q.accepted ?? [])].map(normalizeAnswer);
