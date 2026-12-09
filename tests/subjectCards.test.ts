@@ -21,9 +21,9 @@ const merge = (...fs: AchievementFacts[]): AchievementFacts => ({ sessions: fs.f
 const everySubject = (right: number, skip?: string) =>
   merge(...SUBJECT_GROUPS.filter((g) => g.id !== 'tg-graduate' && g.id !== skip).map((g) => practice(g.packs[0], right)));
 /** The catalog with these cards' art marked approved. */
-function withArt(ids: string[]) {
+function withArt(ids: string[], status = 'approved') {
   const c = { ...catalog, assets: new Map(catalog.assets) };
-  for (const id of ids) { const a = c.assets.get(`${id}-ART`)!; c.assets.set(a.asset_id, { ...a, status: 'approved' }); }
+  for (const id of ids) { const a = c.assets.get(`${id}-ART`)!; c.assets.set(a.asset_id, { ...a, status }); }
   return c;
 }
 
@@ -42,7 +42,9 @@ describe('subject cards', () => {
   });
 
   it('waits for the card art even when the rule is met', () => {
-    expect(metAchievements(catalog, everySubject(10)).map((m) => m.card.cardId)).not.toContain('ACH-003');
+    const ids = metAchievements(withArt(['ACH-003'], 'planned'), everySubject(10)).map((m) => m.card.cardId);
+    expect(ids).not.toContain('ACH-003');
+    expect(ids).toContain('ACH-002');
   });
 
   it('needs 10 different questions right in the subject, without hints', () => {

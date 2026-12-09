@@ -239,9 +239,9 @@ ST-051-ART,card_art,assets/cards/ST/ST-051.webp,5:3,1800,1080,PM-C0024,ST-051,ap
 ST-PACK-001,pack_art,assets/packs/ST/ST-PACK-001.webp,2:3,1200,1800,,,approved,1,,Second Thoughts Booster wrapper. Text-free; the pack name is live text.
 UI-TRAINING-LOADING,creature_sprite,assets/ui/training_loading.png,1:1,768,768,,,approved,1,,"Training Ground loading picture, shown while a pack downloads. Psyduh (PM-C0007) trudging under an overstuffed backpack of maps, beakers and rulers that keeps spilling; transparent background, no text. Brief: 05_Prompts/BATCH_TG_TRAINING_GROUND_BRIEFS.md."
 UI-ICON-NAV-TRAINING,ui_icon,assets/ui/icons/nav_training.png,1:1,512,512,,,approved,1,,Navigation icon for the Training Ground (a target with a map pin and a beaker). Shipped at 128 px.
-PM-C0053-MASTER,master,assets/creatures/PM-C0053/master_v1.png,3:2,1800,1200,PM-C0053,,planned,0,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
-PM-C0053-EXPRESSIONS,expressions,assets/creatures/PM-C0053/expressions_v1.png,3:2,1800,1200,PM-C0053,,planned,0,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
-PM-C0053-POWER,power,assets/creatures/PM-C0053/power_v1.png,3:2,1800,1200,PM-C0053,,planned,0,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
+PM-C0053-MASTER,master,assets/creatures/PM-C0053/master_v1.png,3:2,1800,1200,PM-C0053,,approved,2,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
+PM-C0053-EXPRESSIONS,expressions,assets/creatures/PM-C0053/expressions_v1.png,3:2,1800,1200,PM-C0053,,approved,1,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
+PM-C0053-POWER,power,assets/creatures/PM-C0053/power_v1.png,3:2,1800,1200,PM-C0053,,approved,2,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
 PM-C0054-MASTER,master,assets/creatures/PM-C0054/master_v1.png,3:2,1800,1200,PM-C0054,,approved,1,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
 PM-C0054-EXPRESSIONS,expressions,assets/creatures/PM-C0054/expressions_v1.png,3:2,1800,1200,PM-C0054,,approved,1,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
 PM-C0054-POWER,power,assets/creatures/PM-C0054/power_v1.png,3:2,1800,1200,PM-C0054,,approved,1,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
@@ -249,11 +249,11 @@ PM-C0055-MASTER,master,assets/creatures/PM-C0055/master_v1.png,3:2,1800,1200,PM-
 PM-C0055-EXPRESSIONS,expressions,assets/creatures/PM-C0055/expressions_v1.png,3:2,1800,1200,PM-C0055,,approved,1,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
 PM-C0055-POWER,power,assets/creatures/PM-C0055/power_v1.png,3:2,1800,1200,PM-C0055,,approved,2,,Subject cards brief (BATCH_SUBJECT_CARDS_BRIEFS.md): concept awaiting owner approval.
 ACH-002-ART,card_art,assets/cards/ACH/ACH-002.webp,5:3,1800,1080,PM-C0013,ACH-002,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
-ACH-003-ART,card_art,assets/cards/ACH/ACH-003.webp,5:3,1800,1080,PM-C0053,ACH-003,planned,0,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
+ACH-003-ART,card_art,assets/cards/ACH/ACH-003.webp,5:3,1800,1080,PM-C0053,ACH-003,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-004-ART,card_art,assets/cards/ACH/ACH-004.webp,5:3,1800,1080,PM-C0029,ACH-004,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-005-ART,card_art,assets/cards/ACH/ACH-005.webp,5:3,1800,1080,PM-C0034,ACH-005,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-006-ART,card_art,assets/cards/ACH/ACH-006.webp,5:3,1800,1080,PM-C0012,ACH-006,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-007-ART,card_art,assets/cards/ACH/ACH-007.webp,5:3,1800,1080,PM-C0054,ACH-007,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-008-ART,card_art,assets/cards/ACH/ACH-008.webp,5:3,1800,1080,PM-C0019,ACH-008,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-009-ART,card_art,assets/cards/ACH/ACH-009.webp,5:3,1800,1080,PM-C0037,ACH-009,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
-ACH-010-ART,card_art,assets/cards/ACH/ACH-010.webp,5:3,1800,1080,PM-C0055,ACH-010,planned,0,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
+ACH-010-ART,card_art,assets/cards/ACH/ACH-010.webp,5:3,1800,1080,PM-C0055,ACH-010,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
