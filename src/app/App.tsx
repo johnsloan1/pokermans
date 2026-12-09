@@ -117,7 +117,7 @@ const NAV: { to: string; label: string; ico: string; art?: string; prominent?: b
   { to: '', label: 'Headquarters', ico: '⌂', art: 'UI-ICON-NAV-HOME', match: [''] },
   { to: 'import', label: 'Scan / Import', ico: '⇪', art: 'UI-ICON-NAV-IMPORT', prominent: true, match: ['import'] },
   { to: 'study', label: 'Study', ico: '✎', art: 'UI-ICON-NAV-STUDY', prominent: true, match: ['study', 'session', 'results'] },
-  { to: 'training', label: 'Training Ground', ico: '◎', match: ['training'] },
+  { to: 'training', label: 'Training Ground', ico: '◎', art: 'UI-ICON-NAV-TRAINING', match: ['training'] },
   { to: 'library', label: 'Library / Lab', ico: '▤', art: 'UI-ICON-NAV-LIBRARY', match: ['library', 'source', 'review'] },
   { to: 'shop', label: 'Packs & Shop', ico: '◈', art: 'UI-ICON-NAV-SHOP', match: ['shop', 'pack'] },
   { to: 'binder', label: 'Binder', ico: '❏', art: 'UI-ICON-NAV-COLLECTION', match: ['binder', 'gallery'] },
