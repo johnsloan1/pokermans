@@ -116,6 +116,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
     const pickable = !isFlash && q.mode === 'locate' && phase === 'answer';
     return (
       <PackFigure
+        key={q.id}
         pack={figPack}
         highlight={q.mode !== 'locate' && ((figTpl?.highlight ?? q.figure.highlight) || answered) ? q.figure.itemKey : null}
         showLabels={figKind === 'fact' || answered}

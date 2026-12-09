@@ -1,45 +1,62 @@
-import type { PackItem, TrainingPack } from '../types';
+import type { Decoration, FigureText, PackItem, Shape, TrainingPack } from '../types';
+import { US_STATE_SHAPES } from './usStatesShapes';
 
 type Region = 'Northeast' | 'Midwest' | 'South' | 'West';
-/** [postal code, name, capital, Census region, tile column, tile row] */
-const STATES: [string, string, string, Region, number, number][] = [
-  ['AK', 'Alaska', 'Juneau', 'West', 0, 0], ['ME', 'Maine', 'Augusta', 'Northeast', 11, 0],
-  ['WI', 'Wisconsin', 'Madison', 'Midwest', 6, 1], ['VT', 'Vermont', 'Montpelier', 'Northeast', 10, 1], ['NH', 'New Hampshire', 'Concord', 'Northeast', 11, 1],
-  ['WA', 'Washington', 'Olympia', 'West', 1, 2], ['ID', 'Idaho', 'Boise', 'West', 2, 2], ['MT', 'Montana', 'Helena', 'West', 3, 2], ['ND', 'North Dakota', 'Bismarck', 'Midwest', 4, 2],
-  ['MN', 'Minnesota', 'Saint Paul', 'Midwest', 5, 2], ['IL', 'Illinois', 'Springfield', 'Midwest', 6, 2], ['MI', 'Michigan', 'Lansing', 'Midwest', 7, 2], ['NY', 'New York', 'Albany', 'Northeast', 9, 2],
-  ['MA', 'Massachusetts', 'Boston', 'Northeast', 10, 2],
-  ['OR', 'Oregon', 'Salem', 'West', 1, 3], ['NV', 'Nevada', 'Carson City', 'West', 2, 3], ['WY', 'Wyoming', 'Cheyenne', 'West', 3, 3], ['SD', 'South Dakota', 'Pierre', 'Midwest', 4, 3],
-  ['IA', 'Iowa', 'Des Moines', 'Midwest', 5, 3], ['IN', 'Indiana', 'Indianapolis', 'Midwest', 6, 3], ['OH', 'Ohio', 'Columbus', 'Midwest', 7, 3], ['PA', 'Pennsylvania', 'Harrisburg', 'Northeast', 8, 3],
-  ['NJ', 'New Jersey', 'Trenton', 'Northeast', 9, 3], ['CT', 'Connecticut', 'Hartford', 'Northeast', 10, 3], ['RI', 'Rhode Island', 'Providence', 'Northeast', 11, 3],
-  ['CA', 'California', 'Sacramento', 'West', 1, 4], ['UT', 'Utah', 'Salt Lake City', 'West', 2, 4], ['CO', 'Colorado', 'Denver', 'West', 3, 4], ['NE', 'Nebraska', 'Lincoln', 'Midwest', 4, 4],
-  ['MO', 'Missouri', 'Jefferson City', 'Midwest', 5, 4], ['KY', 'Kentucky', 'Frankfort', 'South', 6, 4], ['WV', 'West Virginia', 'Charleston', 'South', 7, 4], ['VA', 'Virginia', 'Richmond', 'South', 8, 4],
-  ['MD', 'Maryland', 'Annapolis', 'South', 9, 4], ['DE', 'Delaware', 'Dover', 'South', 10, 4],
-  ['AZ', 'Arizona', 'Phoenix', 'West', 2, 5], ['NM', 'New Mexico', 'Santa Fe', 'West', 3, 5], ['KS', 'Kansas', 'Topeka', 'Midwest', 4, 5], ['AR', 'Arkansas', 'Little Rock', 'South', 5, 5],
-  ['TN', 'Tennessee', 'Nashville', 'South', 6, 5], ['NC', 'North Carolina', 'Raleigh', 'South', 7, 5], ['SC', 'South Carolina', 'Columbia', 'South', 8, 5],
-  ['OK', 'Oklahoma', 'Oklahoma City', 'South', 4, 6], ['LA', 'Louisiana', 'Baton Rouge', 'South', 5, 6], ['MS', 'Mississippi', 'Jackson', 'South', 6, 6], ['AL', 'Alabama', 'Montgomery', 'South', 7, 6],
-  ['GA', 'Georgia', 'Atlanta', 'South', 8, 6],
-  ['HI', 'Hawaii', 'Honolulu', 'West', 0, 7], ['TX', 'Texas', 'Austin', 'South', 4, 7], ['FL', 'Florida', 'Tallahassee', 'South', 9, 7],
+/** [postal code, name, capital, Census region] */
+const STATES: [string, string, string, Region][] = [
+  ['AK', 'Alaska', 'Juneau', 'West'], ['ME', 'Maine', 'Augusta', 'Northeast'],
+  ['WI', 'Wisconsin', 'Madison', 'Midwest'], ['VT', 'Vermont', 'Montpelier', 'Northeast'], ['NH', 'New Hampshire', 'Concord', 'Northeast'],
+  ['WA', 'Washington', 'Olympia', 'West'], ['ID', 'Idaho', 'Boise', 'West'], ['MT', 'Montana', 'Helena', 'West'], ['ND', 'North Dakota', 'Bismarck', 'Midwest'],
+  ['MN', 'Minnesota', 'Saint Paul', 'Midwest'], ['IL', 'Illinois', 'Springfield', 'Midwest'], ['MI', 'Michigan', 'Lansing', 'Midwest'], ['NY', 'New York', 'Albany', 'Northeast'],
+  ['MA', 'Massachusetts', 'Boston', 'Northeast'],
+  ['OR', 'Oregon', 'Salem', 'West'], ['NV', 'Nevada', 'Carson City', 'West'], ['WY', 'Wyoming', 'Cheyenne', 'West'], ['SD', 'South Dakota', 'Pierre', 'Midwest'],
+  ['IA', 'Iowa', 'Des Moines', 'Midwest'], ['IN', 'Indiana', 'Indianapolis', 'Midwest'], ['OH', 'Ohio', 'Columbus', 'Midwest'], ['PA', 'Pennsylvania', 'Harrisburg', 'Northeast'],
+  ['NJ', 'New Jersey', 'Trenton', 'Northeast'], ['CT', 'Connecticut', 'Hartford', 'Northeast'], ['RI', 'Rhode Island', 'Providence', 'Northeast'],
+  ['CA', 'California', 'Sacramento', 'West'], ['UT', 'Utah', 'Salt Lake City', 'West'], ['CO', 'Colorado', 'Denver', 'West'], ['NE', 'Nebraska', 'Lincoln', 'Midwest'],
+  ['MO', 'Missouri', 'Jefferson City', 'Midwest'], ['KY', 'Kentucky', 'Frankfort', 'South'], ['WV', 'West Virginia', 'Charleston', 'South'], ['VA', 'Virginia', 'Richmond', 'South'],
+  ['MD', 'Maryland', 'Annapolis', 'South'], ['DE', 'Delaware', 'Dover', 'South'],
+  ['AZ', 'Arizona', 'Phoenix', 'West'], ['NM', 'New Mexico', 'Santa Fe', 'West'], ['KS', 'Kansas', 'Topeka', 'Midwest'], ['AR', 'Arkansas', 'Little Rock', 'South'],
+  ['TN', 'Tennessee', 'Nashville', 'South'], ['NC', 'North Carolina', 'Raleigh', 'South'], ['SC', 'South Carolina', 'Columbia', 'South'],
+  ['OK', 'Oklahoma', 'Oklahoma City', 'South'], ['LA', 'Louisiana', 'Baton Rouge', 'South'], ['MS', 'Mississippi', 'Jackson', 'South'], ['AL', 'Alabama', 'Montgomery', 'South'],
+  ['GA', 'Georgia', 'Atlanta', 'South'],
+  ['HI', 'Hawaii', 'Honolulu', 'West'], ['TX', 'Texas', 'Austin', 'South'], ['FL', 'Florida', 'Tallahassee', 'South'],
 ];
 
 const CAPITAL_ALIASES: Record<string, string[]> = { MN: ['St. Paul', 'St Paul'] };
 const REGION_FILL: Record<Region, string> = { Northeast: '#cfe3ff', Midwest: '#fdf1b8', South: '#ffd6c9', West: '#d4f2d2' };
 
-const T = 52;
-const G = 4;
+/**
+ * States too small to click or label on the map get a labelled box out in the
+ * Atlantic, joined by a line. Clicking the box counts as clicking the state.
+ */
+const CALLOUTS: Record<string, number> = { MA: 150, RI: 176, CT: 202, NJ: 228, DE: 254, MD: 280 };
+const BOX = { x: 944, w: 40, h: 22 };
 
-const items: PackItem[] = STATES.map(([code, name, capital, region, col, row]) => {
-  const x = 10 + col * (T + G);
-  const y = 34 + row * (T + G);
+const items: PackItem[] = STATES.map(([code, name, capital, region]) => {
+  const shape = US_STATE_SHAPES[code];
+  const region0: Shape[] = [{ kind: 'path', d: shape.d }];
+  let tag: FigureText = { x: shape.cx, y: shape.cy + 4.5, text: code, size: 12, anchor: 'middle', weight: 700, label: true };
+  const detail: Decoration[] = [];
+  const cy = CALLOUTS[code];
+  if (cy !== undefined) {
+    region0.push({ kind: 'rect', x: BOX.x, y: cy - BOX.h / 2, w: BOX.w, h: BOX.h, rx: 5 });
+    detail.push({ shape: { kind: 'path', d: `M${shape.cx},${shape.cy} L${BOX.x},${cy}` }, stroke: '#8a7f99', strokeWidth: 1 });
+    tag = { x: BOX.x + BOX.w / 2, y: cy + 4.5, text: code, size: 12, anchor: 'middle', weight: 700, label: true };
+  }
   return {
     key: code,
     label: name,
     facts: { code, capital, region, ...(CAPITAL_ALIASES[code] ? { capitalAlt: CAPITAL_ALIASES[code].join('|') } : {}) },
-    region: [{ kind: 'rect', x, y, w: T, h: T, rx: 6 }],
+    region: region0,
     fill: REGION_FILL[region],
-    tag: { x: x + T / 2, y: y + T / 2 + 6, text: code, size: 16, anchor: 'middle', weight: 700, label: true },
+    detail,
+    tag,
     blurb: `${name} (${code}). Capital: ${capital}. Region: ${region}.`,
   };
 });
+
+// Region key, bottom right (the Gulf / Atlantic side).
+const KEY = (['West', 'Midwest', 'South', 'Northeast'] as Region[]).map((r, i) => ({ r, x: 850, y: 500 + i * 24 }));
 
 const byRegion = (r: Region) => STATES.filter((s) => s[3] === r).map((s) => s[0]);
 
@@ -48,13 +65,14 @@ export const usStates: TrainingPack = {
   title: 'US states & capitals',
   subject: 'Social Studies',
   courses: ['Grade 8 US History', 'Grade 6–7 Geography', 'US Government'],
-  blurb: 'A tile map of the 50 states. Find each state, name it, and learn its capital.',
+  blurb: 'A map of the 50 states. Find each state, name it, and learn its capital.',
   keyNote: 'two-letter postal codes (TX, CA, NY …)',
   keywords: ['state capital', 'capitals', 'fifty states', '50 states', 'united states map', 'us map', 'regions of the united states'],
   noun: 'state',
   figure: {
-    viewBox: [0, 0, 10 + 12 * (T + G) + 6, 34 + 8 * (T + G) + 6],
-    texts: [{ x: 10, y: 22, text: 'Each square is one state, placed roughly where it is on the map. Colors show the four regions.', size: 13 }],
+    viewBox: [-62, 10, 1052, 600],
+    background: KEY.map(({ r, x, y }) => ({ shape: { kind: 'rect' as const, x, y, w: 16, h: 16, rx: 3 }, fill: REGION_FILL[r], stroke: '#6d6480' })),
+    texts: KEY.map(({ r, x, y }) => ({ x: x + 22, y: y + 13, text: r, size: 13 })),
   },
   items,
   templates: [

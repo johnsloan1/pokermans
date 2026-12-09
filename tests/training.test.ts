@@ -35,9 +35,16 @@ describe('Training Ground packs', () => {
     expect(new Set(boxes).size).toBe(118);
   });
 
-  it('US states: 50 states on unique tiles, each with a capital', () => {
+  it('US states: 50 real outlines, each with a capital and a label inside the map', () => {
     expect(states.items).toHaveLength(50);
-    expect(new Set(states.items.map((i) => JSON.stringify(i.region[0]))).size).toBe(50);
+    const [vx, vy, vw, vh] = states.figure.viewBox;
+    for (const it of states.items) {
+      const r = it.region[0];
+      expect(r.kind === 'path' && r.d.length > 20, it.key).toBe(true);
+      expect(it.tag!.x > vx && it.tag!.x < vx + vw && it.tag!.y > vy && it.tag!.y < vy + vh, it.key).toBe(true);
+    }
+    // Tiny states also get a clickable box.
+    for (const k of ['RI', 'DE', 'CT', 'NJ', 'MA', 'MD']) expect(itemOf(states, k)!.region).toHaveLength(2);
     expect(itemOf(states, 'TX')!.facts!.capital).toBe('Austin');
     const regions = states.subsets!.filter((s) => s.id !== 'all').flatMap((s) => s.keys);
     expect(new Set(regions).size).toBe(50);

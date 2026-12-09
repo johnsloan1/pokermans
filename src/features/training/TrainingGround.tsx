@@ -20,7 +20,7 @@ export function TrainingGround({ route }: { route: Route }) {
       <div className="tg-packs">
         {TRAINING_PACKS.map((p) => (
           <a key={p.id} className="panel tg-pack" href={href(`training/${p.id}`)}>
-            <PackFigure pack={p} title={`${p.title} preview`} />
+            <PackFigure pack={p} title={`${p.title} preview`} zoomable={false} />
             <strong>{p.title}</strong>
             <span className="small muted">{p.subject} · {p.courses.join(', ')}</span>
             <span className="small">{p.blurb}</span>
@@ -160,6 +160,7 @@ function PracticeRun({ pack, questions, pool, withChoices, onDone }: { pack: Tra
       <p className="small muted">Question {i + 1} of {questions.length} · {right} right</p>
       <h2 style={{ margin: 0 }}>{q.prompt}</h2>
       <PackFigure
+        key={q.id}
         pack={pack}
         highlight={showItem && q.kind !== 'locate' ? q.figure.itemKey : null}
         showLabels={q.kind === 'fact' || checked !== null}
