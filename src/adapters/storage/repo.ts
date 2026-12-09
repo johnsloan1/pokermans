@@ -4,7 +4,7 @@ import type { Attempt, AttemptResult, Concept, Question, ReviewState, StudySessi
 import { applyAttempt } from '../../domain/study/scheduler';
 import { advance, isFinished } from '../../domain/study/session';
 import { localDay } from '../../domain/study/exams';
-import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, rewardsConfig, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
+import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, priceKey, rewardsConfig, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
 import { drawPack, packCost, packDefinitions, eligibleCards, isCollectible, type InventoryMode } from '../../domain/economy/packs';
 import { isEarnedOnly, metAchievements } from '../../domain/economy/achievements';
 import type { Catalog } from '../../domain/catalog/types';
@@ -302,7 +302,7 @@ export async function revealCards(db: DB, packId: string, indexes: number[] | 'a
 export async function buyCard(db: DB, catalog: Catalog, cardId: string, mode: InventoryMode, requestId: string, now = new Date()): Promise<{ price: number }> {
   const card = catalog.cards.get(cardId);
   if (!card || !isCollectible(card, mode)) throw new UserFacingError('That card is not available yet.');
-  const price = directPrice(card.format);
+  const price = directPrice(priceKey(card));
   const tx = db.transaction(['ledger', 'ownership', 'acquisitions'], 'readwrite');
   const key = `spend:card:${requestId}`;
   if (await tx.objectStore('ledger').index('key').get(key)) { await tx.done; return { price }; }
@@ -329,7 +329,7 @@ export async function exchangeDuplicates(db: DB, catalog: Catalog, cardId: strin
   const own = (await tx.objectStore('ownership').get(ok)) as Ownership | undefined;
   const spare = (own?.quantity ?? 0) - 1;
   if (qty > spare) { abortTx(tx); throw new UserFacingError(spare > 0 ? `You only have ${spare} spare cop${spare === 1 ? 'y' : 'ies'}.` : 'Your last copy is kept. There are no spares to exchange.'); }
-  const credited = exchangeValue(card.format) * qty;
+  const credited = exchangeValue(priceKey(card)) * qty;
   await tx.objectStore('ownership').put({ ...own!, quantity: own!.quantity - qty });
   await tx.objectStore('acquisitions').add({ id: uid('Q-'), cardId, mode, via: 'exchange_out', ref: requestId, delta: -qty, ts: nowIso(now) } satisfies Acquisition);
   await appendGrants(tx, [{ key, delta: credited, reason: 'duplicate_exchange', label: `Exchanged ${qty}× ${card.name}`, rulesVersion: rewardsConfig.rulesVersion, ref: cardId }], now);

@@ -4,7 +4,7 @@ import { href } from '../../app/router';
 import { loadOwnership } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { registries, rarityInfo, typeInfo, formatInfo } from '../../domain/catalog/registries';
-import { exchangeValue } from '../../domain/economy/rewards';
+import { exchangeValue, priceKey } from '../../domain/economy/rewards';
 import { useShopPrices } from '../../adapters/sync/prices';
 import type { CardDefinition } from '../../domain/catalog/types';
 import { CardGrid } from '../../components/cards/CardGrid';
@@ -76,7 +76,7 @@ export function Binder() {
             {openOwn?.quantity ? (
               <div className="row gap">
                 <button className="btn" onClick={async () => { await repo.toggleFavorite(db, mode, open.cardId); refresh(); }}>{openOwn.favorite ? '♥ Unfavorite' : '♡ Favorite'}</button>
-                <button className="btn" disabled={openOwn.quantity < 2} onClick={() => setExchange({ card: open, requestId: newRequestId('ex'), qty: 1 })}>Exchange a spare ({exchangeValue(open.format)} {currency.short})</button>
+                <button className="btn" disabled={openOwn.quantity < 2} onClick={() => setExchange({ card: open, requestId: newRequestId('ex'), qty: 1 })}>Exchange a spare ({exchangeValue(priceKey(open))} {currency.short})</button>
               </div>
             ) : <a className="btn" href={href('shop')}>Find it in the shop</a>}
             {openOwn && openOwn.quantity < 2 && openOwn.quantity > 0 && <p className="muted small">Only spare copies can be exchanged; your last copy always stays.</p>}
@@ -84,7 +84,7 @@ export function Binder() {
         } />
       )}
       {exchange && (
-        <Confirm title={`Exchange spare ${exchange.card.name}?`} confirmLabel={`Exchange ${exchange.qty} for ${exchangeValue(exchange.card.format) * exchange.qty} ${currency.short}`} onClose={() => setExchange(null)} onConfirm={async () => {
+        <Confirm title={`Exchange spare ${exchange.card.name}?`} confirmLabel={`Exchange ${exchange.qty} for ${exchangeValue(priceKey(exchange.card)) * exchange.qty} ${currency.short}`} onClose={() => setExchange(null)} onConfirm={async () => {
           const r = await repo.exchangeDuplicates(db, catalog, exchange.card.cardId, mode, exchange.qty, exchange.requestId);
           refresh(); toast(`+${r.credited} ${currency.short}`);
         }}>

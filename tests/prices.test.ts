@@ -9,7 +9,8 @@ import { buildCatalog } from '../src/domain/catalog/loader';
 import { baseBundle } from '../src/domain/catalog/shipped';
 import { mulberry32, packCost, packDefinitions } from '../src/domain/economy/packs';
 import { cleanPrices, setShopPrices, shopPrices } from '../src/domain/economy/prices';
-import { directPrice, exchangeValue } from '../src/domain/economy/rewards';
+import { directPrice, exchangeValue, priceKey } from '../src/domain/economy/rewards';
+import { shippedExpansions } from '../src/domain/catalog/shipped';
 
 const catalog = buildCatalog([baseBundle()]).catalog;
 const fm = packDefinitions.find((p) => p.packDefId === 'FM-BOOSTER-3')!;
@@ -31,6 +32,23 @@ describe('shop prices', () => {
     expect(directPrice('standard')).toBe(20);
     expect(exchangeValue('standard')).toBe(6);
     expect(exchangeValue('holo')).toBe(8);
+  });
+
+  it('gives Questionably Legendary cards their own price and trade-in value, in any card style', async () => {
+    const full = buildCatalog([baseBundle(), ...shippedExpansions()]).catalog;
+    const legend = full.cards.get('ST-047')!;
+    const misprint = full.cards.get('ST-049')!;
+    expect(priceKey(legend)).toBe('legendary');
+    expect(priceKey(misprint)).toBe('standard');
+    expect(directPrice(priceKey(legend))).toBe(150);
+    expect(exchangeValue(priceKey(legend))).toBe(30);
+    expect(directPrice(priceKey(full.cards.get('ST-041')!))).toBe(45); // ordinary full-art card keeps its price
+    setShopPrices({ cards: { legendary: 0 } });
+    const db = await openPokerDb('prices-legendary');
+    const { price } = await repo.buyCard(db, full, 'ST-047', 'production', 'L1');
+    expect(price).toBe(0);
+    await expect(repo.buyCard(db, full, 'ST-048', 'production', 'L2').then(() => setShopPrices({ cards: { legendary: 999 } }))).resolves.toBeUndefined();
+    await expect(repo.buyCard(db, full, 'ST-048', 'production', 'L3')).rejects.toThrow(/costs 999/);
   });
 
   it('charges the admin price when a pack or card is bought', async () => {

@@ -21,12 +21,14 @@
       "standard": 20,
       "holo": 30,
       "illustration_rare": 45,
+      "legendary": 150,
       "_default": 30
     },
     "exchangeValue": {
       "standard": 4,
       "holo": 8,
       "illustration_rare": 12,
+      "legendary": 30,
       "_default": 4
     }
   },

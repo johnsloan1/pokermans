@@ -7,7 +7,7 @@ import { baseBundle, shippedExpansions } from '../../domain/catalog/shipped';
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
 import { isCollectible, packDefinitions, packOnSale } from '../../domain/economy/packs';
 import { isEarnedOnly } from '../../domain/economy/achievements';
-import { balanceOf, defaultDirectPrice, defaultExchangeValue, type LedgerEntry } from '../../domain/economy/rewards';
+import { balanceOf, defaultDirectPrice, defaultExchangeValue, LEGENDARY_PRICE_KEY, type LedgerEntry } from '../../domain/economy/rewards';
 import { cleanPrices, MAX_PRICE, type ShopPrices } from '../../domain/economy/prices';
 import { formatInfo, registries } from '../../domain/catalog/registries';
 import type { Attempt, Question, StudySession, Subject, Unit } from '../../domain/study/types';
@@ -725,10 +725,12 @@ function PriceSettings({ api, catalog }: { api: Api; catalog: Catalog }) {
     { group: 'packs', title: 'Booster packs', blurb: 'What each booster costs in the Shop.',
       rows: packDefinitions.filter((p) => p.releaseState === 'released').map((p) => ({ key: p.packDefId, label: p.label, def: p.cost,
         sub: packOnSale(catalog, p, 'production') ? undefined : 'Not on sale yet' })) },
-    { group: 'cards', title: 'Pick a specific card', blurb: 'The price of buying one exact card, by card type.',
-      rows: formats.map((f) => ({ key: f, label: formatInfo(f).label, def: defaultDirectPrice(f) })) },
+    { group: 'cards', title: 'Pick a specific card', blurb: 'The price of buying one exact card, by card type. Questionably Legendary cards have their own price.',
+      rows: [...formats.map((f) => ({ key: f, label: formatInfo(f).label, def: defaultDirectPrice(f) })),
+        { key: LEGENDARY_PRICE_KEY, label: 'Questionably Legendary', sub: 'Any card style; overrides the price above', def: defaultDirectPrice(LEGENDARY_PRICE_KEY) }] },
     { group: 'exchange', title: 'Trading in spare cards', blurb: 'What a player gets for trading in one duplicate card from the Binder.',
-      rows: formats.map((f) => ({ key: f, label: formatInfo(f).label, def: defaultExchangeValue(f) })) },
+      rows: [...formats.map((f) => ({ key: f, label: formatInfo(f).label, def: defaultExchangeValue(f) })),
+        { key: LEGENDARY_PRICE_KEY, label: 'Questionably Legendary', sub: 'Any card style; overrides the value above', def: defaultExchangeValue(LEGENDARY_PRICE_KEY) }] },
   ];
   const set = (g: PriceGroup, k: string, v: string) => { setMsg(null); setDraft({ ...draft, [g]: { ...draft[g], [k]: v.replace(/[^0-9]/g, '').slice(0, 4) } }); };
 

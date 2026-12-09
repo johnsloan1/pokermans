@@ -113,6 +113,12 @@ export function balanceOf(entries: Pick<LedgerEntry, 'delta'>[]): { balance: num
   return { balance: earned - spent, totalEarned: earned, totalSpent: spent };
 }
 
+/** Card prices go by card style, except Questionably Legendary cards, which have their own price in any style. */
+export const LEGENDARY_PRICE_KEY = 'legendary';
+export function priceKey(card: { format: string; rarity?: string | null }): string {
+  return card.rarity === 'legendary' ? LEGENDARY_PRICE_KEY : card.format;
+}
+
 /** Default card prices from rewards.v1.json, before any admin change. */
 export function defaultDirectPrice(format: string, cfg: RewardsConfig = rewardsConfig): number {
   const p = cfg.shop.directPrice as Record<string, number>;

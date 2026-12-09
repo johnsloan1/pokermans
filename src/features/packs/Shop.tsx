@@ -4,7 +4,7 @@ import { href, navigate } from '../../app/router';
 import { loadPacks, loadOwnership } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { packDefinitions, packOdds, eligibleCards, packSize, wrapperFor, packOnSale, packSetIds, packCost, type PackDefinition } from '../../domain/economy/packs';
-import { directPrice } from '../../domain/economy/rewards';
+import { directPrice, priceKey } from '../../domain/economy/rewards';
 import { rarityInfo } from '../../domain/catalog/registries';
 import { cardsInSet } from '../../domain/catalog/loader';
 import type { CardDefinition } from '../../domain/catalog/types';
@@ -82,7 +82,7 @@ export function Shop() {
 
       <section className="panel">
         <h2>Pick a specific card</h2>
-        <p className="muted small">A predictable alternative to packs: save up for exactly the card you want. Prices: standard {directPrice('standard')}, holo {directPrice('holo')}, illustration rare {directPrice('illustration_rare')} {currency.short}. Cards you don't have yet stay face down, showing only their name, until they're yours.</p>
+        <p className="muted small">A predictable alternative to packs: save up for exactly the card you want. Prices: standard {directPrice('standard')}, holo {directPrice('holo')}, illustration rare {directPrice('illustration_rare')}, Questionably Legendary {directPrice('legendary')} {currency.short}. Cards you don't have yet stay face down, showing only their name, until they're yours.</p>
         <label htmlFor="shop-set">Set</label>
         <select id="shop-set" value={setFilter} onChange={(e) => setSetFilter(e.target.value)} style={{ maxWidth: 320 }}>{[...catalog.sets.values()].map((s) => <option key={s.setId} value={s.setId}>{s.title}</option>)}</select>
         <ul className="card-grid" style={{ marginTop: 12 }}>
@@ -90,7 +90,7 @@ export function Shop() {
             <li key={c.cardId}>
               {data.owned.get(c.cardId) ? <CardFront card={c} catalog={catalog} /> : <HiddenCard card={c} catalog={catalog} />}
               <div className="row spread small" style={{ marginTop: 4 }}><span>{c.cardId}{data.owned.get(c.cardId) ? ` · own ${data.owned.get(c.cardId)!.quantity}` : ''}</span></div>
-              <button className="btn" style={{ width: '100%' }} disabled={balance.balance < directPrice(c.format)} onClick={() => setBuyCard({ card: c, requestId: newRequestId('card') })}>{directPrice(c.format)} {currency.short}</button>
+              <button className="btn" style={{ width: '100%' }} disabled={balance.balance < directPrice(priceKey(c))} onClick={() => setBuyCard({ card: c, requestId: newRequestId('card') })}>{directPrice(priceKey(c))} {currency.short}</button>
             </li>
           ))}
         </ul>
@@ -107,11 +107,11 @@ export function Shop() {
         </Confirm>
       )}
       {buyCard && (
-        <Confirm title={`Buy ${buyCard.card.name}?`} confirmLabel={`Spend ${directPrice(buyCard.card.format)} ${currency.short}`} onClose={() => setBuyCard(null)} onConfirm={async () => {
+        <Confirm title={`Buy ${buyCard.card.name}?`} confirmLabel={`Spend ${directPrice(priceKey(buyCard.card))} ${currency.short}`} onClose={() => setBuyCard(null)} onConfirm={async () => {
           await repo.buyCard(db, catalog, buyCard.card.cardId, mode, buyCard.requestId);
           refresh(); toast(`${buyCard.card.name} added to your binder`);
         }}>
-          <p>{buyCard.card.cardId}. You'll have {balance.balance - directPrice(buyCard.card.format)} {currency.short} left.</p>
+          <p>{buyCard.card.cardId}. You'll have {balance.balance - directPrice(priceKey(buyCard.card))} {currency.short} left.</p>
         </Confirm>
       )}
     </div>
