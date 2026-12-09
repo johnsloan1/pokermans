@@ -7,7 +7,7 @@ import * as repo from '../../adapters/storage/repo';
 import { nowIso } from '../../adapters/storage/db';
 import { PACKS, packInfo, itemOf, packQuestions, popupText, type TrainingPack } from '../../domain/training';
 import { SUBJECT_GROUPS } from '../../domain/training/catalog';
-import { achievementOf, finishedPacks } from '../../domain/economy/achievements';
+import { achievementOf, subjectCorrect, SUBJECT_CARD_CORRECT } from '../../domain/economy/achievements';
 import { isArtApproved } from '../../domain/catalog/registries';
 import type { StudySession } from '../../domain/study/types';
 import { usePack, PackLoading } from './usePack';
@@ -61,7 +61,7 @@ function SubjectCards() {
     const sessions = (await db.getAll('sessions')) as StudySession[];
     const earned = new Set<string>();
     for (const g of SUBJECT_GROUPS) if (await db.get('meta', `achievement:${g.id}`)) earned.add(g.id);
-    return { done: finishedPacks(sessions), earned };
+    return { right: subjectCorrect({ sessions, attempts: await repo.trainingAttempts(db, sessions) }), earned };
   });
   const cards = new Map([...catalog.cards.values()].flatMap((c) => { const a = achievementOf(c); return a ? [[a.id, c] as const] : []; }));
   const rows = SUBJECT_GROUPS.flatMap((g) => { const card = cards.get(g.id); return card ? [{ g, card }] : []; });
@@ -69,18 +69,21 @@ function SubjectCards() {
   return (
     <section className="panel tg-subjects" aria-labelledby="tg-subjects-h">
       <h2 id="tg-subjects-h" style={{ marginTop: 0 }}>Subject cards</h2>
-      <p className="small muted">Finish a practice set on every picture in a subject to earn its card. You can't get these in packs or the shop.</p>
+      <p className="small muted">Answer {SUBJECT_CARD_CORRECT} different questions right in a subject's practice (no hints) to earn its card. Do it in every subject for the last one. You can't get these in packs or the shop.</p>
       <ul className="tg-subject-list">
         {rows.map(({ g, card }) => {
-          const n = g.packs.filter((p) => data.done.has(p)).length;
-          const all = n === g.packs.length;
+          // The last card counts subjects; the others count right answers.
+          const last = g.id === 'tg-graduate';
+          const subjects = rows.filter((r) => r.g.id !== 'tg-graduate');
+          const goal = last ? subjects.length : SUBJECT_CARD_CORRECT;
+          const n = last ? subjects.filter((r) => (data.right.get(r.g.id) ?? 0) >= SUBJECT_CARD_CORRECT).length : Math.min(goal, data.right.get(g.id) ?? 0);
           const ready = !!card.artAssetId && isArtApproved(catalog.assets.get(card.artAssetId)?.status);
-          const status = data.earned.has(g.id) ? 'Earned ✓' : all ? (ready ? 'Earned!' : 'Done. Card art on the way') : `${n} of ${g.packs.length} done`;
+          const status = data.earned.has(g.id) ? 'Earned ✓' : n >= goal ? (ready ? 'Earned!' : 'Done. Card art on the way') : last ? `${n} of ${goal} subjects` : `${n} of ${goal} right`;
           return (
             <li key={g.id} className={data.earned.has(g.id) ? 'tg-subject done' : 'tg-subject'}>
               <strong>{g.title}</strong>
               <span className="small">{card.name}</span>
-              <progress max={g.packs.length} value={n} aria-label={`${g.title}: ${n} of ${g.packs.length} pictures done`} />
+              <progress max={goal} value={n} aria-label={`${g.title}: ${status}`} />
               <span className="small muted">{status}</span>
             </li>
           );

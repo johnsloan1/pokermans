@@ -213,5 +213,5 @@ export const SUBJECT_GROUPS: SubjectGroup[] = [
   { id: 'tg-space', title: 'Space', packs: SPACE },
   { id: 'tg-graphing', title: 'Graphing and numbers', packs: byTopic('Graphing', 'Numbers') },
   { id: 'tg-geometry', title: 'Geometry', packs: byTopic('Geometry') },
-  { id: 'tg-graduate', title: 'Every picture', packs: PACKS.map((p) => p.id) },
+  { id: 'tg-graduate', title: 'Every subject', packs: PACKS.map((p) => p.id) },
 ];

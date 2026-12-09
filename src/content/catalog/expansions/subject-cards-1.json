@@ -207,7 +207,7 @@
       "achievement": {
         "id": "tg-geography",
         "title": "Map Reader",
-        "text": "You finished practice on the US states map."
+        "text": "You answered 10 questions right in Geography in the Training Ground."
       }
     },
     {
@@ -258,7 +258,7 @@
       "achievement": {
         "id": "tg-texas",
         "title": "Texas History buff",
-        "text": "You finished practice on every Texas History picture."
+        "text": "You answered 10 questions right in Texas History in the Training Ground."
       }
     },
     {
@@ -308,7 +308,7 @@
       "achievement": {
         "id": "tg-life",
         "title": "Life Science",
-        "text": "You finished practice on every Life Science picture."
+        "text": "You answered 10 questions right in Life science in the Training Ground."
       }
     },
     {
@@ -358,7 +358,7 @@
       "achievement": {
         "id": "tg-chemistry",
         "title": "Chemistry and the lab",
-        "text": "You finished practice on every chemistry and lab picture."
+        "text": "You answered 10 questions right in Chemistry and the lab in the Training Ground."
       }
     },
     {
@@ -411,7 +411,7 @@
       "achievement": {
         "id": "tg-earth",
         "title": "Earth Science",
-        "text": "You finished practice on every Earth Science picture."
+        "text": "You answered 10 questions right in Earth science in the Training Ground."
       }
     },
     {
@@ -461,7 +461,7 @@
       "achievement": {
         "id": "tg-space",
         "title": "Space",
-        "text": "You finished practice on every Space picture."
+        "text": "You answered 10 questions right in Space in the Training Ground."
       }
     },
     {
@@ -511,7 +511,7 @@
       "achievement": {
         "id": "tg-graphing",
         "title": "Graphing and numbers",
-        "text": "You finished practice on every graphing and number line picture."
+        "text": "You answered 10 questions right in Graphing and numbers in the Training Ground."
       }
     },
     {
@@ -561,7 +561,7 @@
       "achievement": {
         "id": "tg-geometry",
         "title": "Geometry",
-        "text": "You finished practice on every Geometry picture."
+        "text": "You answered 10 questions right in Geometry in the Training Ground."
       }
     },
     {
@@ -611,7 +611,7 @@
       "achievement": {
         "id": "tg-graduate",
         "title": "Training Ground graduate",
-        "text": "You finished practice on every picture in the Training Ground."
+        "text": "You answered 10 questions right in every Training Ground subject."
       }
     }
   ],

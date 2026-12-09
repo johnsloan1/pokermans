@@ -461,9 +461,17 @@ export interface AchievementRecord { key: string; achievementId: string; cardId:
  * earned yet (one copy, in the current inventory mode). Safe to call often.
  * Returns the newly earned ones.
  */
+/** Answers given in Training Ground practice sessions. */
+export async function trainingAttempts(db: DB, sessions: StudySession[]): Promise<Attempt[]> {
+  const ids = sessions.filter((s) => s.trainingPackId).map((s) => s.id);
+  const idx = db.transaction('attempts').objectStore('attempts').index('sessionId');
+  return (await Promise.all(ids.map((id) => idx.getAll(id) as Promise<Attempt[]>))).flat();
+}
+
 export async function grantAchievements(db: DB, catalog: Catalog, mode: InventoryMode, now = new Date()): Promise<AchievementRecord[]> {
   const sessions = (await db.getAll('sessions')) as StudySession[];
-  const met = metAchievements(catalog, { sessions });
+  const attempts = (await trainingAttempts(db, sessions));
+  const met = metAchievements(catalog, { sessions, attempts });
   if (!met.length) return [];
   const tx = db.transaction(['meta', 'ownership', 'acquisitions'], 'readwrite');
   const out: AchievementRecord[] = [];

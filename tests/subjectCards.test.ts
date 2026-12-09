@@ -1,14 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '../src/domain/catalog/loader';
 import { baseBundle, shippedExpansions } from '../src/domain/catalog/shipped';
-import { achievementOf, metAchievements } from '../src/domain/economy/achievements';
+import { achievementOf, metAchievements, type AchievementFacts } from '../src/domain/economy/achievements';
 import { isCollectible } from '../src/domain/economy/packs';
 import { PACKS, SUBJECT_GROUPS } from '../src/domain/training/catalog';
-import type { StudySession } from '../src/domain/study/types';
+import type { Attempt, StudySession } from '../src/domain/study/types';
 
 const built = buildCatalog([baseBundle(), ...shippedExpansions()]);
 const catalog = built.catalog;
-const finished = (packs: string[]) => packs.map((p, i) => ({ id: `S-${i}`, trainingPackId: p, status: 'completed', cursor: 5 }) as unknown as StudySession);
+let n = 0;
+/** One practice session on a pack with `right` different questions answered right. */
+function practice(pack: string, right: number): AchievementFacts {
+  const id = `S-${n++}`;
+  const sessions = [{ id, trainingPackId: pack, status: 'completed', cursor: right }] as unknown as StudySession[];
+  const attempts = Array.from({ length: right }, (_, i) => ({ id: `${id}-${i}`, sessionId: id, questionId: `${pack}-q${i}`, result: 'correct', assisted: false }) as unknown as Attempt);
+  return { sessions, attempts };
+}
+const merge = (...fs: AchievementFacts[]): AchievementFacts => ({ sessions: fs.flatMap((f) => f.sessions), attempts: fs.flatMap((f) => f.attempts ?? []) });
+/** 10 right in the first pack of every subject (but `skip`). */
+const everySubject = (right: number, skip?: string) =>
+  merge(...SUBJECT_GROUPS.filter((g) => g.id !== 'tg-graduate' && g.id !== skip).map((g) => practice(g.packs[0], right)));
 /** The catalog with these cards' art marked approved. */
 function withArt(ids: string[]) {
   const c = { ...catalog, assets: new Map(catalog.assets) };
@@ -31,21 +42,38 @@ describe('subject cards', () => {
   });
 
   it('waits for the card art even when the rule is met', () => {
-    const all = finished(PACKS.map((p) => p.id));
-    expect(metAchievements(catalog, { sessions: all }).map((m) => m.card.cardId)).not.toContain('ACH-003');
+    expect(metAchievements(catalog, everySubject(10)).map((m) => m.card.cardId)).not.toContain('ACH-003');
   });
 
-  it('needs every pack in the subject finished', () => {
+  it('needs 10 different questions right in the subject, without hints', () => {
     const c = withArt(['ACH-003', 'ACH-007', 'ACH-010']);
-    const texas = SUBJECT_GROUPS.find((g) => g.id === 'tg-texas')!.packs;
-    const ids = (s: StudySession[]) => metAchievements(c, { sessions: s }).map((m) => m.card.cardId);
-    expect(ids(finished(texas.slice(1)))).not.toContain('ACH-003');
-    expect(ids(finished(texas))).toContain('ACH-003');
-    expect(ids(finished(['solar-system', 'moon-phases']))).toEqual(expect.arrayContaining(['ACH-007']));
-    expect(ids(finished(texas))).not.toContain('ACH-010');
-    expect(ids(finished(PACKS.map((p) => p.id)))).toContain('ACH-010');
-    // An unfinished (abandoned) practice doesn't count.
-    const open = finished(texas).map((s) => ({ ...s, status: 'active' }) as StudySession);
-    expect(ids(open)).not.toContain('ACH-003');
+    const ids = (f: AchievementFacts) => metAchievements(c, f).map((m) => m.card.cardId);
+    expect(ids(practice('texas-eras', 9))).not.toContain('ACH-003');
+    expect(ids(practice('texas-eras', 10))).toContain('ACH-003');
+    // Spread over several Texas pictures counts too.
+    expect(ids(merge(practice('texas-rivers', 4), practice('texas-places', 6)))).toContain('ACH-003');
+    // The same question right twice counts once.
+    const twice = practice('texas-eras', 9);
+    twice.attempts!.push({ ...twice.attempts![0], id: 'again' });
+    expect(ids(twice)).not.toContain('ACH-003');
+    // Hints and wrong answers don't count.
+    const hinted = practice('texas-eras', 10);
+    hinted.attempts![0] = { ...hinted.attempts![0], assisted: true };
+    expect(ids(hinted)).not.toContain('ACH-003');
+    const wrong = practice('texas-eras', 10);
+    wrong.attempts![0] = { ...wrong.attempts![0], result: 'incorrect' };
+    expect(ids(wrong)).not.toContain('ACH-003');
+    // Answers outside the Training Ground don't count.
+    const study = practice('texas-eras', 10);
+    study.sessions[0] = { ...study.sessions[0], trainingPackId: undefined };
+    expect(ids(study)).not.toContain('ACH-003');
+    expect(ids(practice('moon-phases', 10))).toContain('ACH-007');
+  });
+
+  it('gives the last card for 10 right in every subject', () => {
+    const c = withArt(['ACH-010']);
+    const ids = (f: AchievementFacts) => metAchievements(c, f).map((m) => m.card.cardId);
+    expect(ids(everySubject(10))).toContain('ACH-010');
+    expect(ids(everySubject(10, 'tg-space'))).not.toContain('ACH-010');
   });
 });
