@@ -8,7 +8,7 @@ const FLAGS: TimelineEntry[] = [
   { key: 'mexico', label: 'Mexico', at: 1821, spans: [[1821, 1836]], fill: '#95d5b2', facts: { span: '1821–1836', start: '1821' }, blurb: 'Texas was part of Mexico from Mexican independence in 1821 until the Texas Revolution in 1836.' },
   { key: 'republic', label: 'Republic of Texas', aliases: ['The Republic of Texas'], at: 1836, spans: [[1836, 1845]], fill: '#f4978e', facts: { span: '1836–1845', start: '1836' }, blurb: 'Texas was its own country from 1836 until it joined the United States in 1845.' },
   { key: 'usa', label: 'United States', aliases: ['USA', 'United States of America', 'US'], at: 1845, spans: [[1845, 1861], [1865, 2025]], fill: '#a0c4ff', facts: { span: '1845–1861 and 1865–today', start: '1845' }, blurb: 'Texas became the 28th state in 1845, left during the Civil War, and has been a state again since 1865 (readmitted in 1870).' },
-  { key: 'confederacy', label: 'Confederate States', aliases: ['Confederacy', 'Confederate States of America', 'CSA'], at: 1861, spans: [[1861, 1865]], fill: '#cdb4db', facts: { span: '1861–1865', start: '1861' }, blurb: 'Texas left the Union and joined the Confederacy during the Civil War, 1861–1865.' },
+  { key: 'confederacy', label: 'Confederate States', aliases: ['Confederacy', 'Confederate States of America', 'CSA'], at: 1861, spans: [[1861, 1865]], fill: '#cdb4db', facts: { span: '1861–1865', start: '1861' }, blurb: 'In 1861 Texas seceded from the Union, chiefly to protect slavery, and joined the Confederacy for the Civil War, 1861–1865.' },
 ];
 const flags = timeline(FLAGS, {
   from: 1500, to: 2025, title: 'Six Flags over Texas',
@@ -33,7 +33,7 @@ const ERAS: [string, string, number, number, string][] = [
   ['mexican', 'Mexican National', 1821, 1835, 'Mexico ruled Texas and Anglo settlers arrived in empresario colonies like Austin’s.'],
   ['revolution', 'Revolution and Republic', 1835, 1845, 'Texans won independence and Texas was an independent republic.'],
   ['statehood', 'Early Statehood', 1845, 1861, 'Texas joined the United States; the U.S.–Mexican War set its border.'],
-  ['civil-war', 'Civil War and Reconstruction', 1861, 1874, 'Texas joined the Confederacy, then was rebuilt and rejoined the Union.'],
+  ['civil-war', 'Civil War and Reconstruction', 1861, 1874, 'Texas seceded to protect slavery and joined the Confederacy. On June 19, 1865 (Juneteenth), enslaved Texans were told they were free; then Texas was rebuilt and rejoined the Union.'],
   ['cotton', 'Cotton, Cattle, and Railroads', 1874, 1900, 'Cattle drives, railroads and cotton farming grew the Texas economy.'],
   ['oil', 'Age of Oil', 1900, 1930, 'Spindletop started an oil boom that changed Texas.'],
   ['depression', 'Great Depression and World War II', 1930, 1945, 'Hard times in the Dust Bowl and Depression, then Texans served and built for World War II.'],
