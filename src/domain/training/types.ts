@@ -115,6 +115,11 @@ export interface PackBody {
   subsets?: PackSubset[];
   /** Names for this pack's facts in Explore (beyond the common ones). */
   factNames?: Record<string, string>;
+  /**
+   * What the tap bubble says in Explore: the first of these that the item has
+   * every fact for, with {label} and {facts.x} filled in. Default: the label.
+   */
+  popup?: string[];
 }
 
 export interface TrainingPack extends PackInfo, PackBody {}

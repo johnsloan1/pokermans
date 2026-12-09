@@ -98,6 +98,7 @@ const LEGEND = (Object.keys(FAMILY_NAME) as Family[]).map((fam, i) => {
 const firstN = (n: number) => ELEMENTS.slice(0, n).map(([s]) => s);
 
 const body: PackBody = {
+  popup: ['{label} · atomic number {facts.number}'],
   figure: {
     viewBox: [0, 0, 10 + 18 * (CELL + GAP) + 8, TOP + 10 * (CELL + GAP) + 24],
     texts: [

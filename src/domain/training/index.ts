@@ -7,6 +7,15 @@ export { PACKS, packInfo, loadPack, loadedPack } from './catalog';
 
 export const itemOf = (pack: TrainingPack, key: string) => pack.items.find((i) => i.key === key);
 
+/** Explore's tap bubble for this item, for example "Austin, Texas". */
+export function popupText(pack: TrainingPack, item: PackItem): string {
+  for (const p of pack.popup ?? []) {
+    const got = fillPrompt({ prompt: p } as PackTemplate, item);
+    if (got) return got;
+  }
+  return item.label;
+}
+
 /** The template's prompt for this item, or null if the item lacks a fact it needs. */
 export function fillPrompt(t: PackTemplate, item: PackItem): string | null {
   let missing = false;

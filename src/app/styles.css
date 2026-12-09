@@ -385,6 +385,17 @@ mark { background: #ffe58a; }
 .tg-item.tg-wrong .tg-line { stroke: #d32f2f !important; }
 .tg-figure.tg-zoomable { touch-action: pan-x pan-y; }
 .tg-figure.tg-zoomed { touch-action: none; cursor: grab; }
+.tg-wrap { position: relative; }
+.tg-bubble { position: absolute; z-index: 2; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); background: #2b2340; color: #fff; font-weight: 700; font-size: 15px; line-height: 1.25; padding: 6px 12px; border-radius: 10px; white-space: nowrap; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.tg-bubble::after { content: ''; position: absolute; left: calc(50% + var(--tail, 0px)); top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: #2b2340; }
+.tg-bubble.tg-bubble-below { transform: translate(-50%, 10px); }
+.tg-bubble.tg-bubble-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #2b2340; }
+.tg-turn { display: none; }
+@media (orientation: portrait) and (max-width: 700px) { .tg-turn { display: flex; } }
+.tg-turn-icon { display: inline-block; font-size: 22px; animation: tg-turn 2.4s ease-in-out infinite; }
+@keyframes tg-turn { 0%, 35% { transform: rotate(0); } 55%, 90% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .tg-turn-icon { animation: none; } }
+@media (orientation: landscape) and (max-height: 500px) { .tg-figure { max-height: 88vh; } }
 .tg-zoom { display: flex; gap: 4px; justify-content: flex-end; align-items: center; margin-bottom: 4px; }
 .tg-zoom .small { margin-right: auto; }
 .tg-zoom .btn { min-width: 36px; padding: 2px 10px; }
@@ -406,3 +417,6 @@ mark { background: #ffe58a; }
 @media (prefers-reduced-motion: reduce) { .tg-loading-img, .tg-loading-ball { animation: none; } }
 .tg-group h2 { margin: 18px 0 8px; }
 .tg-pack .tg-icon { font-size: 34px; line-height: 1; }
+.tg-explore:fullscreen { background: #fffdf8; padding: 10px; overflow: auto; }
+.tg-explore:fullscreen .tg-figure { max-height: calc(100vh - 70px); }
+.tg-explore:fullscreen .tg-turn { display: none; }

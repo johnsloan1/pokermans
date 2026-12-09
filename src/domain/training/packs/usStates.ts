@@ -61,6 +61,7 @@ const KEY = (['West', 'Midwest', 'South', 'Northeast'] as Region[]).map((r, i) =
 const byRegion = (r: Region) => STATES.filter((s) => s[3] === r).map((s) => s[0]);
 
 const body: PackBody = {
+  popup: ['{facts.capital}, {label}'],
   figure: {
     viewBox: [-62, 10, 1052, 600],
     background: KEY.map(({ r, x, y }) => ({ shape: { kind: 'rect' as const, x, y, w: 16, h: 16, rx: 3 }, fill: REGION_FILL[r], stroke: '#6d6480' })),

@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useApp, useData } from '../../app/store';
 import { href, navigate, type Route } from '../../app/router';
 import { Back } from '../../components/ui';
 import { loadStudy } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { nowIso } from '../../adapters/storage/db';
-import { PACKS, packInfo, itemOf, packQuestions, type TrainingPack } from '../../domain/training';
+import { PACKS, packInfo, itemOf, packQuestions, popupText, type TrainingPack } from '../../domain/training';
 import { usePack, PackLoading } from './usePack';
 import { studySet } from '../../domain/training/study';
 import { rewardsConfig } from '../../domain/economy/rewards';
@@ -69,9 +69,36 @@ function PackPage({ id, tab, unitId }: { id: string; tab: string; unitId: string
   );
 }
 
+/** Phones held upright: suggest turning sideways for wide pictures; offer full screen where the browser can lock sideways. */
+function TurnHint({ target }: { target: React.RefObject<HTMLDivElement | null> }) {
+  const [hidden, setHidden] = useState(false);
+  if (hidden) return null;
+  const orient = (screen as Screen & { orientation?: { lock?: (o: string) => Promise<void> } }).orientation;
+  const canLock = !!document.fullscreenEnabled && typeof orient?.lock === 'function';
+  async function full() {
+    try {
+      await target.current?.requestFullscreen();
+      await orient?.lock?.('landscape');
+    } catch { /* Not allowed here (iPhone): turning the phone still works. */ }
+  }
+  return (
+    <div className="tg-turn row gap small" role="note" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <span className="tg-turn-icon" aria-hidden="true">📱</span>
+      <span style={{ flex: 1, minWidth: 160 }}>This one is wide. Turn your phone sideways to see it bigger.</span>
+      {canLock && <button type="button" className="btn small" onClick={full}>Full screen sideways</button>}
+      <button type="button" className="btn ghost small" onClick={() => setHidden(true)}>OK</button>
+    </div>
+  );
+}
+
 function Explore({ pack }: { pack: TrainingPack }) {
   const [sel, setSel] = useState<string | null>(null);
+  const [bubble, setBubble] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const item = sel ? itemOf(pack, sel) : undefined;
+  // First tap: pick it and show the bubble. Tapping it again hides the bubble; the facts stay.
+  const pick = (k: string) => { if (k === sel) setBubble((b) => !b); else { setSel(k); setBubble(true); } };
+  const [, , vw, vh] = pack.figure.viewBox;
   const factName: Record<string, string> = {
     symbol: 'Symbol', number: 'Atomic number', mass: 'Atomic mass (amu)', massNumber: 'Mass number (most stable)', state: 'State at room temperature', kind: 'Type',
     family: 'Family', group: 'Group', period: 'Period', valence: 'Valence electrons', capital: 'Capital', code: 'Postal code', region: 'Region', job: 'What it does',
@@ -79,9 +106,10 @@ function Explore({ pack }: { pack: TrainingPack }) {
     ...pack.factNames,
   };
   return (
-    <div className="stack">
-      <p className="small muted">Click any {pack.noun} to see what to know about it.</p>
-      <PackFigure pack={pack} onPick={setSel} selected={sel} />
+    <div className="stack tg-explore" ref={box}>
+      <p className="small muted">Tap any {pack.noun} to see what it is; tap it again to hide the label. What to know about it shows below.</p>
+      {vw / vh >= 1.4 && <TurnHint target={box} />}
+      <PackFigure pack={pack} onPick={pick} selected={sel} popup={item && bubble ? popupText(pack, item) : null} />
       {item && (
         <div className="panel" aria-live="polite">
           <h2 style={{ marginTop: 0 }}>{item.label}</h2>

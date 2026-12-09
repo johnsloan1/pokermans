@@ -30,6 +30,7 @@ const items: PackItem[] = GROUPS.map(([key, label, at, culture, rx, ry, desc]) =
 });
 
 const body: PackBody = {
+  popup: ['{label} ({facts.culture})'],
   figure: {
     ...baseFigure(),
     texts: [...(baseFigure().texts ?? []), { x: 20, y: 30, text: 'Colors show culture regions: Southeastern (green), Gulf (purple), Plains (gold), Pueblo (brown). Areas are approximate.', size: 14 }],

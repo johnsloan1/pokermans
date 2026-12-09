@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Decoration, FigureText, PackItem, Shape, TrainingPack } from '../../domain/training/types';
 
 function shapeEl(s: Shape, props: Record<string, unknown>, key?: string | number): ReactNode {
@@ -133,7 +133,45 @@ function useZoom(base: View, enabled: boolean) {
  * Draws a pack's picture. Items can be clicked (onPick) and marked. Labels that
  * would give an answer away (FigureText.label) show only when showLabels is on.
  */
-export function PackFigure({ pack, highlight, onPick, marks = {}, showLabels = true, selected, className, title, zoomable = true }: {
+/**
+ * A label bubble pointing at an item: placed in the wrapper over the item's
+ * centre (below it when near the top), kept inside the picture's width, and
+ * moved along with zoom and pan. Clicks pass through it.
+ */
+function Bubble({ text, itemKey, svgRef, wrapRef, view }: {
+  text: string; itemKey: string;
+  svgRef: React.RefObject<SVGSVGElement | null>; wrapRef: React.RefObject<HTMLDivElement | null>; view: View;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const on = () => bump((n) => n + 1);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  useLayoutEffect(() => {
+    const el = ref.current, svg = svgRef.current, wrap = wrapRef.current;
+    const g = svg?.querySelector(`[data-key="${CSS.escape(itemKey)}"]`);
+    if (!el || !svg || !wrap || !g) return;
+    const b = g.getBoundingClientRect(), s = svg.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    // The visible part of the item (it may be partly off screen when zoomed).
+    const l = Math.max(b.left, s.left), r = Math.min(b.right, s.right);
+    const t = Math.max(b.top, s.top), btm = Math.min(b.bottom, s.bottom);
+    if (l >= r || t >= btm) { el.style.visibility = 'hidden'; return; }
+    el.style.visibility = '';
+    const cx = (l + r) / 2, cy = (t + btm) / 2;
+    const below = cy - s.top < el.offsetHeight + 14;
+    el.classList.toggle('tg-bubble-below', below);
+    el.style.top = `${cy - w.top}px`;
+    const half = el.offsetWidth / 2;
+    const left = Math.min(s.right - w.left - half - 4, Math.max(s.left - w.left + half + 4, cx - w.left));
+    el.style.left = `${left}px`;
+    el.style.setProperty('--tail', `${cx - w.left - left}px`);
+  });
+  return <div ref={ref} className="tg-bubble" role="status" aria-live="polite" data-view={view.join(',')}>{text}</div>;
+}
+
+export function PackFigure({ pack, highlight, onPick, marks = {}, showLabels = true, selected, className, title, zoomable = true, popup }: {
   pack: TrainingPack;
   highlight?: string | null;
   onPick?: (key: string) => void;
@@ -144,9 +182,12 @@ export function PackFigure({ pack, highlight, onPick, marks = {}, showLabels = t
   title?: string;
   /** Pinch / buttons to zoom (off for small previews). */
   zoomable?: boolean;
+  /** Text for a bubble pointing at the selected item (zoomable pictures only). */
+  popup?: string | null;
 }) {
   const f = pack.figure;
   const z = useZoom(f.viewBox, zoomable);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const ts = Math.pow(z.view[2] / f.viewBox[2], 0.6);
   const itemEl = (it: PackItem, n: number) => {
     const mark = marks[it.key];
@@ -154,6 +195,7 @@ export function PackFigure({ pack, highlight, onPick, marks = {}, showLabels = t
     return (
       <g
         key={it.key}
+        data-key={it.key}
         className={cls}
         role={onPick ? 'button' : undefined}
         tabIndex={onPick ? 0 : undefined}
@@ -187,7 +229,7 @@ export function PackFigure({ pack, highlight, onPick, marks = {}, showLabels = t
   );
   if (!zoomable) return svg;
   return (
-    <div className="tg-wrap">
+    <div className="tg-wrap" ref={wrapRef}>
       <div className="tg-zoom" role="group" aria-label="Zoom">
         <span className="small muted">{z.zoomed ? 'Drag to move around.' : 'Pinch or use + to zoom.'}</span>
         <button type="button" className="btn" aria-label="Zoom in" disabled={z.atMax} onClick={() => z.zoomBy(1.6)}>+</button>
@@ -195,6 +237,7 @@ export function PackFigure({ pack, highlight, onPick, marks = {}, showLabels = t
         <button type="button" className="btn" disabled={!z.zoomed} onClick={z.reset}>Reset</button>
       </div>
       {svg}
+      {popup && selected && <Bubble text={popup} itemKey={selected} svgRef={z.svgRef} wrapRef={wrapRef} view={z.view} />}
     </div>
   );
 }

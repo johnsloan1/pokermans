@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { PACKS, loadPack, itemOf, packQuestions, gradePackAnswer, detectPacks, type TrainingPack } from '../src/domain/training';
+import { PACKS, loadPack, itemOf, packQuestions, gradePackAnswer, detectPacks, popupText, type TrainingPack } from '../src/domain/training';
 import { trainingSessionGrants, tierAmount } from '../src/domain/economy/rewards';
 import { studySet } from '../src/domain/training/study';
 import { grade, validateQuestion } from '../src/domain/study/grading';
@@ -147,5 +147,16 @@ describe('math answers', () => {
       const neg = questions.find((q) => q.answerRule?.kind === 'math' && q.answer.startsWith('-'))!;
       expect(grade(neg, neg.answer.slice(1)), neg.id).toBe('incorrect');
     }
+  });
+});
+
+describe('Explore bubble text', () => {
+  it('names the capital with the state, and falls back to the label', async () => {
+    const us = await loadPack('us-states');
+    expect(popupText(us, itemOf(us, 'TX')!)).toBe('Austin, Texas');
+    const pt = await loadPack('periodic-table');
+    expect(popupText(pt, itemOf(pt, 'Fe')!)).toBe('Iron · atomic number 26');
+    const rivers = await loadPack('texas-rivers');
+    expect(popupText(rivers, rivers.items[0])).toBe(rivers.items[0].label);
   });
 });
