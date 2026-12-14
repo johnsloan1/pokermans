@@ -166,3 +166,11 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 - **Owner decision:** any study game or tool that already exists should be part of a unit's regular study, so an upload adds the Training Ground packs its pages cover without asking.
 - Adding is stricter than suggesting (`domain/training/match.ts`): it needs a telling phrase or several matches, the subject's name must not point elsewhere (no geometry in English), and Texas and US-states packs need those places to be the topic. Weaker matches stay as one-tap suggestions on the guide's page.
 - Guides uploaded before this are not changed on their own; their page offers the packs.
+
+## 2026-12-13 — Big uploads, unanswered reviews, ready-made sets
+
+- **Owner decisions:** review questions without answers may be answered from general knowledge for the Texas standards (TEKS), and those answers are labelled; a key uploaded later amends them. The teacher's key always wins over notes, and notes win over general knowledge.
+- Long uploads are split into units and pause at the daily limit, so nothing is dropped without saying so.
+- What is sent to Claude now includes the subject's name, and pictures of review pages whose questions depend on a graph or diagram.
+- **Ready-made question sets** (owner: avoid using the site's budget). Sets are written and checked outside the site, stored on the server, and reach a player only when the admin sends them. The player's app adds them without calling Claude. Set files hold student material, so they stay in the ignored `private/` folder.
+- App versions that don't know about sets aren't offered them, so an open old tab can't mishandle one.

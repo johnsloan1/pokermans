@@ -21,6 +21,7 @@ interface PageItem {
   rotation: 0 | 90 | 180 | 270;
   warnings: string[];
   checksum: string;
+  mixed?: boolean;
 }
 
 let keySeq = 0;
@@ -112,7 +113,7 @@ export function ImportPage({ query }: { query: URLSearchParams }) {
       const newPages: NewPage[] = [];
       for (const p of pages) {
         const image = p.blob && p.rotation ? await rotateImage(p.blob, p.rotation) : p.blob;
-        newPages.push({ text: p.text, textOrigin: p.kind === 'pdf' || p.kind === 'doc' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: image ?? null, warnings: p.warnings });
+        newPages.push({ text: p.text, textOrigin: p.kind === 'pdf' || p.kind === 'doc' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: image ?? null, warnings: p.warnings, mixed: p.mixed });
       }
       let sourceId = appendTo;
       if (appendTo) await appendPages(db, appendTo, newPages);

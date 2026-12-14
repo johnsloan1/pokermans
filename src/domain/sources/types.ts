@@ -15,6 +15,12 @@ export interface Source {
   demo?: boolean;
   /** Bumped by "Start over": the next question run is a fresh one. */
   round?: number;
+  /** A long file covering several units: which pages belong to which unit (page numbers, inclusive). */
+  /** Came as a ready-made question set: nothing to read or write. */
+  readyMade?: boolean;
+  sections?: { unitId: string; from: number; to: number }[];
+  /** Claude's limit was reached part way: the app carries on by itself once Claude is available again. */
+  waiting?: { since: string; message: string; pagesLeft: number };
   createdAt: string;
   updatedAt: string;
 }
@@ -34,6 +40,8 @@ export interface SourcePage {
   checksum?: string;
   revision: number;
   warnings?: string[];
+  /** Has real text, but a large picture too (a table or diagram the text doesn't include). */
+  mixed?: boolean;
 }
 
 export type JobStage = 'queued' | 'extracting' | 'generating' | 'review' | 'cancelled' | 'error';
@@ -51,6 +59,10 @@ export interface IngestionJob {
   draftIds: string[];
   errors: string[];
   cancelRequested?: boolean;
+  /** Set when the writer's limit stopped this run before every page was done. */
+  paused?: string;
+  /** What answer keys did to questions that were already there. */
+  keyed?: { confirmed: number; corrected: number };
   createdAt: string;
   updatedAt: string;
 }

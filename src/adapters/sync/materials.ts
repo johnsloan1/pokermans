@@ -10,8 +10,9 @@ export interface MaterialDrop {
   files: { idx: number; name: string; type: string; size: number }[];
 }
 
+/** `sets=1` tells the server this version of the app can open ready-made sets; older ones never see them. */
 export async function pendingMaterial(api: Api): Promise<MaterialDrop[]> {
-  return (await callJson<{ drops: MaterialDrop[] }>(api, 'GET', '/api/materials')).drops;
+  return (await callJson<{ drops: MaterialDrop[] }>(api, 'GET', '/api/materials?sets=1')).drops;
 }
 
 export async function downloadMaterial(api: Api, drop: MaterialDrop): Promise<File[]> {

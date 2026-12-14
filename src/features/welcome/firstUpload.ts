@@ -1,6 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import type { DB } from '../../adapters/storage/db';
-import { quickUpload, type QuickState } from '../../adapters/quickStart';
+import { afterBuild, quickUpload, starterRound, type QuickState } from '../../adapters/quickStart';
+import { buildStudyMaterial, isBuilding } from '../../adapters/autoBuild';
+import type { Source } from '../../domain/sources/types';
+import type { Subject, Unit } from '../../domain/study/types';
+import { addQuestionSet } from '../../adapters/questionSets';
+import { parseQuestionSet, SET_FILE_TYPE } from '../../domain/study/questionSet';
+import { describePacks } from '../../adapters/pictures';
 import { readFiles } from '../../adapters/document/readFiles';
 import { browserApi } from '../../adapters/sync/api';
 import { pendingMaterial, downloadMaterial, confirmMaterial } from '../../adapters/sync/materials';
@@ -63,10 +69,11 @@ export async function startFirstUpload(subject: string, files: File[], d: StartD
     emit({ ...current!, byClaude });
     let told = false;
     await quickUpload(d.db, subject, read.pages, read.originals, {
-      writer: byClaude ? claudeWriter(api) : mockProvider,
+      writer: byClaude ? claudeWriter(api, { pictures: true }) : mockProvider,
       promptVersion: byClaude ? CLAUDE_PROMPT_VERSION : MOCK_PROMPT_VERSION,
       reader: byClaude ? claudeReader : deviceReader,
       fallbackReader: deviceReader,
+      readMixed: byClaude,
     }, (s) => {
       emit({ ...current!, ...s, running: s.stage !== 'done' && s.stage !== 'failed' });
       if (s.sessionId && !told) { told = true; d.refresh(); d.onRound(s.sessionId); }
@@ -91,6 +98,25 @@ export interface DeliveryDeps {
 
 let checking = false;
 
+/** A ready-made question set: its questions go straight into play, and Claude isn't used. */
+export async function receiveSet(d: DeliveryDeps, file: Blob, note: string | null, confirm: () => Promise<void>): Promise<void> {
+  let raw: unknown = null;
+  try { raw = JSON.parse(await file.text()); } catch { /* reported below */ }
+  const { set } = parseQuestionSet(raw);
+  if (!set) { await confirm(); d.toast('A question set arrived, but PokerMans couldn’t open it.'); return; }
+  const r = await addQuestionSet(d.db, set);
+  await confirm(); // adding it twice does nothing, so a lost confirmation is harmless
+  const firstTime = !d.settings.firstUploadAt;
+  if (firstTime) await d.updateSettings({ firstUploadAt: new Date().toISOString() });
+  const parts = [r.added ? `${r.added} new ${set.subject} questions are ready` : r.updated ? '' : `You already have “${set.title}”`, r.updated ? `${r.updated} answer${r.updated === 1 ? ' was' : 's were'} corrected` : ''].filter(Boolean);
+  d.toast(`${parts.join(', and ')}${r.added && r.pictures.length ? `, with picture practice: ${describePacks(r.pictures)}` : ''}.${note ? ` ${note}` : ''}`);
+  d.refresh();
+  if (firstTime && r.startWith.length) {
+    const src = (await d.db.get('sources', r.sourceId)) as Source;
+    d.onRound?.((await starterRound(d.db, src.unitId, r.startWith)).id, set.subject);
+  }
+}
+
 /**
  * Picks up study material the admin uploaded for this player and adds it exactly
  * like the player's own upload: pages saved to the library, read, and questions
@@ -106,6 +132,7 @@ export async function receiveMaterial(d: DeliveryDeps): Promise<boolean> {
     const [drop] = await pendingMaterial(api);
     if (!drop) return false;
     const files = await downloadMaterial(api, drop);
+    if (drop.files[0]?.type === SET_FILE_TYPE) { await receiveSet(d, files[0], drop.note, () => confirmMaterial(api, drop.id)); return true; }
     const read = await readFiles(files, () => {});
     if (!read.pages.length) {
       // Nothing usable: confirm anyway so it doesn't keep coming back, and say so.
@@ -125,10 +152,11 @@ export async function receiveMaterial(d: DeliveryDeps): Promise<boolean> {
     d.toast(`New study material for ${drop.subject} arrived${drop.note ? `: ${drop.note}` : ''}. Writing questions now.`);
     let confirmed = false, told = false;
     await quickUpload(d.db, drop.subject, read.pages, read.originals, {
-      writer: byClaude ? claudeWriter(api) : mockProvider,
+      writer: byClaude ? claudeWriter(api, { pictures: true }) : mockProvider,
       promptVersion: byClaude ? CLAUDE_PROMPT_VERSION : MOCK_PROMPT_VERSION,
       reader: byClaude ? claudeReader : deviceReader,
       fallbackReader: deviceReader,
+      readMixed: byClaude,
       unitName: drop.unit ?? 'Added for you',
     }, (s) => {
       emit({ ...current!, ...s, running: s.stage !== 'done' && s.stage !== 'failed' });
@@ -140,6 +168,42 @@ export async function receiveMaterial(d: DeliveryDeps): Promise<boolean> {
     return true;
   } catch (e) {
     if (current?.running) emit({ ...current, running: false, stage: 'failed', error: (e as Error).message });
+    return false;
+  } finally {
+    checking = false;
+    d.refresh();
+  }
+}
+
+/**
+ * Carries on with a file that stopped at Claude's limit. Called when the app opens
+ * and every few minutes while it's open; does nothing until Claude is available
+ * again. Pages already done are skipped. Returns true if a file was worked on.
+ */
+export async function resumeWaiting(d: Pick<DeliveryDeps, 'db' | 'settings' | 'refresh' | 'toast'>): Promise<boolean> {
+  if (checking || current?.running || isBuilding() || !d.settings.aiConsent[CLAUDE_WRITER_ID]) return false;
+  checking = true;
+  try {
+    const source = ((await d.db.getAll('sources')) as Source[]).filter((s) => s.waiting).sort((a, b) => a.waiting!.since.localeCompare(b.waiting!.since))[0];
+    if (!source) return false;
+    const api = browserApi();
+    if (!(await claudeStatus(api)).available) return false;
+    const unit = (await d.db.get('units', source.unitId)) as Unit | undefined;
+    const subject = unit ? ((await d.db.get('subjects', unit.subjectId)) as Subject | undefined)?.name ?? unit.name : source.title;
+    const pictures = !!d.settings.aiConsent[CLAUDE_READER_ID];
+    const job: FirstUploadState = { running: true, subject, byClaude: true, ready: 0, stage: 'writing', sourceId: source.id, sessionId: 'resumed', message: 'Carrying on with your pages…' };
+    emit(job);
+    const r = await buildStudyMaterial(d.db, source.id, {
+      writer: claudeWriter(api, { pictures }), promptVersion: CLAUDE_PROMPT_VERSION,
+      reader: pictures ? claudeReader : deviceReader, fallbackReader: deviceReader, readMixed: pictures,
+      onReady: (ids) => emit({ ...job, ready: ids.length }),
+    });
+    emit({ ...job, running: false, stage: 'done', ready: r.ready, message: '' });
+    const extra = afterBuild(r);
+    if (r.ready || extra) d.toast(`${r.ready} more ${subject} question${r.ready === 1 ? '' : 's'} ready.${extra ? ` ${extra}` : ''}`);
+    return !r.waiting;
+  } catch {
+    if (current?.running) emit(null); // still marked as waiting: tried again later
     return false;
   } finally {
     checking = false;

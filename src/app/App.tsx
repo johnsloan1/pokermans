@@ -1,6 +1,6 @@
 import { GiftAlerts, turnOffAlertsHere } from '../components/GiftAlerts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { receiveMaterial } from '../features/welcome/firstUpload';
+import { receiveMaterial, resumeWaiting } from '../features/welcome/firstUpload';
 import { useApp } from './store';
 import { useRoute, href } from './router';
 import { Home } from '../features/home/Home';
@@ -65,6 +65,8 @@ function MaterialPickup() {
     const check = async () => {
       // Keep going while uploads keep arriving (one at a time).
       while (!stopped && await receiveMaterial({ ...deps.current, onRound: (_id, subject) => toast(`5 new ${subject} flash cards are ready. Tap Continue on Headquarters to play them.`) })) { /* next */ }
+      // Files that stopped at Claude's limit carry on once it's available again.
+      while (!stopped && await resumeWaiting(deps.current)) { /* next */ }
     };
     void check();
     const onVis = () => { if (document.visibilityState === 'visible') void check(); };

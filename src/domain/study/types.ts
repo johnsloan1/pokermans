@@ -23,6 +23,14 @@ export interface NumericRule {
 /** Math answers: numbers, fractions, mixed numbers and coordinate pairs are compared by value (−2 is not 2; 3/4 is 0.75). */
 export interface MathRule { kind: 'math' }
 
+/**
+ * Where the answer to a question from a review or practice test came from:
+ * page = written on the page itself, key = an answer key (added later or with it),
+ * notes = found elsewhere in the player's material, general = standard course
+ * knowledge, not in the material (always labelled when the answer is shown).
+ */
+export type AnswerBasis = 'page' | 'key' | 'notes' | 'general';
+
 export interface Question {
   id: string;
   unitId: string;
@@ -38,6 +46,11 @@ export interface Question {
   /** A Training Ground picture shown with the question. */
   figure?: QuestionFigure;
   rationale?: string;
+  answerBasis?: AnswerBasis;
+  /** The review it was on and its number there, so an answer key can be matched to it. */
+  review?: { title: string; number: string };
+  /** Page whose picture (a graph, a drawing) is needed to answer. */
+  pagePicture?: string;
   hint?: string;
   difficulty?: 1 | 2 | 3;
   sourceRefs: SourceRef[];

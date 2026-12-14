@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/store';
 import { href, navigate } from '../../app/router';
-import { starterRound, FIRST_ROUND } from '../../adapters/quickStart';
+import { afterBuild, starterRound, FIRST_ROUND } from '../../adapters/quickStart';
 import { describePacks, pictureCards, withPictures } from '../../adapters/pictures';
 import { reportBackground } from '../welcome/firstUpload';
 import { browserApi } from '../../adapters/sync/api';
@@ -38,6 +38,8 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
   const abort = useRef<AbortController | null>(null);
   const started = useRef(false);
 
+  const [subjectId, setSubjectId] = useState<string | null>(null);
+  useEffect(() => { void db.get('units', source.unitId).then((u) => setSubjectId((u as { subjectId: string } | undefined)?.subjectId ?? null)); }, [db, source.unitId]);
   const consented = !!settings.aiConsent[CLAUDE_WRITER_ID];
   const claudeReady = !!account && claude?.available === true;
 
@@ -83,10 +85,11 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
           if (roundId) reportBackground({ running: true, subject: label, byClaude: useClaude, ready: ids.length, sessionId: roundId, message: 'Writing the rest of your cards…' });
           else if (ids.length >= FIRST_ROUND) starting = starting.then(() => go(ids));
         } : undefined,
-        writer: useClaude ? claudeWriter(api) : mockProvider,
+        writer: useClaude ? claudeWriter(api, { pictures: !!settings.aiConsent[CLAUDE_READER_ID] }) : mockProvider,
         promptVersion: useClaude ? CLAUDE_PROMPT_VERSION : MOCK_PROMPT_VERSION,
         reader: useClaude && settings.aiConsent[CLAUDE_READER_ID] ? claudeReader : deviceReader,
         fallbackReader: deviceReader,
+        readMixed: useClaude && !!settings.aiConsent[CLAUDE_READER_ID],
         reviewFirst,
         signal: abort.current.signal,
         onProgress: setBusy,
@@ -103,6 +106,8 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
       }
       if (roundId) reportBackground({ running: false, subject: label, byClaude: useClaude, ready: r.ready + pictureCount, sessionId: roundId, stage: 'done', message: `${r.ready + pictureCount} questions ready.` });
       if (r.pictures.length) toast(`Picture practice in this unit: ${describePacks(r.pictures)}`);
+      const extra = afterBuild(r);
+      if (jump && extra) toast(extra);
       setResult({ ...r, writer: w });
     } catch (e) {
       setResult({ ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, pictures: [], notes: [(e as Error).message], cancelled: false, writer: w });
@@ -119,18 +124,19 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
     void run(writer);
   }
 
-  const unitStudy = `study?kind=units&unit=${encodeURIComponent(source.unitId)}&activity=review`;
+  const unitStudy = result?.units?.length && subjectId ? `study?kind=subject&subject=${encodeURIComponent(subjectId)}&activity=review` : `study?kind=units&unit=${encodeURIComponent(source.unitId)}&activity=review`;
 
   return (
     <section className="panel stack build-panel" aria-labelledby="build-h">
       <h2 id="build-h">Make study material</h2>
       {!busy && !result && (
         <>
+          {source.waiting && <p className="notice info small">{afterBuild({ waiting: source.waiting })}</p>}
           <p className="small">Reads the pages, writes practice questions from them and gets them ready to study, all in one go.</p>
           <fieldset>
             <legend className="sr-only">Who writes the questions</legend>
             <div className="choice-list reader-choice">
-              <label><input type="radio" name="writer" checked={writer === 'claude'} disabled={!claudeReady} onChange={() => setWriter('claude')} /><span><strong>Claude AI</strong> (best). Writes flashcards, multiple choice, true/false, fill-in-the-blank and short-answer questions covering the whole guide. The page text (and page photos that still need reading) is sent to Anthropic; nothing else.
+              <label><input type="radio" name="writer" checked={writer === 'claude'} disabled={!claudeReady} onChange={() => setWriter('claude')} /><span><strong>Claude AI</strong> (best). Writes flashcards, multiple choice, true/false, fill-in-the-blank and short-answer questions covering the whole guide. The page text (and pictures of scanned pages and pages with graphs, tables or review questions) is sent to Anthropic; nothing else.
                 {claude && !claude.available && <em className="muted"> {claude.message}</em>}
                 {!claude && <em className="muted"> Checking…</em>}
               </span></label>
@@ -187,6 +193,7 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
           {result.ready > 0 && <p className="build-ready"><strong>Ready to study: {result.ready} question{result.ready === 1 ? '' : 's'}</strong> from {result.pagesUsed} page{result.pagesUsed === 1 ? '' : 's'}.{result.writer === 'device' && ' Made on this device by the pattern-matcher (not AI), so expect some rough ones.'}{result.replaced > 0 && ` They replace ${result.replaced} earlier on-device question${result.replaced === 1 ? '' : 's'}.`}</p>}
           {result.ready === 0 && result.needsLook === 0 && !result.cancelled && <p className="notice">No new questions this time.{result.pagesUsed === 0 ? ' No page had readable text yet.' : ' Every page was already done.'}</p>}
           {result.pictures.length > 0 && <p className="notice info small">Picture practice in this unit: {describePacks(result.pictures)}. It’s mixed into your study rounds; see below to remove any.</p>}
+          {afterBuild(result) && <p className="notice info small">{afterBuild(result)}</p>}
           {result.cancelled && <p className="notice small">Stopped. Pages already done are kept; press the button again to carry on.</p>}
           <div className="row gap">
             {result.ready > 0 && <a className="btn primary big" href={href(unitStudy)}>Study now</a>}
@@ -219,10 +226,10 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
           setAskConsent(false);
           void run('claude');
         }}>
-          <p>To write your questions, PokerMans sends <strong>the text of these pages</strong> (and photos of pages that still need reading) to Anthropic, the company that makes Claude. Your name and the rest of your game are not sent.</p>
+          <p>To write your questions, PokerMans sends <strong>the text of these pages</strong> (and pictures of pages that are scanned or have graphs, tables or review questions) to Anthropic, the company that makes Claude. Your name and the rest of your game are not sent.</p>
           <ul className="small">
             <li>Under its terms for this kind of use, Anthropic doesn't train its AI on what's sent. It may keep it for a short time for safety checks.</li>
-            <li>Claude can make mistakes. Each question shows the line from your guide it came from, and questions that fail the automatic checks are kept aside.</li>
+            <li>Claude can make mistakes. Each question shows where in your guide it came from. If a review question’s answer isn’t in your notes, Claude answers it from what Texas classes at that grade teach and says so. Questions that fail the automatic checks are kept aside.</li>
             <li>It costs the person who runs PokerMans a few cents per page, within a monthly limit they set.</li>
           </ul>
           <p className="small">Choose Cancel to pick the on-device generator (not AI) instead. You can withdraw this any time in Settings.</p>

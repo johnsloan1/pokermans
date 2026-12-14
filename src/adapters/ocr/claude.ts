@@ -27,6 +27,14 @@ export async function readWithClaude(api: Api, image: Blob): Promise<ClaudeReadR
   return data as ClaudeReadResult;
 }
 
+/** A page picture as base64 JPEG, to send along with the page's text. */
+export async function pictureBase64(image: Blob): Promise<string> {
+  const bytes = new Uint8Array(await (await shrink(image)).arrayBuffer());
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
 /** Long side 1568 px is the largest size Claude uses without scaling down itself. */
 async function shrink(image: Blob, maxSide = 1568): Promise<Blob> {
   const bmp = await createImageBitmap(image);

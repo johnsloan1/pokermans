@@ -1,7 +1,7 @@
 import type { DB } from './storage/db';
 import { nowIso } from './storage/db';
 import { addTrainingSet } from './storage/repo';
-import { pagesOf } from './ingest';
+import { pagesOf, unitOfPage } from './ingest';
 import type { Source } from '../domain/sources/types';
 import type { Question, Subject, Unit } from '../domain/study/types';
 import { loadPack, packInfo } from '../domain/training';
@@ -33,6 +33,13 @@ export function unitPacks(questions: Question[], unitId: string): UnitPack[] {
 
 const guideText = async (db: DB, sourceId: string) => (await pagesOf(db, sourceId)).map((p) => p.text).join('\n');
 
+/** The guide's text per unit: one entry, or one for each unit of a long file that covers several. */
+async function textByUnit(db: DB, source: Source): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const p of await pagesOf(db, source.id)) { const u = unitOfPage(source, p.index); out.set(u, `${out.get(u) ?? ''}${p.text}\n`); }
+  return out;
+}
+
 /**
  * Adds every pack this guide's pages clearly cover to its unit. Runs on the
  * device and sends nothing. Safe to run again. Packs the player took out of the
@@ -40,15 +47,17 @@ const guideText = async (db: DB, sourceId: string) => (await pagesOf(db, sourceI
  */
 export async function addPicturesFor(db: DB, sourceId: string): Promise<{ packs: UnitPack[]; notes: string[] }> {
   const source = (await db.get('sources', sourceId)) as Source;
-  const unit = (await db.get('units', source.unitId)) as Unit | undefined;
-  const subject = unit ? ((await db.get('subjects', unit.subjectId)) as Subject | undefined) : undefined;
-  const text = await guideText(db, sourceId);
-  const wanted = packsToAdd(text, subject?.name ?? '').filter((id) => !unit?.packsOff?.includes(id));
   const notes: string[] = [];
-  for (const id of wanted) {
-    try { await addPack(db, source.unitId, id, text, false); } catch { notes.push(`Couldn’t add ${packInfo(id)?.title ?? id} picture practice. Check the connection, then add it from the guide’s page.`); }
+  const packs: UnitPack[] = [];
+  for (const [unitId, text] of await textByUnit(db, source)) {
+    const unit = (await db.get('units', unitId)) as Unit | undefined;
+    const subject = unit ? ((await db.get('subjects', unit.subjectId)) as Subject | undefined) : undefined;
+    const wanted = packsToAdd(text, subject?.name ?? '').filter((id) => !unit?.packsOff?.includes(id));
+    for (const id of wanted) {
+      try { await addPack(db, unitId, id, text, false); } catch { notes.push(`Couldn’t add ${packInfo(id)?.title ?? id} picture practice. Check the connection, then add it from the guide’s page.`); }
+    }
+    packs.push(...unitPacks((await db.getAll('questions')) as Question[], unitId).filter((p) => wanted.includes(p.id)));
   }
-  const packs = unitPacks((await db.getAll('questions')) as Question[], source.unitId).filter((p) => wanted.includes(p.id));
   return { packs, notes };
 }
 
@@ -105,4 +114,4 @@ export async function pictureCards(db: DB, packs: UnitPack[]): Promise<string[]>
   return Array.from({ length: longest }, (_, i) => out.map((x) => x[i]).filter(Boolean)).flat();
 }
 
-export const describePacks = (packs: UnitPack[]): string => packs.map((p) => `${p.icon} ${p.title}`).join(', ');
+export const describePacks = (packs: UnitPack[]): string => [...new Set(packs.map((p) => `${p.icon} ${p.title}`))].join(', ');

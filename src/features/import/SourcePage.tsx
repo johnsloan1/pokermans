@@ -62,7 +62,7 @@ export function SourcePage({ sourceId, pageId, highlight, build }: { sourceId: s
       <h1>{source.title} {source.demo && <span className="chip demo">DEMO text</span>}</h1>
       <p className="muted small">{pages.length} page(s) · {source.kind}{source.teacher ? ` · ${source.teacher}` : ''} · added {new Date(source.createdAt).toLocaleDateString()}</p>
 
-      <BuildPanel source={source} auto={!!build} pageCount={pages.length} onDone={() => { if (build && location.hash.startsWith('#/source/')) history.replaceState(null, '', `#/source/${sourceId}`); }} />
+      {source.readyMade ? <p className="notice info">This is a ready-made question set. Its questions are already in your units, so there’s nothing to make here.</p> : <BuildPanel source={source} auto={!!build} pageCount={pages.length} onDone={() => { if (build && location.hash.startsWith('#/source/')) history.replaceState(null, '', `#/source/${sourceId}`); }} />}
       <UnitPictures unitId={source.unitId} questions={data.questions} guide={{ sourceId, text: pages.map((p) => p.text).join('\n') }} />
 
       <details className="panel more-tools">

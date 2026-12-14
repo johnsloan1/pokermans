@@ -12,6 +12,7 @@
     "typecheck": "tsc -b",
     "catalog:check": "vitest run tests/catalog.test.ts",
     "art": "node scripts/art.ts",
+    "add-set": "node scripts/addSet.ts",
     "vapid-key": "node scripts/vapidKey.ts"
   },
   "dependencies": {

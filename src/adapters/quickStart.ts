@@ -13,6 +13,15 @@ export const FIRST_ROUND = 5;
 /** Where a quick upload goes until the player organizes it. */
 export const FIRST_UNIT_NAME = 'My first upload';
 
+/** What else the player should know after a build: units, answer keys, and what's still to come. */
+export function afterBuild(r: Pick<BuildResult, 'waiting' | 'units' | 'keyed'>): string {
+  const out: string[] = [];
+  if (r.units?.length) out.push(`Sorted into ${r.units.length} units: ${r.units.join(', ')}.`);
+  if (r.keyed && r.keyed.confirmed + r.keyed.corrected > 0) out.push(`Answer key found: ${r.keyed.confirmed} answer${r.keyed.confirmed === 1 ? '' : 's'} confirmed, ${r.keyed.corrected} corrected.`);
+  if (r.waiting) out.push(`Claude stopped for now with ${r.waiting.pagesLeft} page${r.waiting.pagesLeft === 1 ? '' : 's'} left (${r.waiting.message.replace(/\s*(Try again|The on-device).*$/, '')}) PokerMans does the rest by itself the next time it's open and Claude is available.`);
+  return out.join(' ');
+}
+
 export interface QuickState {
   stage: 'saving' | 'reading' | 'writing' | 'finishing' | 'done' | 'failed';
   /** Questions ready to study so far. */
@@ -24,7 +33,7 @@ export interface QuickState {
   result?: BuildResult;
 }
 
-export type QuickOptions = Pick<BuildOptions, 'writer' | 'promptVersion' | 'reader' | 'fallbackReader' | 'signal'> & {
+export type QuickOptions = Pick<BuildOptions, 'writer' | 'promptVersion' | 'reader' | 'fallbackReader' | 'readMixed' | 'signal'> & {
   /** Unit to put the pages in (default "My first upload"). */
   unitName?: string;
   /** Start a 5-card flashcard round once 5 are ready (default true). */
@@ -60,7 +69,7 @@ export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[]
   const units = (await db.getAll('units')) as { id: string; subjectId: string; name: string; archived?: boolean }[];
   const unit = (o.unitName?.trim() && units.find((u) => u.subjectId === subject.id && !u.archived && u.name.trim().toLowerCase() === unitName.toLowerCase()))
     || (await repo.putUnit(db, subject.id, unitName, undefined, now()));
-  const newPages: NewPage[] = pages.map((p) => ({ text: p.text, textOrigin: p.kind === 'pdf' || p.kind === 'doc' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: p.blob ?? null, warnings: p.warnings }));
+  const newPages: NewPage[] = pages.map((p) => ({ text: p.text, textOrigin: p.kind === 'pdf' || p.kind === 'doc' ? 'embedded' : p.kind === 'text' ? 'pasted' : 'none', image: p.blob ?? null, warnings: p.warnings, mixed: p.mixed }));
   const kinds = new Set(pages.map((p) => p.kind));
   const kind: Source['kind'] = kinds.size > 1 ? 'mixed' : kinds.has('pdf') ? 'pdf' : kinds.has('doc') ? 'document' : kinds.has('image') ? 'images' : 'text';
   const checksum = await sha256Hex(pages.map((p) => p.checksum).join('|'));
@@ -90,6 +99,7 @@ export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[]
     const pics = await pictureCards(db, result.pictures);
     await startRound(approved.length >= 3 ? withPictures(approved, pics) : [...approved, ...pics]);
   }
-  set({ stage: total > 0 ? 'done' : 'failed', ready: Math.max(state.ready, total), result, message: total > 0 ? `${total} questions ready${pictureCount ? `, with picture practice: ${describePacks(result.pictures)}` : ''}.` : 'No questions could be made from these pages.' });
+  const extra = afterBuild(result);
+  set({ stage: total > 0 || result.waiting ? 'done' : 'failed', ready: Math.max(state.ready, total), result, message: total > 0 ? `${total} questions ready${pictureCount ? `, with picture practice: ${describePacks(result.pictures)}` : ''}.${extra ? ` ${extra}` : ''}` : result.waiting ? extra : 'No questions could be made from these pages.' });
   return state;
 }

@@ -425,3 +425,12 @@ mark { background: #ffe58a; }
 .tg-subject { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.03); }
 .tg-subject.done { background: #fff6d6; }
 .tg-subject progress { width: 100%; height: 8px; accent-color: #6a4fd8; }
+
+/* Where a review question's answer came from, and the page picture it needs */
+.answer-note { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 500; color: #4a5a3a; }
+.answer-note.general { color: #7a4300; background: #fff3d6; border: 1px solid #e8c77a; border-radius: 8px; padding: 4px 8px; }
+.page-picture { margin: 0; }
+.page-picture button { display: block; width: 100%; padding: 0; border: 1px solid #d9cfae; border-radius: 8px; background: #fff; cursor: zoom-in; }
+.page-picture img { display: block; width: 100%; max-height: min(340px, 45vh); object-fit: contain; }
+.page-picture.big button { cursor: zoom-out; }
+.page-picture.big img { height: auto; max-height: none; }

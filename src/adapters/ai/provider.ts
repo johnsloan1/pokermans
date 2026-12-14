@@ -1,4 +1,4 @@
-import type { QuestionMode, SourceRef } from '../../domain/study/types';
+import type { AnswerBasis, QuestionMode, SourceRef } from '../../domain/study/types';
 
 /**
  * Provider interface for extraction, generation and tutoring.
@@ -20,6 +20,12 @@ export interface AiProvider {
   status(): Promise<ProviderStatus>;
   extractPage(input: ExtractInput, signal?: AbortSignal): Promise<ExtractOutput>;
   generateDrafts(input: GenerateInput, signal?: AbortSignal): Promise<GenerateOutput>;
+  /** Reviews and practice tests: keep the teacher's questions, and answer the unanswered ones. Optional. */
+  answerReview?(input: ReviewInput, signal?: AbortSignal): Promise<GenerateOutput>;
+  /** Reads the answers to these questions off an answer key. Optional. */
+  applyKey?(input: KeyInput, signal?: AbortSignal): Promise<KeyAnswer[]>;
+  /** Which pages of a long file belong to which unit. Optional. */
+  findSections?(pages: { index: number; text: string }[], signal?: AbortSignal): Promise<{ title: string; from: number; to: number }[]>;
   alternativeWording(input: { prompt: string; answer: string; mode: QuestionMode; sourceText: string }, signal?: AbortSignal): Promise<DraftQuestion | null>;
   tutor(input: { question: string; pages: { pageId: string; sourceId: string; text: string }[] }, signal?: AbortSignal): Promise<{ answer: string; refs: SourceRef[]; outsideSource: boolean }>;
 }
@@ -40,6 +46,20 @@ export interface GenerateInput {
   scope: 'source_only' | 'broader_labeled';
 }
 
+export interface ReviewPage { sourceId: string; pageId: string; index: number; text: string; image?: Blob }
+export interface ReviewInput {
+  subjectName: string;
+  unitName: string;
+  pages: ReviewPage[];
+  /** Other pages of the player's material that may hold the answers. */
+  notes: { sourceId: string; pageId: string; index: number; text: string }[];
+}
+export interface KeyInput {
+  pages: ReviewPage[];
+  questions: { id: string; review: string; number: string; prompt: string; choices: string[]; answer: string }[];
+}
+export interface KeyAnswer { id: string; answer: string; accepted: string[]; pageId: string }
+
 export interface DraftConcept { key: string; title: string; refs: SourceRef[] }
 export interface DraftQuestion {
   conceptKey: string;
@@ -52,6 +72,11 @@ export interface DraftQuestion {
   difficulty?: 1 | 2 | 3;
   refs: SourceRef[];
   confidence: number;
+  answerBasis?: AnswerBasis;
+  review?: { title: string; number: string };
+  pagePicture?: string;
+  /** Why this one must not go straight into play. */
+  problem?: string;
 }
 export interface GenerateOutput { summary: string; concepts: DraftConcept[]; questions: DraftQuestion[]; warnings: string[] }
 

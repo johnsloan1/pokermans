@@ -15,6 +15,7 @@ import type { Ownership, PackInstance } from '../../adapters/storage/repo';
 import { CardFront } from '../../components/cards/CardFront';
 import { CardInspect, Modal } from '../../components/cards/CardInspect';
 import { useRoute, href } from '../../app/router';
+import { QuestionSets } from './QuestionSets';
 import { ACCEPT_FILES } from '../../adapters/document/readFiles';
 
 interface PlayerRow {
@@ -59,6 +60,7 @@ export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | 
   let page: ReactNode;
   if (section === 'player' && id) page = <PlayerDetail api={api} playerId={id} catalog={catalog} />;
   else if (section === 'catalog') page = <CatalogView catalog={catalog} />;
+  else if (section === 'sets') page = <QuestionSets api={api} />;
   else if (section === 'ai') page = <AiSettings api={api} />;
   else if (section === 'prices') page = <PriceSettings api={api} catalog={catalog} />;
   else if (section === 'inbox') page = <Inbox api={api} />;
@@ -67,7 +69,7 @@ export function AdminApp({ api, serverMode }: { api: Api; serverMode: boolean | 
 }
 
 function AdminFrame({ children, onSignOut, current }: { children: ReactNode; onSignOut?: () => void; current?: string }) {
-  const tabs: [string, string][] = [['', 'Players'], ['inbox', 'Inbox'], ['ai', 'AI reading'], ['prices', 'Shop prices'], ['catalog', 'Cards & creatures']];
+  const tabs: [string, string][] = [['', 'Players'], ['sets', 'Question sets'], ['inbox', 'Inbox'], ['ai', 'AI reading'], ['prices', 'Shop prices'], ['catalog', 'Cards & creatures']];
   return (
     <div className="admin">
       <header className="admin-top">

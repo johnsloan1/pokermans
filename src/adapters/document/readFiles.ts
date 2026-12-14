@@ -9,7 +9,12 @@ export interface ReadPage {
   text: string;
   warnings: string[];
   checksum: string;
+  /** Some text, but a large picture as well: worth reading the picture too. */
+  mixed?: boolean;
 }
+
+/** A page where a picture takes up a good part and the text is short: a table or diagram the text leaves out. */
+export const isMixed = (text: string, pictureShare: number): boolean => text.trim().length >= 40 && text.trim().length < 700 && pictureShare >= 0.3;
 
 export interface ReadResult { pages: ReadPage[]; originals: { blob: Blob; name: string }[]; errors: string[] }
 
@@ -37,7 +42,7 @@ export async function readFiles(files: File[], onBusy: (msg: string) => void = (
         const fileSum = await sha256Hex(await f.arrayBuffer());
         for (const p of out) {
           const warnings = p.text.trim().length < 40 ? ['No embedded text on this page (probably scanned). After saving, use “Read text from photos” or type the text.'] : [];
-          pages.push({ kind: 'pdf', name: `${f.name} p${p.index}`, blob: p.image ?? undefined, text: p.text, warnings, checksum: await sha256Hex(`${fileSum}:${p.index}`) });
+          pages.push({ kind: 'pdf', name: `${f.name} p${p.index}`, blob: p.image ?? undefined, text: p.text, warnings, checksum: await sha256Hex(`${fileSum}:${p.index}`), mixed: isMixed(p.text, p.pictureShare ?? 0) || undefined });
         }
         originals.push({ blob: f, name: f.name });
       } else if (kind === 'jpeg' || kind === 'png' || kind === 'webp') {

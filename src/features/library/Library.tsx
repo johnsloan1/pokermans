@@ -1,3 +1,4 @@
+import { AnswerNote } from '../../components/AnswerNote';
 import { useState } from 'react';
 import { useApp, useData } from '../../app/store';
 import { href, navigate } from '../../app/router';
@@ -202,7 +203,7 @@ export function UnitPage({ unitId }: { unitId: string }) {
           <tbody>
             {shown.map((q) => (
               <tr key={q.id}>
-                <td>{q.prompt}<div className="muted small">Answer: {q.answerLabel ?? q.answer}</div>{q.sourceRefs[0] && <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>Show source</a>}</td>
+                <td>{q.prompt}<div className="muted small">Answer: {q.answerLabel ?? q.answer} <AnswerNote q={q} /></div>{q.sourceRefs[0] && <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>Show source</a>}</td>
                 <td>{q.mode}</td>
                 <td><span className={`chip ${q.status === 'approved' ? 'ok' : q.status === 'flagged' ? 'warn' : 'draft'}`}>{q.status}</span>{q.origin.kind === 'mock-ai' && <span className="chip mock">mock</span>}{q.revision > 1 && <span className="muted small"> r{q.revision}</span>}</td>
                 <td className="row gap">

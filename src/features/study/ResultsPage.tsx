@@ -1,3 +1,4 @@
+import { AnswerNote } from '../../components/AnswerNote';
 import { useApp, useData, cryptoRand } from '../../app/store';
 import { sessionAttempts, loadStudy } from '../../adapters/storage/queries';
 import { continuePlan, displayPrompt } from '../../domain/study/session';
@@ -80,7 +81,7 @@ export function ResultsPage({ sessionId }: { sessionId: string }) {
         <section className="panel">
           <h2>Worth another look</h2>
           <ul className="plain">
-            {missedIds.map((id) => { const q = qs.get(id); return q ? <li key={id}><strong>{displayPrompt(q)}</strong><br />Answer: {q.answerLabel ?? q.answer}{q.rationale ? <span className="muted small"> — {q.rationale}</span> : null}{q.sourceRefs[0] && <> · <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>source</a></>}</li> : null; })}
+            {missedIds.map((id) => { const q = qs.get(id); return q ? <li key={id}><strong>{displayPrompt(q)}</strong><br />Answer: {q.answerLabel ?? q.answer} <AnswerNote q={q} />{q.rationale ? <span className="muted small"> — {q.rationale}</span> : null}{q.sourceRefs[0] && <> · <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>source</a></>}</li> : null; })}
           </ul>
           <button className="btn" onClick={reviewMissed}>Review these now (optional)</button>
         </section>

@@ -42,6 +42,7 @@ export async function reportQuestion(db: DB, questionId: string, reason: string,
   if (!q) return { outcome: 'removed', message: 'That question is already gone.' };
   const setStatus = async (status: Question['status'], hint?: string) => db.put('questions', { ...q, status, hint: hint ?? q.hint, updatedAt: nowIso() });
   const ref = q.sourceRefs[0];
+  // For a general-knowledge answer this is the page the question itself is printed on.
   const page = ref ? ((await db.get('pages', ref.pageId)) as SourcePage | undefined) : undefined;
 
   if (q.origin.kind === 'mock-ai' && q.revision === 1) {
@@ -62,7 +63,7 @@ export async function reportQuestion(db: DB, questionId: string, reason: string,
   await setStatus('flagged', `Reported: ${reason}`); // out of practice while Claude looks
   let reply;
   try {
-    reply = await fixer({ unitName, page: { pageId: page.id, index: page.index, text: page.text }, question: { mode: q.mode, prompt: q.prompt, answer: q.answer, choices: q.choices }, reason });
+    reply = await fixer({ unitName, page: { pageId: page.id, index: page.index, text: page.text }, question: { mode: q.mode, prompt: q.prompt, answer: q.answer, choices: q.choices }, general: q.answerBasis === 'general', reason });
   } catch (e) {
     return { outcome: 'set_aside', message: `Reported. Claude couldn’t look at it right now (${(e as Error).message}), so it’s waiting in Review drafts.`, forOwner: owner(`Claude couldn’t look at it: ${(e as Error).message}`) };
   }
@@ -77,6 +78,7 @@ export async function reportQuestion(db: DB, questionId: string, reason: string,
     answer: w.mode === 'tf' ? w.answer.trim().toLowerCase() : w.answer, accepted: w.accepted.length ? w.accepted : undefined,
     choices: w.mode === 'mcq' ? w.choices : undefined, rationale: w.rationale || undefined, difficulty: ([1, 2, 3].includes(w.difficulty) ? w.difficulty : 1) as 1 | 2 | 3,
     sourceRefs: [{ sourceId: page.sourceId, pageId: page.id, excerpt: w.excerpt || undefined }], status: 'approved', revision: 1, supersedes: q.id,
+    ...(q.answerBasis ? { answerBasis: q.answerBasis, review: q.review, pagePicture: q.pagePicture } : {}),
     origin: { kind: 'ai', provider: CLAUDE_WRITER_ID, promptVersion: CLAUDE_PROMPT_VERSION, jobId: q.origin.jobId, confidence: 0.9 }, createdAt: ts, updatedAt: ts,
   };
   const problems = validateDraft({ conceptKey: '', mode: nq.mode, prompt: nq.prompt, answer: nq.answer, choices: nq.choices, refs: nq.sourceRefs, confidence: 0.9 }, new Map([[page.id, page]]));

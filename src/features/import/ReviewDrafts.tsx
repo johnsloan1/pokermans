@@ -7,6 +7,7 @@ import { mockProvider } from '../../adapters/ai/mock';
 import { nowIso, uid } from '../../adapters/storage/db';
 import * as repo from '../../adapters/storage/repo';
 import { Back } from '../../components/ui';
+import { AnswerNote } from '../../components/AnswerNote';
 import { QuestionEditor } from '../library/QuestionEditor';
 import type { Question } from '../../domain/study/types';
 
@@ -43,7 +44,7 @@ export function ReviewDrafts({ unitId }: { unitId: string }) {
                   {q.sourceRefs[0] && <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>Show source</a>}
                 </div>
                 <p><strong>{q.prompt}</strong></p>
-                <p className="small">Answer: {q.answerLabel ?? q.answer}</p>
+                <p className="small">Answer: {q.answerLabel ?? q.answer} <AnswerNote q={q} /></p>
                 {q.hint?.startsWith('Flagged automatically') && <p className="notice small">{q.hint}</p>}
                 {q.sourceRefs[0]?.excerpt && <p className="source-excerpt">“{q.sourceRefs[0].excerpt}”</p>}
                 <div className="row gap">

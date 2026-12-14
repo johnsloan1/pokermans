@@ -1,6 +1,7 @@
 import { isPushEndpoint, parseVapidKey, sendPush, vapidPublicKey } from './push';
+import { countQuestions, parseQuestionSet, SET_FILE_TYPE, SET_LIMITS } from '../src/domain/study/questionSet';
 import { cleanPrices } from '../src/domain/economy/prices';
-import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, fixQuestion, parseFixRequest, parseWriterRequest, readPage, setCapCents, writeQuestions } from './ai';
+import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, fixQuestion, parseFixRequest, parseWriterRequest, parseReviewRequest, parseKeyRequest, reviewQuestions, matchKey, findSections, REVIEW_LIMITS, readPage, setCapCents, writeQuestions } from './ai';
 /**
  * PokerMans server (Cloudflare Worker + D1).
  *
@@ -414,7 +415,7 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
   // --- player: study material the admin uploaded for them ---
   if (path === '/api/materials' && method === 'GET') {
     const me = await requirePlayer(env, req);
-    const drops = (await env.DB.prepare('SELECT id, subject, unit, note, created_at AS createdAt FROM material_drops WHERE player_id = ? AND ready_at IS NOT NULL AND applied_at IS NULL ORDER BY created_at').bind(me.id).all<{ id: string; subject: string; unit: string | null; note: string | null; createdAt: string }>()).results;
+    const drops = (await env.DB.prepare(`SELECT id, subject, unit, note, created_at AS createdAt FROM material_drops WHERE player_id = ? AND ready_at IS NOT NULL AND applied_at IS NULL${url.searchParams.get('sets') === '1' ? '' : ' AND set_id IS NULL'} ORDER BY created_at`).bind(me.id).all<{ id: string; subject: string; unit: string | null; note: string | null; createdAt: string }>()).results;
     const out = [];
     for (const d of drops) out.push({ ...d, files: (await dropFiles(env, d.id)).map((f) => ({ idx: f.idx, name: f.name, type: f.type, size: f.size })) });
     return json({ drops: out });
@@ -502,6 +503,19 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     try {
       const r = await writeQuestions(env, p.id, parseWriterRequest(body));
       return json({ summary: r.summary, concepts: r.concepts, questions: r.questions });
+    } catch (e) {
+      if (e instanceof AiError) throw new HttpError(e.status, e.message);
+      throw e;
+    }
+  }
+
+  if ((path === '/api/ai/answer-review' || path === '/api/ai/apply-key' || path === '/api/ai/find-sections') && method === 'POST') {
+    const p = await requirePlayer(env, req);
+    const body = await readJson(req, path === '/api/ai/find-sections' ? 256_000 : REVIEW_LIMITS.bodyBytes);
+    try {
+      if (path === '/api/ai/answer-review') { const r = await reviewQuestions(env, p.id, parseReviewRequest(body)); return json({ concepts: r.concepts, questions: r.questions }); }
+      if (path === '/api/ai/apply-key') { const r = await matchKey(env, p.id, parseKeyRequest(body)); return json({ matches: r.matches }); }
+      return json(await findSections(env, p.id, body));
     } catch (e) {
       if (e instanceof AiError) throw new HttpError(e.status, e.message);
       throw e;
@@ -696,6 +710,59 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
     if (im && method === 'DELETE') {
       await env.DB.prepare('DELETE FROM inbox WHERE id = ?').bind(decodeURIComponent(im[1])).run();
       return json({ ok: true });
+    }
+    // --- admin: ready-made question sets ---
+    if (path === '/api/admin/sets' && method === 'GET') {
+      const sets = (await env.DB.prepare('SELECT id, title, subject, units, question_count AS questions, size, created_at AS createdAt FROM question_sets ORDER BY created_at DESC').all<{ id: string; units: string }>()).results;
+      const sent = (await env.DB.prepare('SELECT d.set_id AS setId, d.player_id AS playerId, p.name, d.created_at AS sentAt, d.applied_at AS appliedAt FROM material_drops d JOIN players p ON p.id = d.player_id WHERE d.set_id IS NOT NULL ORDER BY d.created_at').all<{ setId: string }>()).results;
+      return json({ sets: sets.map((s) => ({ ...s, units: JSON.parse(s.units) as string[], sent: sent.filter((x) => x.setId === s.id) })) });
+    }
+    if (path === '/api/admin/sets' && method === 'POST') {
+      const bytes = await readBody(req, SET_LIMITS.bytes);
+      let raw: unknown;
+      try { raw = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new HttpError(400, 'This isn’t a PokerMans question set.'); }
+      const { set, problems } = parseQuestionSet(raw);
+      if (!set) throw new HttpError(400, `This set can’t be added. ${problems.slice(0, 5).join(' ')}${problems.length > 5 ? ` And ${problems.length - 5} more.` : ''}`);
+      const clean = new TextEncoder().encode(JSON.stringify(set));
+      const id = randomId('qs_');
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO question_sets (id, title, subject, units, question_count, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, set.title, set.subject, JSON.stringify(set.units.map((u) => u.name)), countQuestions(set), clean.byteLength, nowIso()),
+        ...splitChunks(clean).map((c, i) => env.DB.prepare('INSERT INTO question_set_chunks (set_id, idx, data) VALUES (?, ?, ?)').bind(id, i, c)),
+      ]);
+      return json({ id }, 201);
+    }
+    const sm = /^\/api\/admin\/sets\/([^/]+)(\/send)?$/.exec(path);
+    if (sm) {
+      const s = await env.DB.prepare('SELECT id, subject, size FROM question_sets WHERE id = ?').bind(decodeURIComponent(sm[1])).first<{ id: string; subject: string; size: number }>();
+      if (!s) throw new HttpError(404, 'No such question set.');
+      if (!sm[2] && method === 'GET') return bytesResponse(joinChunks((await env.DB.prepare('SELECT data FROM question_set_chunks WHERE set_id = ? ORDER BY idx').bind(s.id).all<{ data: unknown }>()).results), {});
+      if (!sm[2] && method === 'DELETE') {
+        // Copies already sent stay with their players.
+        await env.DB.batch([env.DB.prepare('DELETE FROM question_set_chunks WHERE set_id = ?').bind(s.id), env.DB.prepare('DELETE FROM question_sets WHERE id = ?').bind(s.id)]);
+        return json({ ok: true });
+      }
+      if (sm[2] && method === 'POST') {
+        const body = await readJson(req);
+        const note = cleanText(body.note, 120) || null;
+        const ids = [...new Set((Array.isArray(body.playerIds) ? body.playerIds : []).map(String))].slice(0, 100);
+        if (!ids.length) throw new HttpError(400, 'Choose at least one player.');
+        const players: { id: string }[] = [];
+        for (const pid of ids) {
+          const p = await env.DB.prepare('SELECT id FROM players WHERE id = ?').bind(pid).first<{ id: string }>();
+          if (!p) throw new HttpError(404, 'One of those players no longer exists.');
+          // Already on its way: don't send it twice.
+          if (!(await env.DB.prepare('SELECT id FROM material_drops WHERE player_id = ? AND set_id = ? AND applied_at IS NULL').bind(pid, s.id).first())) players.push(p);
+        }
+        if (players.length) await env.DB.batch(players.flatMap((p) => {
+          const did = randomId('md_');
+          return [
+            env.DB.prepare('INSERT INTO material_drops (id, player_id, subject, note, file_count, created_at, ready_at, set_id) VALUES (?, ?, ?, ?, 1, ?, ?, ?)').bind(did, p.id, s.subject, note, nowIso(), nowIso(), s.id),
+            env.DB.prepare('INSERT INTO material_files (drop_id, idx, name, type, size, uploaded) VALUES (?, 0, ?, ?, ?, 1)').bind(did, 'set.json', SET_FILE_TYPE, s.size),
+            env.DB.prepare('INSERT INTO material_chunks (drop_id, file_idx, idx, data) SELECT ?, 0, idx, data FROM question_set_chunks WHERE set_id = ?').bind(did, s.id),
+          ];
+        }));
+        return json({ sent: players.length });
+      }
     }
     const am = /^\/api\/admin\/materials\/([^/]+)(?:\/files\/(\d+))?$/.exec(path);
     if (am) {

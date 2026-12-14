@@ -3,10 +3,14 @@
 ## Unreleased
 
 ### Added
+- **Ready-made question sets.** The admin page has a **Question sets** tab: add a set file, look through its questions, and send it to chosen players. The questions go straight into the player's subject and units the next time they open PokerMans, with no Claude use and no cost to the site's budget. A corrected copy of a set updates its answers and keeps the player's progress and edits. `npm run add-set -- file.json [--local|--live] [--to "Name"]` checks, adds and sends a set. Migration `0008_question_sets.sql`.
+- **Review questions with no answers get answered.** The answer comes from the player's notes when it is there, otherwise from general knowledge for the grade, and every answer says where it came from. A key uploaded later is matched to its questions and corrects them.
+- Questions that depend on a graph, table or diagram show that picture from the page.
 - **Picture practice joins the unit by itself.** After an upload, every Training Ground pack the guide's pages clearly cover (maps, diagrams, the periodic table, graphs, timelines: up to 5) is added to the guide's unit and comes up in its flashcards, quiz, practice test and adaptive review. The first 5-card round includes up to two picture cards. Matching runs on the device. Big pictures (50 states, 118 elements) use the items the guide names when it names five or more. The guide's page and the unit's page list what was added, with **Remove** (later uploads don't add it back); guides uploaded earlier get one-tap **+** buttons instead.
 - **Put-in-order questions.** The Training Ground's order puzzles (Texas eras and Revolution, Six Flags, Earth's layers, planets, Moon phases) are now study questions too, in the quiz, practice test and review.
 
 ### Changed
+- **Big uploads.** Long notes are split into units, read in parts, and pause at the daily Claude limit, then carry on later instead of being cut short.
 - The quiz includes click-the-picture and put-in-order questions as they are. In flashcards, tapping the picture answers and flips the card.
 - Short rounds take turns between picture questions and the guide's own, so a big map doesn't crowd the guide out.
 - Click-the-picture answers are no longer offered as wrong choices in multiple-choice questions (they showed internal names).

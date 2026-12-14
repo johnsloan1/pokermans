@@ -18,6 +18,7 @@ import { RpCoin, useSound } from '../../components/ui';
 import { AssetImage } from '../../components/art';
 import { PackFigure, type Mark } from '../training/PackFigure';
 import { itemOf } from '../../domain/training';
+import { AnswerNote, PagePicture } from '../../components/AnswerNote';
 import { usePack, PackLoading } from '../training/usePack';
 
 type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
@@ -229,9 +230,10 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
               <span className="flashcard-side">{phase === 'answer' ? 'Front' : 'Back'}</span>
               {phase === 'answer'
                 ? <h1 className="prompt" tabIndex={-1} ref={headingRef}>{displayPrompt(q)}</h1>
-                : <span className="flashcard-back"><span className="flashcard-answer">{answerText}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<span className="small muted flashcard-front-again">{displayPrompt(q)}</span></span>}
+                : <span className="flashcard-back"><span className="flashcard-answer">{answerText}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<AnswerNote q={q} /><span className="small muted flashcard-front-again">{displayPrompt(q)}</span></span>}
               {phase === 'answer' && <span className="small muted flashcard-tap">{q.mode === 'locate' ? 'Tap your answer on the picture, or tap the card to flip it' : 'Tap the card to flip it'}</span>}
             </button>
+            {q.pagePicture && <PagePicture key={q.id} pageId={q.pagePicture} />}
             {figure}
             {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
             {phase === 'answer' && (
@@ -251,6 +253,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         ) : (
           <>
             <h1 className="prompt" tabIndex={-1} ref={headingRef}>{displayPrompt(q)}</h1>
+            {q.pagePicture && <PagePicture key={q.id} pageId={q.pagePicture} />}
             {figure}
             {q.mode === 'locate' && phase === 'answer' && <p className="small muted">{response ? `Selected: ${label(response)}. Press Check, or click another.` : 'Click your answer on the picture.'}</p>}
             {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
@@ -285,7 +288,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         )}
         {!isFlash && phase === 'selfcheck' && (
           <div className="stack">
-            <div className="answer-box neutral"><strong>Expected:</strong> {q.answer}<br /><strong>You wrote:</strong> {response}</div>
+            <div className="answer-box neutral"><strong>Expected:</strong> {q.answer}<br /><strong>You wrote:</strong> {response}<br /><AnswerNote q={q} /></div>
             <p>This answer is too open for automatic marking. Did yours match?</p>
             <div className="row gap">
               <button className="btn" onClick={async () => { await record('correct', 'self', false, true); setPhase('feedback'); }}>Yes, close enough</button>
@@ -300,6 +303,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
               {last.correct && spelling && <p className="small">Close enough! It's spelled <strong>{answerText}</strong>.</p>}
               {!last.correct && <p>Correct answer: <strong>{answerText}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{q.mode === 'locate' ? label(response) : q.mode === 'order' ? inOrder(response) : response}”)</> : null}</p>}
               {q.rationale && <p className="small">{q.rationale}</p>}
+              <AnswerNote q={q} />
               {!last.correct && !settings.plainStudy && settings.hostChatter && <ChickapuSays mood="confused" line={chickapuLine('incorrect', last.attempt.id.charCodeAt(3))} />}
             </div>
             {!last.correct && last.attempt.result === 'incorrect' && (
@@ -326,7 +330,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
       )}
       {source && (
         <Modal title={`Source: page ${source.index}`} onClose={() => setSource(null)}>
-          <p className="source-excerpt">{q.sourceRefs[0]?.excerpt ? `“${q.sourceRefs[0].excerpt}”` : 'No excerpt saved.'}</p>
+          <p className="source-excerpt">{q.sourceRefs[0]?.excerpt ? `“${q.sourceRefs[0].excerpt}”` : q.answerBasis === 'general' ? 'The question is on this page. The answer isn’t in your material: Claude answered it from general knowledge.' : q.answerBasis === 'key' ? 'The answer is from this page, your answer key.' : 'No excerpt saved.'}</p>
           <details><summary>Full page text</summary><p style={{ whiteSpace: 'pre-wrap' }}>{source.text}</p></details>
           <a href={href(`source/${source.sourceId}?page=${source.id}&hl=${encodeURIComponent(q.sourceRefs[0]?.excerpt ?? '')}`)}>Open in source viewer (pauses this session)</a>
         </Modal>

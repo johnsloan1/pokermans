@@ -46,7 +46,8 @@ export async function sessionAttempts(db: DB, sessionId: string): Promise<Attemp
 }
 
 export async function sourcesForUnit(db: DB, unitId: string): Promise<Source[]> {
-  return (await db.getAllFromIndex('sources', 'unitId', unitId)) as Source[];
+  // A long file can cover several units; it's listed in each of them.
+  return ((await db.getAll('sources')) as Source[]).filter((s) => s.unitId === unitId || s.sections?.some((x) => x.unitId === unitId));
 }
 
 export async function jobsForSource(db: DB, sourceId: string): Promise<IngestionJob[]> {

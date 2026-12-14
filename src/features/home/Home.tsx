@@ -8,6 +8,7 @@ import { upcoming, formatDay, studyLink, comingUpUnits } from '../../domain/stud
 import { AssetImage } from '../../components/art';
 import { Welcome, FirstUploadProgress } from '../welcome/Welcome';
 import { useFirstUpload } from '../welcome/firstUpload';
+import type { Source } from '../../domain/sources/types';
 import type { Catalog } from '../../domain/catalog/types';
 
 /** When this copy of the app was opened: the dates nudge waits for a later visit than the first upload. */
@@ -26,9 +27,9 @@ function Ico({ catalog, art, ico }: { catalog: Catalog; art: string; ico: string
 export function Home() {
   const { settings, updateSettings, catalog } = useApp();
   const job = useFirstUpload();
-  const data = useData(async (db) => ({ study: await loadStudy(db), packs: await loadPacks(db), active: await activeSessions(db) }));
+  const data = useData(async (db) => ({ study: await loadStudy(db), packs: await loadPacks(db), active: await activeSessions(db), waiting: ((await db.getAll('sources')) as Source[]).filter((s) => s.waiting) }));
   if (!data) return null;
-  const { study, packs, active } = data;
+  const { study, packs, active, waiting } = data;
   const now = new Date();
   const subjects = study.subjects.filter((s) => !s.archived && !s.demo);
   const own = study.questions.filter((q) => q.origin.kind !== 'demo' && q.status !== 'archived');
@@ -49,6 +50,7 @@ export function Home() {
       <h1>Headquarters</h1>
       <HostLine humanId="HUMAN-ASH" screen="home" pose="talk" />
       <FirstUploadProgress compact />
+      {!job?.running && waiting.map((s) => <p key={s.id} className="notice info"><a href={href(`source/${s.id}`)}>{s.title}</a>: {s.waiting!.pagesLeft} page{s.waiting!.pagesLeft === 1 ? '' : 's'} still to do. Claude reached its limit; the rest is made by itself once it’s available again (usually the next day). You can study what’s ready now.</p>)}
 
       {askDates && (
         <section className="panel notice-panel" aria-labelledby="dates-h">
