@@ -146,7 +146,7 @@ export function StudySetup({ query }: { query: URLSearchParams }) {
           </div>
           <p className="muted small">{activity === 'flashcards'
             ? 'Read the front, tap the card to flip it, then say how you did. Cards you missed come first and come back again at the end. Points: 1 per card for your first 20 cards a day, then they get smaller (1 per 2 cards, then 1 per 5).'
-            : activity === 'quiz' ? 'Multiple choice: pick the right answer from four. Fill-ins and short cards become multiple choice too, with wrong choices taken from your own material.'
+            : activity === 'quiz' ? 'Multiple choice: pick the right answer from four. Fill-ins and short cards become multiple choice too, with wrong choices taken from your own material. Maps, diagrams and timelines are answered by tapping.'
             : activity === 'test' ? 'The extra challenge: every kind of question, mixed — multiple choice, true/false, fill-in-the-blank and short answers you type.'
             : 'Missed and due items first, then new ones. A mix of flashcards and quiz questions.'}</p>
           {usesTypedShort(activity) && shortCount > 0 && (

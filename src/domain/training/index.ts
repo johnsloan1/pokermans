@@ -35,6 +35,8 @@ export interface PackQuestion {
   prompt: string;
   /** locate: the item key the player must click. Otherwise the answer text. */
   answer: string;
+  /** The answer in words, when `answer` is an item key. */
+  answerLabel?: string;
   accepted: string[];
   choices?: string[];
   tolerance?: number;
@@ -55,7 +57,7 @@ export function packQuestion(pack: TrainingPack, t: PackTemplate, item: PackItem
   const alt = t.kind === 'name' ? item.aliases ?? [] : t.kind === 'fact' ? (item.facts?.[`${t.fact}Alt`]?.split('|') ?? []) : [];
   return {
     id: `tg-${pack.id}-${t.id}-${item.key}`,
-    prompt, answer, accepted: alt, choices: t.choices, tolerance: t.tolerance, caseSensitive: t.caseSensitive, math: t.math, kind: t.kind,
+    prompt, answer, answerLabel: t.kind === 'locate' ? item.label : undefined, accepted: alt, choices: t.choices, tolerance: t.tolerance, caseSensitive: t.caseSensitive, math: t.math, kind: t.kind,
     figure: { packId: pack.id, itemKey: item.key, templateId: t.id, highlight: !!t.highlight },
     rationale: item.blurb ?? item.label,
   };
@@ -93,7 +95,7 @@ export function gradePackAnswer(q: Pick<PackQuestion, 'kind' | 'answer' | 'accep
 export function detectPacks(text: string): { pack: (typeof PACKS)[number]; hits: number; score: number }[] {
   const t = ` ${text.toLowerCase().replace(/\s+/g, ' ')} `;
   const esc = (w: string) => w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const said = (w: string) => new RegExp(`\\b${esc(w)}\\b`).test(t);
+  const said = (w: string) => new RegExp(`\\b${esc(w)}(?:s|es)?\\b`).test(t);
   const res: { pack: (typeof PACKS)[number]; hits: number; score: number }[] = [];
   for (const pack of PACKS) {
     const kw = pack.keywords.filter(said).length;

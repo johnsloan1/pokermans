@@ -4,11 +4,13 @@ import type { Question } from '../domain/study/types';
 import type { Source } from '../domain/sources/types';
 import { approveDrafts, pagesOf, runIngestion, setPageReadText } from './ingest';
 import { nowIso } from './storage/db';
+import { addPicturesFor, pictureCards, withPictures, type UnitPack } from './pictures';
 
 /**
  * One step from an uploaded study guide to study material:
  *  1. read any page photos that have no text yet,
- *  2. write questions from every readable page,
+ *  2. add the built-in picture practice (maps, diagrams, timelines) the pages cover,
+ *     and write questions from every readable page,
  *  3. put the questions that pass the automatic checks straight into play.
  * Questions that fail a check (an answer missing from its choices, a quote that
  * isn't on the cited page, ...) are kept aside for an optional look. Nothing that
@@ -45,6 +47,8 @@ export interface BuildResult {
   pagesWithoutText: number[];
   /** Older on-device (not AI) questions from this source that the new ones replaced. */
   replaced: number;
+  /** Built-in picture practice this guide's pages brought into the unit. */
+  pictures: UnitPack[];
   notes: string[];
   cancelled: boolean;
 }
@@ -60,7 +64,7 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
   const toRead = (await pagesOf(db, sourceId)).filter((p) => p.imageBlobId && p.textOrigin !== 'manual' && (!p.text.trim() || p.status === 'needs_text' || (p.textOrigin === 'embedded' && p.text.trim().length < 40)));
   for (const [i, p] of toRead.entries()) {
     o.onStep?.({ stage: 'reading', done: i, total: toRead.length });
-    if (o.signal?.aborted) return { ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, notes, cancelled: true };
+    if (o.signal?.aborted) return { ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, pictures: [], notes, cancelled: true };
     const label = `Reading page ${p.index}${toRead.length > 1 ? ` (${i + 1} of ${toRead.length})` : ''}…`;
     say(label);
     const rec = (await db.get('blobs', p.imageBlobId!)) as { blob: Blob } | undefined;
@@ -76,7 +80,13 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
     }
   }
 
-  // 2. Write questions.
+  // 2. Picture practice first: it's built in and already checked, so it's ready at once.
+  say('Looking for maps and diagrams to add…');
+  const { packs: pictures, notes: pictureNotes } = await addPicturesFor(db, sourceId);
+  notes.push(...pictureNotes);
+  const cards = o.onReady ? await pictureCards(db, pictures) : [];
+
+  // Write questions.
   say('Writing questions…');
   const readable = (await pagesOf(db, sourceId)).filter((p) => (p.status === 'ok' || p.status === 'low_confidence') && p.text.trim()).length;
   o.onStep?.({ stage: 'writing', done: 0, total: readable });
@@ -87,7 +97,7 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
     const ids = j.draftIds.filter((id) => !early.includes(id));
     const qs = (await Promise.all(ids.map((id) => db.get('questions', id)))) as (Question | undefined)[];
     const ok = qs.filter((q): q is Question => !!q && q.status === 'draft').map((q) => q.id);
-    if (ok.length) { await approveDrafts(db, ok); early.push(...ok); o.onReady!([...early]); }
+    if (ok.length) { await approveDrafts(db, ok); early.push(...ok); o.onReady!(withPictures(early, cards)); }
   } : undefined;
   const job = await runIngestion(db, o.writer, sourceId, version, { signal: o.signal, afterBatch, onProgress: (j, m) => { o.onStep?.({ stage: 'writing', done: Math.min(j.pagesGenerated.length, readable), total: readable }); say(m.startsWith('Drafted questions') ? m.replace('Drafted questions for', 'Wrote questions for') : m); } });
   o.onStep?.({ stage: 'finishing', done: 0, total: 1 });
@@ -114,6 +124,7 @@ export async function buildStudyMaterial(db: DB, sourceId: string, o: BuildOptio
     pagesUsed: job.pagesGenerated.length,
     pagesWithoutText: pages.filter((p) => !p.text.trim()).map((p) => p.index),
     replaced,
+    pictures,
     notes,
     cancelled,
   };

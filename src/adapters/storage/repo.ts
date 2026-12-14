@@ -502,14 +502,15 @@ export async function markAchievementSeen(db: DB, key: string): Promise<void> {
 }
 
 // ---------- Training Ground ----------
-/** Adds Training Ground questions to a unit. Questions already there are left as they are. */
-export async function addTrainingSet(db: DB, set: { concepts: Concept[]; questions: Question[] }): Promise<number> {
+/** Adds Training Ground questions to a unit. Questions already there are left as they are (restore: bring back archived ones). */
+export async function addTrainingSet(db: DB, set: { concepts: Concept[]; questions: Question[] }, restore = false): Promise<number> {
   const tx = db.transaction(['questions', 'concepts'], 'readwrite');
   for (const c of set.concepts) if (!(await tx.objectStore('concepts').get(c.id))) await tx.objectStore('concepts').put(c);
   let added = 0;
   for (const q of set.questions) {
-    if (await tx.objectStore('questions').get(q.id)) continue;
-    await tx.objectStore('questions').put(q);
+    const have = (await tx.objectStore('questions').get(q.id)) as Question | undefined;
+    if (have && !(restore && have.status === 'archived')) continue;
+    await tx.objectStore('questions').put(have ? { ...have, status: 'approved', updatedAt: q.updatedAt } : q);
     added++;
   }
   await tx.done;

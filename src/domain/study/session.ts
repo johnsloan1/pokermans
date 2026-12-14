@@ -23,6 +23,7 @@ export const usesTypedShort = (a: Activity) => a === 'review';
 export function selectPool(sel: SessionSelection, activity: Activity, input: PoolInput): Question[] {
   const activeUnits = new Set(input.units.filter((u) => !u.archived).map((u) => u.id));
   let qs = input.questions.filter((q) => q.status === 'approved' && activeUnits.has(q.unitId));
+  if (activity === 'flashcards') qs = qs.filter((q) => q.mode !== 'order'); // nothing to flip
   if (activity === 'test') qs = qs.filter((q) => QUIZ_MODES.has(q.mode));
   // Typed short answers are hard to get exactly right: left out unless asked for (or picked one by one).
   if (usesTypedShort(activity) && !sel.includeShort && sel.kind !== 'custom') qs = qs.filter((q) => q.mode !== 'short');
@@ -72,6 +73,23 @@ export function flashcardRepeats(qs: Question[], states: Map<string, ReviewState
   return qs.filter((q) => states.get(q.id)?.cycleOutcome === 'miss').map((q) => q.id);
 }
 
+/**
+ * Takes turns between picture questions (maps, diagrams, timelines) and the rest,
+ * so a big map doesn't crowd a guide's own questions out of a short round. Keeps
+ * the order inside each kind.
+ */
+export function mixPictures(qs: Question[]): Question[] {
+  const pics = qs.filter((q) => q.figure);
+  const rest = qs.filter((q) => !q.figure);
+  if (!pics.length || !rest.length) return qs;
+  const out: Question[] = [];
+  for (let i = 0; i < Math.max(pics.length, rest.length); i++) {
+    if (i < rest.length) out.push(rest[i]);
+    if (i < pics.length) out.push(pics[i]);
+  }
+  return out;
+}
+
 /** Review orders due/missed first, then new, then the rest; flashcards put missed cards first. Others shuffle. */
 export function orderPool(qs: Question[], activity: Activity, states: Map<string, ReviewState>, now: Date, rand: () => number): Question[] {
   const shuffled = [...qs];
@@ -79,8 +97,13 @@ export function orderPool(qs: Question[], activity: Activity, states: Map<string
     const j = Math.floor(rand() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  if (activity === 'flashcards') return shuffled.sort((a, b) => flashcardRank(states.get(a.id)) - flashcardRank(states.get(b.id)));
-  if (activity !== 'review') return shuffled;
+  if (activity === 'flashcards') {
+    const sorted = shuffled.sort((a, b) => flashcardRank(states.get(a.id)) - flashcardRank(states.get(b.id)));
+    const isNew = (q: Question) => flashcardRank(states.get(q.id)) === 2;
+    const at = sorted.findIndex(isNew);
+    return at < 0 ? sorted : [...sorted.slice(0, at), ...mixPictures(sorted.filter(isNew)), ...sorted.slice(at).filter((q) => !isNew(q))];
+  }
+  if (activity !== 'review') return mixPictures(shuffled);
   const rank = (q: Question) => {
     const s = states.get(q.id);
     if (s?.cycleOutcome === 'miss' && isDue(s, now)) return 0;
@@ -88,7 +111,7 @@ export function orderPool(qs: Question[], activity: Activity, states: Map<string
     if (!s?.lastReview) return 2;
     return 3;
   };
-  return shuffled.sort((a, b) => rank(a) - rank(b));
+  return [0, 1, 2, 3].flatMap((r) => mixPictures(shuffled.filter((q) => rank(q) === r)));
 }
 
 export function currentQuestionId(s: StudySession): string | null {

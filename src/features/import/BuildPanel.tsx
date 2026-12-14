@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/store';
 import { href, navigate } from '../../app/router';
 import { starterRound, FIRST_ROUND } from '../../adapters/quickStart';
+import { describePacks, pictureCards, withPictures } from '../../adapters/pictures';
 import { reportBackground } from '../welcome/firstUpload';
 import { browserApi } from '../../adapters/sync/api';
 import { claudeStatus, CLAUDE_READER_ID, type ClaudeStatus } from '../../adapters/ocr/claude';
@@ -22,7 +23,7 @@ type Writer = 'claude' | 'device';
  * generator (not AI) is used and labelled as such.
  */
 export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source; auto: boolean; pageCount: number; onDone?: () => void }) {
-  const { db, settings, updateSettings, refresh, account } = useApp();
+  const { db, settings, updateSettings, refresh, account, toast } = useApp();
   const [claude, setClaude] = useState<ClaudeStatus | null>(null);
   const [writer, setWriter] = useState<Writer | null>(null);
   const [reviewFirst, setReviewFirst] = useState(false);
@@ -93,14 +94,18 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
       });
       await starting;
       // Fewer than 5 cards in all: start with what there is.
-      if (jump && !roundId && r.ready > 0) {
+      const pictureCount = r.pictures.reduce((n, p) => n + p.count, 0);
+      if (jump && !roundId && r.ready + pictureCount > 0) {
         const qs = (await db.getAll('questions')) as { id: string; status: string; sourceRefs?: { sourceId: string }[] }[];
-        await go(qs.filter((q) => q.status === 'approved' && q.sourceRefs?.some((x) => x.sourceId === source.id)).map((q) => q.id));
+        const mine = qs.filter((q) => q.status === 'approved' && q.sourceRefs?.some((x) => x.sourceId === source.id)).map((q) => q.id);
+        const pics = await pictureCards(db, r.pictures);
+        await go(mine.length >= 3 ? withPictures(mine, pics) : [...mine, ...pics]);
       }
-      if (roundId) reportBackground({ running: false, subject: label, byClaude: useClaude, ready: r.ready, sessionId: roundId, stage: 'done', message: `${r.ready} questions ready.` });
+      if (roundId) reportBackground({ running: false, subject: label, byClaude: useClaude, ready: r.ready + pictureCount, sessionId: roundId, stage: 'done', message: `${r.ready + pictureCount} questions ready.` });
+      if (r.pictures.length) toast(`Picture practice in this unit: ${describePacks(r.pictures)}`);
       setResult({ ...r, writer: w });
     } catch (e) {
-      setResult({ ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, notes: [(e as Error).message], cancelled: false, writer: w });
+      setResult({ ready: 0, needsLook: 0, pagesUsed: 0, pagesWithoutText: [], replaced: 0, pictures: [], notes: [(e as Error).message], cancelled: false, writer: w });
     } finally {
       setBusy(null);
       refresh();
@@ -181,6 +186,7 @@ export function BuildPanel({ source, auto, pageCount, onDone }: { source: Source
         <div className="stack">
           {result.ready > 0 && <p className="build-ready"><strong>Ready to study: {result.ready} question{result.ready === 1 ? '' : 's'}</strong> from {result.pagesUsed} page{result.pagesUsed === 1 ? '' : 's'}.{result.writer === 'device' && ' Made on this device by the pattern-matcher (not AI), so expect some rough ones.'}{result.replaced > 0 && ` They replace ${result.replaced} earlier on-device question${result.replaced === 1 ? '' : 's'}.`}</p>}
           {result.ready === 0 && result.needsLook === 0 && !result.cancelled && <p className="notice">No new questions this time.{result.pagesUsed === 0 ? ' No page had readable text yet.' : ' Every page was already done.'}</p>}
+          {result.pictures.length > 0 && <p className="notice info small">Picture practice in this unit: {describePacks(result.pictures)}. It’s mixed into your study rounds; see below to remove any.</p>}
           {result.cancelled && <p className="notice small">Stopped. Pages already done are kept; press the button again to carry on.</p>}
           <div className="row gap">
             {result.ready > 0 && <a className="btn primary big" href={href(unitStudy)}>Study now</a>}

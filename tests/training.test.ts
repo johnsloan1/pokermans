@@ -85,7 +85,7 @@ describe('Training Ground packs', () => {
   it('turns pack questions into valid study questions that grade correctly', () => {
     for (const p of ALL) {
       const { questions, concepts } = studySet(p, p.templates.map((t) => t.id), undefined, 'unit-x', '2026-12-08T00:00:00Z');
-      expect(concepts.length, p.id).toBe(p.templates.filter((t) => t.kind !== 'order').length);
+      expect(concepts.length, p.id).toBe(p.templates.length);
       for (const q of questions) {
         expect(validateQuestion(q), q.id).toEqual([]);
         const right = q.mode === 'mcq' ? q.answer : q.answerRule?.kind === 'numeric' ? String(q.answerRule.value) : q.answer;

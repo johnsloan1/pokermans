@@ -4,6 +4,7 @@ import { createSource, type NewPage } from './ingest';
 import { sha256Hex } from './document/hash';
 import { buildStudyMaterial, type BuildOptions, type BuildResult } from './autoBuild';
 import type { ReadPage } from './document/readFiles';
+import { describePacks, pictureCards, withPictures } from './pictures';
 import type { Source } from '../domain/sources/types';
 import type { Subject } from '../domain/study/types';
 
@@ -82,10 +83,13 @@ export async function quickUpload(db: DB, subjectName: string, pages: ReadPage[]
   });
   await starting;
   // Fewer than 5 in all: start with what there is.
-  if (!state.sessionId && result.ready > 0) {
+  const pictureCount = result.pictures.reduce((n, p) => n + p.count, 0);
+  const total = result.ready + pictureCount;
+  if (!state.sessionId && total > 0) {
     const approved = (await db.getAll('questions')).filter((q) => q.status === 'approved' && q.sourceRefs?.some((r: { sourceId: string }) => r.sourceId === source.id)).map((q) => q.id as string);
-    await startRound(approved);
+    const pics = await pictureCards(db, result.pictures);
+    await startRound(approved.length >= 3 ? withPictures(approved, pics) : [...approved, ...pics]);
   }
-  set({ stage: result.ready > 0 ? 'done' : 'failed', ready: Math.max(state.ready, result.ready), result, message: result.ready > 0 ? `${result.ready} questions ready.` : 'No questions could be made from these pages.' });
+  set({ stage: total > 0 ? 'done' : 'failed', ready: Math.max(state.ready, total), result, message: total > 0 ? `${total} questions ready${pictureCount ? `, with picture practice: ${describePacks(result.pictures)}` : ''}.` : 'No questions could be made from these pages.' });
   return state;
 }

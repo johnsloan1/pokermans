@@ -22,6 +22,22 @@ import { usePack, PackLoading } from '../training/usePack';
 
 type Phase = 'answer' | 'revealed' | 'selfcheck' | 'feedback';
 
+/** Put-in-order questions: tap the things one at a time; tap a chosen one to take it (and what follows) back. */
+function OrderTap({ choices, label, value, onChange }: { choices: string[]; label: (k: string) => string; value: string; onChange: (v: string) => void }) {
+  const picked = value ? value.split('>') : [];
+  return (
+    <div className="stack">
+      <p className="small muted" style={{ margin: 0 }}>Tap them one at a time, in order. Tap one again to take it back.</p>
+      <div className="row gap" role="group" aria-label="Things to put in order">
+        {choices.map((k) => {
+          const n = picked.indexOf(k);
+          return <button type="button" key={k} className={`btn ${n >= 0 ? 'primary' : ''}`} aria-pressed={n >= 0} onClick={() => onChange((n >= 0 ? picked.slice(0, n) : [...picked, k]).join('>'))}>{n >= 0 ? `${n + 1}. ` : ''}{label(k)}</button>;
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function SessionPage({ sessionId }: { sessionId: string }) {
   const { db, refresh, settings, toast, catalog, account } = useApp();
   const sound = useSound();
@@ -106,24 +122,26 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   const figTpl = figPack?.templates.find((t: { id: string }) => t.id === q.figure!.templateId);
   const figKind = figTpl?.kind;
   const label = (key: string) => (figPack ? itemOf(figPack, key)?.label ?? key : key);
-  const answerText = q.mode === 'locate' ? label(q.answer) : q.answer;
+  const inOrder = (keys: string) => keys.split('>').map(label).join(' → ');
+  const answerText = q.mode === 'locate' ? q.answerLabel ?? label(q.answer) : q.mode === 'order' ? q.answerLabel ?? inOrder(q.answer) : q.answer;
   const answered = phase === 'revealed' || phase === 'feedback';
   const figure = (() => {
     if (q.figure && !figPack) return <PackLoading id={q.figure.packId} failed={figLoad.pack === null} onRetry={figLoad.retry} />;
     if (!figPack || !q.figure) return null;
+    if (q.mode === 'order') return answered ? <PackFigure key={q.id} pack={figPack} marks={Object.fromEntries(q.answer.split('>').map((k) => [k, 'answer' as const]))} /> : null; // it would give the order away
     const marks: Record<string, Mark> = {};
     if (answered && q.mode === 'locate') {
-      if (isFlash || last?.correct) marks[q.answer] = isFlash ? 'answer' : 'right';
+      if (isFlash ? !response || response === q.answer : last?.correct) marks[q.answer] = isFlash && !response ? 'answer' : 'right';
       else { if (response) marks[response] = 'wrong'; marks[q.answer] = 'answer'; }
     }
-    const pickable = !isFlash && q.mode === 'locate' && phase === 'answer';
+    const pickable = q.mode === 'locate' && phase === 'answer';
     return (
       <PackFigure
         key={q.id}
         pack={figPack}
         highlight={q.mode !== 'locate' && ((figTpl?.highlight ?? q.figure.highlight) || answered) ? q.figure.itemKey : null}
         showLabels={figKind === 'fact' || answered}
-        onPick={pickable ? setResponse : undefined}
+        onPick={pickable ? (k) => { setResponse(k); if (isFlash) setPhase('revealed'); } : undefined}
         selected={pickable ? response || null : null}
         marks={marks}
       />
@@ -212,7 +230,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
               {phase === 'answer'
                 ? <h1 className="prompt" tabIndex={-1} ref={headingRef}>{displayPrompt(q)}</h1>
                 : <span className="flashcard-back"><span className="flashcard-answer">{answerText}</span>{q.rationale && <span className="small flashcard-why">{q.rationale}</span>}<span className="small muted flashcard-front-again">{displayPrompt(q)}</span></span>}
-              {phase === 'answer' && <span className="small muted flashcard-tap">Tap the card to flip it</span>}
+              {phase === 'answer' && <span className="small muted flashcard-tap">{q.mode === 'locate' ? 'Tap your answer on the picture, or tap the card to flip it' : 'Tap the card to flip it'}</span>}
             </button>
             {figure}
             {hint && q.hint && <p className="notice small">Hint: {q.hint}</p>}
@@ -257,8 +275,9 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
             {(q.mode === 'short' || q.mode === 'cloze') && (
               <div><label htmlFor="ans">Your answer</label><input id="ans" autoComplete="off" value={response} onChange={(e) => setResponse(e.target.value)} /></div>
             )}
+            {q.mode === 'order' && <OrderTap choices={q.choices ?? []} label={label} value={response} onChange={setResponse} />}
             <div className="row gap">
-              <button className="btn primary" disabled={!response.trim() || busy}>Check</button>
+              <button className="btn primary" disabled={!response.trim() || busy || (q.mode === 'order' && response.split('>').length < (q.choices?.length ?? 0))}>Check</button>
               {q.hint && !hint && <button type="button" className="btn" onClick={() => setHint(true)}>Hint</button>}
               <button type="button" className="btn" disabled={busy} onClick={async () => { await record('dont_know', 'none', true, false); if (session.feedback === 'end') await advanceAfter(); else setPhase('feedback'); }}>I don't know</button>
             </div>
@@ -279,7 +298,7 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
             <div className={`answer-box ${last.correct ? '' : 'wrong'}`}>
               <strong>{last.correct ? '✓ Correct' : last.attempt.result === 'dont_know' ? 'Here it is' : '✗ Not quite'}</strong>
               {last.correct && spelling && <p className="small">Close enough! It's spelled <strong>{answerText}</strong>.</p>}
-              {!last.correct && <p>Correct answer: <strong>{answerText}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{q.mode === 'locate' ? label(response) : response}”)</> : null}</p>}
+              {!last.correct && <p>Correct answer: <strong>{answerText}</strong>{response && last.attempt.result !== 'dont_know' ? <> (you answered “{q.mode === 'locate' ? label(response) : q.mode === 'order' ? inOrder(response) : response}”)</> : null}</p>}
               {q.rationale && <p className="small">{q.rationale}</p>}
               {!last.correct && !settings.plainStudy && settings.hostChatter && <ChickapuSays mood="confused" line={chickapuLine('incorrect', last.attempt.id.charCodeAt(3))} />}
             </div>

@@ -103,6 +103,8 @@ export interface PackInfo {
   noun: string;
   /** Phrases that suggest a study guide covers this pack (two are needed). */
   keywords: string[];
+  /** Added to a unit on its own only if the material also says one of these (see match.ts). */
+  needs?: string[];
   /** Names of things in the pack (each counts half a keyword). */
   terms?: string[];
 }

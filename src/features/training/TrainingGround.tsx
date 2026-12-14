@@ -11,7 +11,7 @@ import { achievementOf, subjectCorrect, SUBJECT_CARD_CORRECT } from '../../domai
 import { isArtApproved } from '../../domain/catalog/registries';
 import type { StudySession } from '../../domain/study/types';
 import { usePack, PackLoading } from './usePack';
-import { studySet } from '../../domain/training/study';
+import { orderTemplateIds, studySet } from '../../domain/training/study';
 import { rewardsConfig } from '../../domain/economy/rewards';
 import { PackFigure } from './PackFigure';
 
@@ -305,7 +305,8 @@ function AddToStudy({ pack, presetUnit }: { pack: TrainingPack; presetUnit: stri
   if (!data) return null;
   const units = data.units.filter((u) => !u.archived);
   const subjectName = (id: string) => data.subjects.find((s) => s.id === id)?.name ?? '';
-  const count = unitId ? studySet(pack, templates, keys, unitId, '').questions.length : packQuestions(pack, templates, keys).length;
+  const all = [...templates, ...orderTemplateIds(pack)];
+  const count = studySet(pack, all, keys, unitId || 'new', '').questions.length;
   async function add() {
     setBusy(true);
     try {
@@ -314,7 +315,7 @@ function AddToStudy({ pack, presetUnit }: { pack: TrainingPack; presetUnit: stri
         const subj = data!.subjects.find((s) => s.name.toLowerCase() === pack.subject.toLowerCase()) ?? await repo.putSubject(db, pack.subject);
         target = (await repo.putUnit(db, subj.id, pack.title)).id;
       }
-      const added = await repo.addTrainingSet(db, studySet(pack, templates, keys, target, nowIso()));
+      const added = await repo.addTrainingSet(db, studySet(pack, all, keys, target, nowIso()), true);
       refresh();
       toast(added ? `Added ${added} question${added === 1 ? '' : 's'}.` : 'Those questions are already in that unit.');
       navigate(`study?unit=${target}`);

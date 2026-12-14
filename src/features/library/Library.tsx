@@ -4,6 +4,7 @@ import { href, navigate } from '../../app/router';
 import { loadStudy, sourcesForUnit } from '../../adapters/storage/queries';
 import * as repo from '../../adapters/storage/repo';
 import { nowIso, uid } from '../../adapters/storage/db';
+import { UnitPictures } from '../training/UnitPictures';
 import { HostLine } from '../../components/Host';
 import { Back, Confirm } from '../../components/ui';
 import { QuestionEditor, parseQuestionFile, type QuestionDraft } from './QuestionEditor';
@@ -173,6 +174,8 @@ export function UnitPage({ unitId }: { unitId: string }) {
         {review > 0 && <p className="notice info">{review} generated question(s) need review. <a href={href(`review/${unitId}`)}>Review drafts</a></p>}
       </section>
 
+      <UnitPictures unitId={unitId} questions={questions} />
+
       <section className="panel">
         <h2>Concepts</h2>
         {concepts.length === 0 ? <p className="muted">No concepts yet.</p> : (
@@ -199,7 +202,7 @@ export function UnitPage({ unitId }: { unitId: string }) {
           <tbody>
             {shown.map((q) => (
               <tr key={q.id}>
-                <td>{q.prompt}<div className="muted small">Answer: {q.answer}</div>{q.sourceRefs[0] && <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>Show source</a>}</td>
+                <td>{q.prompt}<div className="muted small">Answer: {q.answerLabel ?? q.answer}</div>{q.sourceRefs[0] && <a className="small" href={href(`source/${q.sourceRefs[0].sourceId}?page=${q.sourceRefs[0].pageId}&hl=${encodeURIComponent(q.sourceRefs[0].excerpt ?? '')}`)}>Show source</a>}</td>
                 <td>{q.mode}</td>
                 <td><span className={`chip ${q.status === 'approved' ? 'ok' : q.status === 'flagged' ? 'warn' : 'draft'}`}>{q.status}</span>{q.origin.kind === 'mock-ai' && <span className="chip mock">mock</span>}{q.revision > 1 && <span className="muted small"> r{q.revision}</span>}</td>
                 <td className="row gap">

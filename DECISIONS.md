@@ -160,3 +160,9 @@ Pure functions for grading, scheduling, rewards, odds, catalog validation and di
 - **Mascots:** Gloatengo (PM-C0022) is the achievement card for now; Hitmonchamp (PM-C0023) is planned for later achievements.
 - **Progress reset** uses a per-player reset count on the server. A device that hasn't caught up is refused when it uploads and, on its next download, clears its local game (keeping display settings and installed card sets) before syncing. Without this, a device holding the old game would quietly upload it again. It can't be undone, so the admin types the player's name to confirm.
 
+
+## 2026-12-13 — Picture practice is part of the unit
+
+- **Owner decision:** any study game or tool that already exists should be part of a unit's regular study, so an upload adds the Training Ground packs its pages cover without asking.
+- Adding is stricter than suggesting (`domain/training/match.ts`): it needs a telling phrase or several matches, the subject's name must not point elsewhere (no geometry in English), and Texas and US-states packs need those places to be the topic. Weaker matches stay as one-tap suggestions on the guide's page.
+- Guides uploaded before this are not changed on their own; their page offers the packs.

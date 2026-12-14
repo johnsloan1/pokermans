@@ -11,6 +11,8 @@ import { normalizeAnswer } from './grading';
  */
 const CONVERTIBLE = new Set(['flashcard', 'short', 'cloze']);
 const WRONG_CHOICES = 3;
+/** Answered by tapping (a picture, or things in order), so the quiz uses them as they are. */
+const TAPPED = new Set(['locate', 'order']);
 
 export function shortAnswer(a: string): boolean {
   const t = a.trim();
@@ -22,7 +24,7 @@ const hasDigit = (s: string) => /\d/.test(s);
 /** Other questions whose answers can serve as wrong choices for q: same unit first, then the same subject. */
 export function siblingsFor(q: Question, all: Question[], units: Unit[]): Question[] {
   const subjectOf = new Map(units.map((u) => [u.id, u.subjectId]));
-  const ok = (x: Question) => x.id !== q.id && x.status === 'approved' && x.mode !== 'tf' && shortAnswer(x.answer);
+  const ok = (x: Question) => x.id !== q.id && x.status === 'approved' && x.mode !== 'tf' && !TAPPED.has(x.mode) && shortAnswer(x.answer);
   const sameUnit = all.filter((x) => ok(x) && x.unitId === q.unitId);
   const subj = subjectOf.get(q.unitId);
   const sameSubject = all.filter((x) => ok(x) && x.unitId !== q.unitId && subj !== undefined && subjectOf.get(x.unitId) === subj);
@@ -63,13 +65,14 @@ function wrongChoices(q: Question, siblings: Question[]): string[] {
 
 export function canBeChoice(q: Question, siblings: Question[]): boolean {
   if (q.mode === 'mcq') return (q.choices?.length ?? 0) >= 2;
+  if (TAPPED.has(q.mode)) return true;
   if (!CONVERTIBLE.has(q.mode) || q.answerRule || !shortAnswer(q.answer)) return false;
   return wrongChoices(q, siblings).length >= WRONG_CHOICES;
 }
 
 /** The question as multiple choice, or null if it can't be one. */
 export function asChoiceQuestion(q: Question, siblings: Question[]): Question | null {
-  if (q.mode === 'mcq') return canBeChoice(q, siblings) ? q : null;
+  if (q.mode === 'mcq' || TAPPED.has(q.mode)) return canBeChoice(q, siblings) ? q : null;
   if (!canBeChoice(q, siblings)) return null;
   const choices = [q.answer.trim(), ...wrongChoices(q, siblings)];
   const rand = seeded(`${q.id}|o`);

@@ -1,7 +1,10 @@
 import type { QuestionFigure } from '../training/types';
 
-/** locate: click the answer on a Training Ground picture (the answer is the item key). */
-export type QuestionMode = 'flashcard' | 'mcq' | 'tf' | 'short' | 'cloze' | 'locate';
+/**
+ * locate: click the answer on a Training Ground picture (the answer is the item key).
+ * order: tap the choices (item keys) in order; the answer is the keys joined with ">".
+ */
+export type QuestionMode = 'flashcard' | 'mcq' | 'tf' | 'short' | 'cloze' | 'locate' | 'order';
 export type QuestionStatus = 'draft' | 'approved' | 'flagged' | 'archived';
 
 export interface SourceRef {
@@ -27,6 +30,8 @@ export interface Question {
   mode: QuestionMode;
   prompt: string;
   answer: string;
+  /** The answer in words, when `answer` is made of item keys (locate, order). */
+  answerLabel?: string;
   accepted?: string[];
   answerRule?: NumericRule | MathRule;
   choices?: string[];
@@ -46,7 +51,7 @@ export interface Question {
 }
 
 export interface Subject { id: string; name: string; archived?: boolean; demo?: boolean; /** YYYY-MM-DD */ midtermDate?: string; /** YYYY-MM-DD */ finalDate?: string; createdAt: string; updatedAt: string }
-export interface Unit { id: string; subjectId: string; name: string; /** This unit's test (YYYY-MM-DD). */ examDate?: string; /** Per-unit choice for the subject's midterm/final; unset = the default rule in exams.ts. */ exams?: { midterm?: boolean; final?: boolean }; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
+export interface Unit { id: string; subjectId: string; name: string; /** This unit's test (YYYY-MM-DD). */ examDate?: string; /** Per-unit choice for the subject's midterm/final; unset = the default rule in exams.ts. */ exams?: { midterm?: boolean; final?: boolean }; /** Training Ground packs the player took out of this unit: uploads don't add them again. */ packsOff?: string[]; archived?: boolean; demo?: boolean; createdAt: string; updatedAt: string }
 export interface Concept { id: string; unitId: string; title: string; objectives?: string[]; evidenceRefs?: SourceRef[]; createdAt: string }
 
 /**

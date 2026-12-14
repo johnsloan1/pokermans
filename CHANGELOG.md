@@ -3,6 +3,16 @@
 ## Unreleased
 
 ### Added
+- **Picture practice joins the unit by itself.** After an upload, every Training Ground pack the guide's pages clearly cover (maps, diagrams, the periodic table, graphs, timelines: up to 5) is added to the guide's unit and comes up in its flashcards, quiz, practice test and adaptive review. The first 5-card round includes up to two picture cards. Matching runs on the device. Big pictures (50 states, 118 elements) use the items the guide names when it names five or more. The guide's page and the unit's page list what was added, with **Remove** (later uploads don't add it back); guides uploaded earlier get one-tap **+** buttons instead.
+- **Put-in-order questions.** The Training Ground's order puzzles (Texas eras and Revolution, Six Flags, Earth's layers, planets, Moon phases) are now study questions too, in the quiz, practice test and review.
+
+### Changed
+- The quiz includes click-the-picture and put-in-order questions as they are. In flashcards, tapping the picture answers and flips the card.
+- Short rounds take turns between picture questions and the guide's own, so a big map doesn't crowd the guide out.
+- Click-the-picture answers are no longer offered as wrong choices in multiple-choice questions (they showed internal names).
+- Refreshing during the first round after an upload keeps you in the round (the address was switched back to the guide's page).
+
+### Added (earlier)
 - **Admin: send study material.** Each player's admin page has **Send study material**: pick a subject (with their existing subjects suggested), an optional unit and message, and the files (the same kinds a player can upload, up to 20 files of 30 MB each). The files wait on the server until that player next opens PokerMans; their device then adds them to the library like their own upload (unit "Added for you" when none is given) and writes questions the same way (by Claude when it's set up). A brand-new player also gets the quick 5-card first round. The server deletes its copy as soon as the device confirms it arrived. The admin page lists what was sent and whether it arrived, and an upload that hasn't arrived can be cancelled. Migration `0007_material_drops.sql`.
 
 ## 0.10.0 — 2026-12-05
