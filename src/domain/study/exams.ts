@@ -1,4 +1,5 @@
 import type { Question, Subject, Unit } from './types';
+import { gameDay, showDay } from '../time';
 
 /**
  * Test dates, midterms and finals.
@@ -62,10 +63,9 @@ export interface UpcomingItem {
   label: string;
 }
 
-/** Local calendar day as YYYY-MM-DD. */
+/** The game's calendar day as YYYY-MM-DD (Central time, whatever the device is set to). */
 export function localDay(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return gameDay(d);
 }
 
 /** Tests, midterms and finals from today on, soonest first. */
@@ -95,10 +95,9 @@ export function studyLink(item: UpcomingItem): string {
 
 /** Friendly date: "Fri, Dec 12" (with the year if it isn't this year). */
 export function formatDay(day: string, now = new Date()): string {
-  const d = new Date(`${day}T12:00`);
   const opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
-  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-  return d.toLocaleDateString(undefined, opts);
+  if (day.slice(0, 4) !== gameDay(now).slice(0, 4)) opts.year = 'numeric';
+  return showDay(day, opts);
 }
 
 /**

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { showDate } from '../../domain/time';
 import { useApp, useData, cryptoRand, newRequestId } from '../../app/store';
 import { href, navigate } from '../../app/router';
 import { loadPacks, loadOwnership } from '../../adapters/storage/queries';
@@ -42,7 +43,7 @@ export function Shop() {
       {unopened.length > 0 && (
         <section className="panel">
           <h2>Unopened packs ({unopened.length})</h2>
-          <ul className="plain">{unopened.map((p) => <li key={p.id}><a href={href(`pack/${p.id}`)}>{p.label}</a> <span className="muted small">{p.status === 'opening' ? 'partly opened · resume' : `bought ${new Date(p.acquiredAt).toLocaleDateString()}`}</span></li>)}</ul>
+          <ul className="plain">{unopened.map((p) => <li key={p.id}><a href={href(`pack/${p.id}`)}>{p.label}</a> <span className="muted small">{p.status === 'opening' ? 'partly opened · resume' : `bought ${showDate(p.acquiredAt)}`}</span></li>)}</ul>
         </section>
       )}
 

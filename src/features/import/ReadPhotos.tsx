@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { showDate } from '../../domain/time';
 import { useApp } from '../../app/store';
 import { setPageReadText, markPageForRegeneration } from '../../adapters/ingest';
 import { browserApi } from '../../adapters/sync/api';
@@ -101,7 +102,7 @@ export function ReadPhotos({ pages, current, job }: { pages: Page[]; current?: P
       {busy && <p role="status">{busy}</p>}
       {error && <p className="notice danger" role="alert">{error}</p>}
       <p className="small muted">Readers make mistakes. Check each page's text below before making questions from it.</p>
-      {reader === 'claude' && consented && <p className="small muted">You agreed to send page photos to Claude on {new Date(settings.aiConsent[CLAUDE_READER_ID]).toLocaleDateString()}. You can withdraw this in Settings.</p>}
+      {reader === 'claude' && consented && <p className="small muted">You agreed to send page photos to Claude on {showDate(settings.aiConsent[CLAUDE_READER_ID])}. You can withdraw this in Settings.</p>}
 
       {ask?.kind === 'consent' && (
         <Confirm title="Send page photos to Claude?" confirmLabel="Agree and read" onClose={() => setAsk(null)} onConfirm={async () => {

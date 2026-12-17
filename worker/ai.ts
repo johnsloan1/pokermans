@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { gameDay, gameMonth } from '../src/domain/time';
 import type { D1Database } from './index';
 
 /**
@@ -52,8 +53,9 @@ const SCHEMA = {
   additionalProperties: false,
 } as const;
 
-const month = (d = new Date()) => d.toISOString().slice(0, 7);
-const day = (d = new Date()) => d.toISOString().slice(0, 10);
+// Limits reset at midnight Central time, the game's clock.
+const month = (d = new Date()) => gameMonth(d);
+const day = (d = new Date()) => gameDay(d);
 
 export async function capCents(db: D1Database): Promise<number> {
   const row = await db.prepare("SELECT value FROM app_settings WHERE key = 'ai_monthly_cap_cents'").first<{ value: string }>();

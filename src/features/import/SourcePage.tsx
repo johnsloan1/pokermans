@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { showDate } from '../../domain/time';
 import { useApp, useData } from '../../app/store';
 import { href } from '../../app/router';
 import { blobUrl, jobsForSource } from '../../adapters/storage/queries';
@@ -60,7 +61,7 @@ export function SourcePage({ sourceId, pageId, highlight, build }: { sourceId: s
     <div>
       <Back to={`library/unit/${source.unitId}`} label="Unit" />
       <h1>{source.title} {source.demo && <span className="chip demo">DEMO text</span>}</h1>
-      <p className="muted small">{pages.length} page(s) · {source.kind}{source.teacher ? ` · ${source.teacher}` : ''} · added {new Date(source.createdAt).toLocaleDateString()}</p>
+      <p className="muted small">{pages.length} page(s) · {source.kind}{source.teacher ? ` · ${source.teacher}` : ''} · added {showDate(source.createdAt)}</p>
 
       {source.readyMade ? <p className="notice info">This is a ready-made question set. Its questions are already in your units, so there’s nothing to make here.</p> : <BuildPanel source={source} auto={!!build} pageCount={pages.length} onDone={() => { if (build && location.hash.startsWith('#/source/')) history.replaceState(null, '', `#/source/${sourceId}`); }} />}
       <UnitPictures unitId={source.unitId} questions={data.questions} guide={{ sourceId, text: pages.map((p) => p.text).join('\n') }} />

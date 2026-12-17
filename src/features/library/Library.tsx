@@ -1,4 +1,5 @@
 import { AnswerNote } from '../../components/AnswerNote';
+import { showDay } from '../../domain/time';
 import { useState } from 'react';
 import { useApp, useData } from '../../app/store';
 import { href, navigate } from '../../app/router';
@@ -66,7 +67,7 @@ export function Library() {
             {data.units.filter((u) => u.subjectId === s.id && (showArchived || !u.archived)).map((u) => (
               <li key={u.id}>
                 <a href={href(`library/unit/${u.id}`)}>{u.name}</a>{' '}
-                <span className="muted small">{count(u, 'approved')} approved{count(u, 'draft') + count(u, 'flagged') ? ` · ${count(u, 'draft') + count(u, 'flagged')} to review` : ''}{u.examDate ? ` · test ${new Date(u.examDate + 'T12:00').toLocaleDateString()}` : ''}{u.archived ? ' · archived' : ''}</span>
+                <span className="muted small">{count(u, 'approved')} approved{count(u, 'draft') + count(u, 'flagged') ? ` · ${count(u, 'draft') + count(u, 'flagged')} to review` : ''}{u.examDate ? ` · test ${showDay(u.examDate)}` : ''}{u.archived ? ' · archived' : ''}</span>
               </li>
             ))}
           </ul>
@@ -86,8 +87,8 @@ function ExamDates({ subject, units }: { subject: Subject; units: Unit[] }) {
     <details className="exam-dates">
       <summary>
         Exams{subject.midtermDate || subject.finalDate ? ':' : ''}
-        {subject.midtermDate && <span className="small"> midterm {new Date(subject.midtermDate + 'T12:00').toLocaleDateString()}</span>}
-        {subject.finalDate && <span className="small"> · final {new Date(subject.finalDate + 'T12:00').toLocaleDateString()}</span>}
+        {subject.midtermDate && <span className="small"> midterm {showDay(subject.midtermDate)}</span>}
+        {subject.finalDate && <span className="small"> · final {showDay(subject.finalDate)}</span>}
         {!subject.midtermDate && !subject.finalDate && <span className="muted small"> add a midterm or final date</span>}
       </summary>
       <div className="row gap" style={{ marginTop: 8 }}>
@@ -100,7 +101,7 @@ function ExamDates({ subject, units }: { subject: Subject; units: Unit[] }) {
           <tbody>
             {units.map((u) => (
               <tr key={u.id}>
-                <td>{u.name}{u.examDate ? <span className="muted"> · test {new Date(u.examDate + 'T12:00').toLocaleDateString()}{testPassed(u, new Date()) ? ' (done)' : ''}</span> : null}</td>
+                <td>{u.name}{u.examDate ? <span className="muted"> · test {showDay(u.examDate)}{testPassed(u, new Date()) ? ' (done)' : ''}</span> : null}</td>
                 <td><input type="checkbox" aria-label={`${u.name} on the midterm`} checked={isOnExam(subject, u, 'midterm')} onChange={(e) => toggle(u, 'midterm', e.target.checked)} /></td>
                 <td><input type="checkbox" aria-label={`${u.name} on the final`} checked={isOnExam(subject, u, 'final')} onChange={(e) => toggle(u, 'final', e.target.checked)} /></td>
               </tr>

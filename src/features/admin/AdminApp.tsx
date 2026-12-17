@@ -1,4 +1,5 @@
 import { ACTIVITY_LABEL } from '../../domain/study/types';
+import { fromGameInput, showDate, showDateTime, showTime, toGameInput } from '../../domain/time';
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, call, callJson, gunzip, type Api } from '../../adapters/sync/api';
 import type { PlayerSummary } from '../../adapters/sync/sync';
@@ -28,8 +29,8 @@ const when = (iso: string | null | undefined) => {
   if (!iso) return '—';
   const d = new Date(iso);
   const days = Math.floor((Date.now() - d.getTime()) / 86400_000);
-  const date = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-  return days <= 0 ? `today ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : days === 1 ? 'yesterday' : `${date} (${days} days ago)`;
+  const date = showDate(d, { day: 'numeric', month: 'short' });
+  return days <= 0 ? `today ${showTime(d)}` : days === 1 ? 'yesterday' : `${date} (${days} days ago)`;
 };
 const pct = (a?: number, b?: number) => (a !== undefined && b ? `${Math.round((a / b) * 100)}%` : '—');
 
@@ -252,10 +253,9 @@ function DeleteDialog({ api, player, onClose }: { api: Api; player: PlayerRow; o
   );
 }
 
-/** A Date as the value of an <input type="datetime-local"> (local time, to the minute). */
+/** A Date as the value of an <input type="datetime-local"> (Central time, to the minute). */
 function toLocalInput(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  return toGameInput(d);
 }
 
 function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id: string; name: string }; catalog: Catalog; onClose: () => void }) {
@@ -271,13 +271,13 @@ function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id:
   const card = catalog.cards.get(cardId);
   const [note, setNote] = useState('');
   const [later, setLater] = useState(false);
-  const [sendAt, setSendAt] = useState(() => { const d = new Date(Date.now() + 86_400_000); d.setHours(8, 0, 0, 0); return toLocalInput(d); });
+  const [sendAt, setSendAt] = useState(() => { return `${toGameInput(new Date(Date.now() + 86_400_000)).slice(0, 10)}T08:00`; });
   const { busy, err, run } = useSubmit(onClose);
   const max = kind === 'rp' ? 10000 : kind === 'card' ? 10 : 20;
   const pick = (k: typeof kind) => { setKind(k); setAmount(k === 'rp' ? 25 : 1); };
   return (
     <Modal title={`Gift for ${player.name}`} onClose={onClose}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/grants`, { json: { kind, amount, packDefId: kind === 'pack' ? packDefId : undefined, cardId: kind === 'card' ? cardId : undefined, note, sendAt: later ? new Date(sendAt).toISOString() : undefined } })); }}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => callJson(api, 'POST', `/api/admin/players/${player.id}/grants`, { json: { kind, amount, packDefId: kind === 'pack' ? packDefId : undefined, cardId: kind === 'card' ? cardId : undefined, note, sendAt: later ? fromGameInput(sendAt).toISOString() : undefined } })); }}>
         <fieldset className="row gap"><legend className="sr-only">Gift type</legend>
           <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'rp'} onChange={() => pick('rp')} /> Research Points</label>
           <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'pack'} onChange={() => pick('pack')} /> Packs</label>
@@ -627,7 +627,7 @@ function Inbox({ api }: { api: Api }) {
   const done = items.filter((i) => i.doneAt);
   const card = (i: InboxItem) => (
     <li key={i.id} className={`panel stack inbox-item ${i.doneAt ? 'is-done' : ''}`}>
-      <div className="row spread small"><span><span className={`chip ${i.kind === 'report' ? 'warn' : ''}`}>{i.kind === 'report' ? 'Reported question' : 'Feedback'}</span> from <strong>{i.playerName ?? 'a deleted player'}</strong></span><span className="muted">{new Date(i.createdAt).toLocaleString()}</span></div>
+      <div className="row spread small"><span><span className={`chip ${i.kind === 'report' ? 'warn' : ''}`}>{i.kind === 'report' ? 'Reported question' : 'Feedback'}</span> from <strong>{i.playerName ?? 'a deleted player'}</strong></span><span className="muted">{showDateTime(i.createdAt)}</span></div>
       {i.kind === 'feedback' ? <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{i.message}</p> : (
         <>
           <p style={{ margin: 0 }}><strong>Reason:</strong> {i.message}{i.context?.unit ? <span className="muted"> · {i.context.unit}</span> : null}</p>
@@ -693,7 +693,7 @@ function AiSettings({ api }: { api: Api }) {
           <input id="ai-cap" className="input" style={{ width: '8em' }} inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value.replace(/[^0-9.]/g, ''))} />
           <button className="btn primary">Save limit</button>
         </form>
-        <p className="small muted">When the limit is reached, Claude reading stops until the 1st of next month (UTC); the free on-device reader keeps working. Set it to 0 to switch Claude reading off. The last page read before the limit can take it slightly over.</p>
+        <p className="small muted">When the limit is reached, Claude reading stops until the 1st of next month (Central time); the free on-device reader keeps working. Set it to 0 to switch Claude reading off. The last page read before the limit can take it slightly over.</p>
         {msg && <p role="status" className="notice small">{msg}</p>}
         {err && <p className="notice danger small" role="alert">{err}</p>}
       </section>

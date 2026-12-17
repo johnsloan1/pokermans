@@ -1,4 +1,5 @@
 import { HostLine } from '../../components/Host';
+import { showDate, showDateTime, showDay } from '../../domain/time';
 import { useApp, useData } from '../../app/store';
 import { href } from '../../app/router';
 import { loadStudy, sourcesForUnit } from '../../adapters/storage/queries';
@@ -44,7 +45,7 @@ export function ProgressPage() {
             <div className="row spread"><h2>{u.name}</h2><a className="btn" href={href(`study?kind=units&unit=${u.id}`)}>Study</a></div>
             <p className="small">{qs.length} questions: {Object.entries(counts).map(([k, v]) => `${v} ${MASTERY_LABEL[k as keyof typeof counts].toLowerCase()}`).join(' · ')}{due ? ` · ${due} ready for review (optional)` : ''}</p>
             {cov && cov.pages > 0 && <p className="small muted">Source coverage: {cov.cited} of {cov.pages} page(s) have approved questions linked to them.</p>}
-            {u.examDate && <p className="small muted">Test date: {new Date(u.examDate + 'T12:00').toLocaleDateString()}. Use it to choose what to review; there's no countdown.</p>}
+            {u.examDate && <p className="small muted">Test date: {showDay(u.examDate)}. Use it to choose what to review; there's no countdown.</p>}
             {concepts.length > 0 && (
               <table className="data">
                 <thead><tr><th>Concept</th><th>Status</th><th>Evidence</th><th>Last review</th></tr></thead>
@@ -52,7 +53,7 @@ export function ProgressPage() {
                   const states = qs.filter((q) => q.conceptIds.includes(c.id)).map((q) => study.states.get(q.id));
                   const ev = states.reduce((s, x) => ({ g: s.g + (x?.evidence.gradedCorrect ?? 0), w: s.w + (x?.evidence.gradedIncorrect ?? 0), self: s.self + (x?.evidence.selfKnown ?? 0) + (x?.evidence.selfUnsure ?? 0) + (x?.evidence.selfMissed ?? 0) }), { g: 0, w: 0, self: 0 });
                   const last = states.map((x) => x?.lastReview).filter(Boolean).sort().pop();
-                  return <tr key={c.id}><td>{c.title}</td><td>{MASTERY_LABEL[conceptMastery(states)]}</td><td className="small">{ev.g} right · {ev.w} not yet · {ev.self} self-rated</td><td className="small">{last ? new Date(last).toLocaleDateString() : '—'}</td></tr>;
+                  return <tr key={c.id}><td>{c.title}</td><td>{MASTERY_LABEL[conceptMastery(states)]}</td><td className="small">{ev.g} right · {ev.w} not yet · {ev.self} self-rated</td><td className="small">{last ? showDate(last) : '—'}</td></tr>;
                 })}</tbody>
               </table>
             )}
@@ -61,13 +62,13 @@ export function ProgressPage() {
       })}
       <section className="panel">
         <h2>Grade corrections</h2>
-        {corrections.length === 0 ? <p className="muted">None. If the app marks a right answer wrong, use “I was right” on the feedback screen.</p> : <ul className="plain">{corrections.map((a) => <li key={a.id}>{a.promptSnapshot} <span className="muted small">— you answered “{a.response}” on {new Date(a.ts).toLocaleDateString()}, changed from {a.overriddenFrom} to correct</span></li>)}</ul>}
+        {corrections.length === 0 ? <p className="muted">None. If the app marks a right answer wrong, use “I was right” on the feedback screen.</p> : <ul className="plain">{corrections.map((a) => <li key={a.id}>{a.promptSnapshot} <span className="muted small">— you answered “{a.response}” on {showDate(a.ts)}, changed from {a.overriddenFrom} to correct</span></li>)}</ul>}
       </section>
       {!settings.hideRewards && (
         <section className="panel">
           <h2>{currency.label} history</h2>
           <p className="small muted">Every change to your balance, newest first. Points are never taken away for mistakes.</p>
-          <table className="data"><tbody>{ledger.slice(0, 100).map((e) => <tr key={e.id}><td className="small">{new Date(e.ts).toLocaleString()}</td><td>{e.label}</td><td style={{ textAlign: 'right', color: e.delta < 0 ? 'var(--bad)' : 'var(--ok)' }}>{e.delta > 0 ? '+' : ''}{e.delta}</td></tr>)}</tbody></table>
+          <table className="data"><tbody>{ledger.slice(0, 100).map((e) => <tr key={e.id}><td className="small">{showDateTime(e.ts)}</td><td>{e.label}</td><td style={{ textAlign: 'right', color: e.delta < 0 ? 'var(--bad)' : 'var(--ok)' }}>{e.delta > 0 ? '+' : ''}{e.delta}</td></tr>)}</tbody></table>
         </section>
       )}
     </div>

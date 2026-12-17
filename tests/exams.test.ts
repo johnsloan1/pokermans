@@ -35,16 +35,16 @@ describe('midterms and finals', () => {
   });
   it('study pool for an exam only uses that exam\'s units whose own test has passed', () => {
     const qs = [q('q1', 'atoms'), q('q2', 'gases'), q('q3', 'poems'), q('q4', 'lab'), q('q5', 'bonds')];
-    const input = { questions: qs, units, subjects: [chem, subj('eng')], states: new Map(), now: new Date('2026-12-12T09:00') };
+    const input = { questions: qs, units, subjects: [chem, subj('eng')], states: new Map(), now: new Date('2026-12-12T09:00-06:00') };
     // atoms (Dec 8) is done; bonds (Dec 15) not yet; lab has no test date.
     expect(selectPool({ kind: 'exam', subjectId: 'chem', exam: 'midterm' }, 'flashcards', input).map((x) => x.id).sort()).toEqual(['q1', 'q4']);
     expect(selectPool({ kind: 'exam', subjectId: 'chem', exam: 'midterm', includeUpcoming: true }, 'flashcards', input).map((x) => x.id).sort()).toEqual(['q1', 'q4', 'q5']);
     // On the test day the unit is still studied for its own test; it joins the day after.
-    expect(testPassed(units[1], new Date('2026-12-15T20:00'))).toBe(false);
-    expect(testPassed(units[1], new Date('2026-12-16T08:00'))).toBe(true);
+    expect(testPassed(units[1], new Date('2026-12-15T20:00-06:00'))).toBe(false);
+    expect(testPassed(units[1], new Date('2026-12-16T08:00-06:00'))).toBe(true);
   });
   it('splits an exam into tested units and units still waiting for their test', () => {
-    const r = examStudyUnits(chem, units, 'final', new Date('2026-12-20T09:00'));
+    const r = examStudyUnits(chem, units, 'final', new Date('2026-12-20T09:00-06:00'));
     expect(r.included.map((u) => u.id)).toEqual(['atoms', 'bonds', 'lab']);
     expect(r.notYet.map((u) => u.id)).toEqual(['gases']);
   });
@@ -52,18 +52,18 @@ describe('midterms and finals', () => {
 
 describe('coming up', () => {
   it('lists tests, midterms and finals from today on, soonest first; past and archived left out', () => {
-    const now = new Date('2026-12-09T10:00');
+    const now = new Date('2026-12-09T10:00-06:00');
     const list = upcoming([chem, subj('eng')], units, now);
     expect(list.map((i) => `${i.kind}:${i.date}`)).toEqual(['test:2026-12-10', 'test:2026-12-15', 'midterm:2026-12-15', 'test:2027-01-10', 'final:2027-01-20']);
     expect(localDay(now)).toBe('2026-12-09');
   });
   it('past unit tests are listed most recent first, so a moved test is easy to find', () => {
-    const list = pastTests([chem, subj('eng')], units, new Date('2026-12-16T09:00'));
+    const list = pastTests([chem, subj('eng')], units, new Date('2026-12-16T09:00-06:00'));
     expect(list.map((i) => i.unitId)).toEqual(['bonds', 'poems', 'atoms']);
     // Moving a test date forward brings it back to "coming up".
     const moved = units.map((u) => (u.id === 'bonds' ? { ...u, examDate: '2026-12-18' } : u));
-    expect(pastTests([chem, subj('eng')], moved, new Date('2026-12-16T09:00')).map((i) => i.unitId)).toEqual(['poems', 'atoms']);
-    expect(upcoming([chem, subj('eng')], moved, new Date('2026-12-16T09:00'))[0]).toMatchObject({ kind: 'test', unitId: 'bonds' });
+    expect(pastTests([chem, subj('eng')], moved, new Date('2026-12-16T09:00-06:00')).map((i) => i.unitId)).toEqual(['poems', 'atoms']);
+    expect(upcoming([chem, subj('eng')], moved, new Date('2026-12-16T09:00-06:00'))[0]).toMatchObject({ kind: 'test', unitId: 'bonds' });
   });
   it('links straight to the right study setup', () => {
     expect(studyLink({ kind: 'midterm', date: '2026-12-15', subjectId: 'chem', label: '' })).toBe('study?kind=exam&subject=chem&exam=midterm&activity=review');

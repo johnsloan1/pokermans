@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { showDate } from '../../domain/time';
 import { ApiError, call, callJson, type Api } from '../../adapters/sync/api';
 import { Modal } from '../../components/cards/CardInspect';
 import type { QuestionSet } from '../../domain/study/questionSet';
@@ -6,7 +7,7 @@ import type { QuestionSet } from '../../domain/study/questionSet';
 interface SentTo { playerId: string; name: string; sentAt: string; appliedAt: string | null }
 interface SetRow { id: string; title: string; subject: string; units: string[]; questions: number; size: number; createdAt: string; sent: SentTo[] }
 const FROM: Record<string, string> = { page: 'on the page', key: 'answer key', notes: 'found in the notes', general: 'general knowledge (labelled for the player)' };
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const day = (iso: string) => showDate(iso, { day: 'numeric', month: 'short' });
 
 /** Ready-made sets wait here until the admin sends them to the players who need them. */
 export function QuestionSets({ api }: { api: Api }) {
