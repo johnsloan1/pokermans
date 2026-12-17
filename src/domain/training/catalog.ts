@@ -7,8 +7,9 @@ import type { PackBody, PackInfo, TrainingPack } from './types';
  */
 type Entry = PackInfo & { load: () => Promise<{ default: PackBody }> };
 
-const STATES = 'Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota Ohio Oklahoma Oregon Pennsylvania|Rhode Island|South Carolina|South Dakota Tennessee Texas Utah Vermont Virginia Washington|West Virginia Wisconsin Wyoming'
-  .split(/ (?=[A-Z])|\|/).filter(Boolean);
+const STATES = 'Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio Oklahoma Oregon Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee Texas Utah Vermont Virginia Washington|West Virginia|Wisconsin Wyoming'
+  // Two-word names sit between bars; single words are split on spaces.
+  .split('|').flatMap((part) => (/^(New|North|South|West|Rhode) /.test(part) ? [part] : part.split(' '))).filter(Boolean);
 const ELEMENT_NAMES = 'Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminum Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Iron Copper Zinc Silver Gold Mercury Lead Uranium Iodine Bromine Nickel Tin'.split(' ');
 
 export const PACKS: Entry[] = [
@@ -17,8 +18,9 @@ export const PACKS: Entry[] = [
     needs: ['state capital', 'fifty states', '50 states', 'united states map', 'us map', 'map of the united states', 'regions of the united states'],
     courses: ['Grade 8 US History', 'Grade 6–7 Geography', 'US Government'],
     blurb: 'A map of the 50 states. Find each state, name it, and learn its capital.',
-    keywords: ['state capital', 'capitals', 'fifty states', '50 states', 'united states map', 'us map', 'regions of the united states', 'capital of'],
-    terms: STATES, load: () => import('./packs/usStates') },
+    // Not "capital of": "the capital of South Vietnam" is history, not a states unit.
+    keywords: ['state capital', 'capitals', 'fifty states', '50 states', 'united states map', 'us map', 'regions of the united states'],
+    terms: STATES, needsUnless: 10, load: () => import('./packs/usStates') },
   { id: 'texas-regions', title: 'Texas natural regions', subject: 'Social Studies', topic: 'Texas History', icon: '🤠', noun: 'region',
     needs: ['texas'],
     courses: ['Grade 7 Texas History', 'Grade 4 Texas'],

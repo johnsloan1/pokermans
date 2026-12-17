@@ -105,6 +105,8 @@ export interface PackInfo {
   keywords: string[];
   /** Added to a unit on its own only if the material also says one of these (see match.ts). */
   needs?: string[];
+  /** ...unless it names at least this many of the pack's terms (default 5). A history unit names a few states in passing. */
+  needsUnless?: number;
   /** Names of things in the pack (each counts half a keyword). */
   terms?: string[];
 }

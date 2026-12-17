@@ -36,7 +36,7 @@ export function packsToAdd(text: string, subjectName: string): string[] {
     const phrase = kw.some((k) => /[\s-]/.test(k));
     if (!(terms >= 8 || kw.length >= 3 || (phrase && (kw.length >= 2 || terms >= 2)))) return false;
     // A Texas pack needs Texas, and the states pack needs states: in long material, more than in passing.
-    if (pack.needs && terms < 5) {
+    if (pack.needs && terms < (pack.needsUnless ?? 5)) {
       const n = pack.needs.reduce((sum, w) => sum + times(`${t} ${subjectName.toLowerCase()}`, w), 0);
       if (n < (t.length > 3000 ? 3 : 1)) return false;
     }

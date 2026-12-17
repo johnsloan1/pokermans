@@ -48,6 +48,24 @@ describe('which packs an upload adds', () => {
     expect(packsToAdd(PLANETS, 'Math')).toEqual([]);
     expect(packsToAdd('The Treaty of Paris ended the war in 1783.', 'History')).toEqual([]);
   });
+  it('a Cold War unit that names a capital and a few states gets no states map', () => {
+    // Synthetic, like a real review: "capital of" a country, North/South/West, and states in passing.
+    const coldWar = ['Saigon was the capital of which country? South Vietnam', 'North Vietnam was led by Ho Chi Minh.',
+      'The Soviets blockaded West Berlin.', 'Sweatt v. Painter was a Texas case.', 'The Little Rock Nine went to school in Arkansas.',
+      'The Black Panthers began in Oakland, California.', 'Students were shot at Kent State in Ohio.', 'The March on Washington was in 1963.',
+      'South Korea and North Korea', 'Roy Benavidez was from Texas.'].join('\n');
+    expect(packsToAdd(coldWar, 'History')).toEqual([]);
+    // A unit that is about the states still gets the map, with or without "capital of".
+    expect(packsToAdd('What is the capital of Texas? Austin. Capital of Ohio? Columbus. Learn the state capital of each state.', 'Social Studies')).toEqual(['us-states']);
+    expect(packsToAdd('Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii', 'Social Studies')).toEqual(['us-states']);
+  });
+  it('the states list has all 50, with two-word names kept whole', () => {
+    const terms = PACKS.find((p) => p.id === 'us-states')!.terms!;
+    expect(terms).toHaveLength(50);
+    expect(terms).toEqual(expect.arrayContaining(['North Dakota', 'South Dakota', 'West Virginia', 'New Mexico', 'Rhode Island']));
+    expect(terms).not.toEqual(expect.arrayContaining(['North']));
+    expect(terms.filter((t) => ['North', 'South', 'West', 'Dakota'].includes(t))).toEqual([]);
+  });
   it('a Texas mention in passing in long material is not enough', () => {
     const long = `${'The nation changed quickly in these years. '.repeat(90)} Texas joined. Reconstruction, the age of oil and the Great Depression followed.`;
     expect(packsToAdd(long, 'US History')).toEqual([]);
