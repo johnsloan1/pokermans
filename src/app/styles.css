@@ -226,8 +226,28 @@ mark { background: #ffe58a; }
 .pack-wrapper > img.pack-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pack-wrapper .pack-ph { display: flex; flex-direction: column; align-items: center; }
 .pack-wrapper .pack-ph small { font-size: 0.65rem; opacity: 0.7; font-weight: 600; }
-.pack-wrapper .pack-labels { position: absolute; left: 8px; right: 8px; bottom: 16px; display: flex; justify-content: space-between; gap: 4px; z-index: 2; }
-.pack-wrapper .pack-labels small { background: rgba(20, 22, 77, 0.78); color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 0.7rem; }
+/* Printed pack title: a set-coloured ribbon with gold foil edges, outlined display lettering like the logo,
+   a foil count seal, and a gloss film over everything so the print reads as part of the package. */
+.pack-wrapper .pack-print { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 2; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.pack-wrapper .pack-ribbon { position: relative; width: 108%; margin-left: -4%; transform: rotate(-4deg); padding: 6px 16px 7px; display: flex; flex-direction: column; align-items: center; line-height: 1;
+  background:
+    linear-gradient(180deg, #f7e08a, #b9862a 45%, #f3d36f) top / 100% 3px no-repeat,
+    linear-gradient(180deg, #f3d36f, #b9862a 55%, #7a5512) bottom / 100% 3px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.25)),
+    var(--pack-ribbon, #2b2560);
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45)); }
+.pack-wrapper .pack-title { font-family: 'Arial Black', 'Helvetica Neue', Impact, system-ui, sans-serif; font-weight: 900; font-size: 0.76rem; line-height: 1.05; letter-spacing: 0.02em; text-transform: uppercase; text-align: center; color: #ffd84a; text-wrap: balance; max-width: 100%;
+  text-shadow: 1.5px 0 0 #14164d, -1.5px 0 0 #14164d, 0 1.5px 0 #14164d, 0 -1.5px 0 #14164d, 1px 1px 0 #14164d, -1px -1px 0 #14164d, 1px -1px 0 #14164d, -1px 1px 0 #14164d, 0 2.5px 0 #14164d; }
+.pack-wrapper .pack-kind { margin-top: 3px; font: 800 0.56rem/1 system-ui, sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); padding-left: 0.32em; }
+.pack-wrapper .pack-count { position: absolute; right: 7px; top: -46px; width: 38px; height: 38px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #fff6c4, #f0c445 45%, #a8741a 100%); box-shadow: 0 0 0 2px #14164d, 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+  color: #14164d; font: 800 0.46rem/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; transform: rotate(10deg); }
+.pack-wrapper .pack-count b { font-family: 'Arial Black', Impact, system-ui, sans-serif; font-size: 1rem; line-height: 0.9; }
+.pack-wrapper .pack-gloss { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.22) 42%, rgba(255, 255, 255, 0) 52%),
+              linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.10)); mix-blend-mode: screen; }
+.pack-wrapper::before, .pack-wrapper::after { z-index: 4; }
 .dex-art { aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; margin: 0 0 10px; }
 .dex-art > img { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
 .dex-sheet { aspect-ratio: auto; }
