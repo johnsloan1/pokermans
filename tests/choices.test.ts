@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gradeDetail, isTypoOf } from '../src/domain/study/grading';
-import { asChoiceQuestion, canBeChoice, siblingsFor } from '../src/domain/study/choices';
+import { answerKind, asChoiceQuestion, canBeChoice, siblingsFor } from '../src/domain/study/choices';
 import { selectPool } from '../src/domain/study/session';
 import type { Question, QuestionMode, Unit } from '../src/domain/study/types';
 
@@ -98,5 +98,47 @@ describe('typed short answers are optional', () => {
   it('flashcards keep them (nothing is typed), and so does a hand-picked retry in review', () => {
     expect(ids({ kind: 'all' }, 'flashcards')).toContain('s1');
     expect(ids({ kind: 'custom', questionIds: ['s1'] }, 'review')).toEqual(['s1']);
+  });
+});
+
+describe('wrong choices are the same kind of answer', () => {
+  const hist = [unit('cold-war', 'us')];
+  const qs = [
+    q('y1', 'cold-war', 'short', '1957'),
+    q('n1', 'cold-war', 'short', 'Winston Churchill'),
+    q('n2', 'cold-war', 'short', 'César Chávez'),
+    q('n3', 'cold-war', 'short', 'Neil Armstrong'),
+    q('n4', 'cold-war', 'short', 'Containment'),
+    q('n5', 'cold-war', 'short', 'Richard Nixon'),
+    q('y2', 'cold-war', 'cloze', '1962'),
+    q('y3', 'cold-war', 'short', '1776'),
+    q('p1', 'cold-war', 'short', '18'),
+  ];
+  const choicesOf = (id: string) => asChoiceQuestion(qs.find((x) => x.id === id)!, siblingsFor(qs.find((x) => x.id === id)!, qs, hist))!.choices!;
+  it('recognises years, decades, numbers, dates and names', () => {
+    expect(['1957', 'in 1945', '44 BC', '1960s', '18', '13 days', '75%', 'July 20, 1969', 'Neil Armstrong', 'Apollo 11'].map(answerKind))
+      .toEqual(['year', 'year', 'year', 'decade', 'number', 'number', 'number', 'date', 'text', 'date']);
+  });
+  it('a year gets only years: nearby ones from the material, the rest made up nearby', () => {
+    const c = choicesOf('y1');
+    expect(c).toHaveLength(4);
+    expect(c).toContain('1957');
+    expect(c).toContain('1962'); // from the material, close enough
+    expect(c).not.toContain('1776'); // too far off to be a fair guess
+    for (const x of c) { expect(x).toMatch(/^\d{4}$/); expect(Math.abs(+x - 1957)).toBeLessThanOrEqual(11); }
+    expect(new Set(c).size).toBe(4);
+  });
+  it('a name gets only names and terms, never a year or number', () => {
+    for (const x of choicesOf('n1')) expect(x).not.toMatch(/\d/);
+  });
+  it('a number gets nearby numbers', () => {
+    const c = choicesOf('p1');
+    expect(c).toContain('18');
+    for (const x of c) expect(x).toMatch(/^\d+$/);
+  });
+  it('a name with too few other names in the material stays a typed question', () => {
+    const few = [q('a', 'cold-war', 'short', 'Winston Churchill'), q('b', 'cold-war', 'short', '1957'), q('c', 'cold-war', 'short', '1962'), q('d', 'cold-war', 'short', 'Nixon')];
+    expect(canBeChoice(few[0], siblingsFor(few[0], few, hist))).toBe(false);
+    expect(canBeChoice(few[1], siblingsFor(few[1], few, hist))).toBe(true); // years can always be made up
   });
 });

@@ -15,6 +15,9 @@ import { isOnExam, testPassed, type ExamKind } from '../../domain/study/exams';
 import { conceptMastery, MASTERY_LABEL } from '../../domain/study/scheduler';
 import { mockProvider } from '../../adapters/ai/mock';
 import { pagesOf } from '../../adapters/ingest';
+import { addMoreQuestions, moreBase } from '../../adapters/moreQuestions';
+import { claudeWriter, CLAUDE_WRITER_ID } from '../../adapters/ai/claude';
+import { browserApi } from '../../adapters/sync/api';
 import type { SourceRef } from '../../domain/study/types';
 
 export function Library() {
@@ -191,6 +194,7 @@ export function UnitPage({ unitId }: { unitId: string }) {
         <div className="row spread">
           <h2>Questions</h2>
           <div className="row gap">
+            <MoreQuestions unitId={unitId} questions={questions} />
             <button className="btn" onClick={() => setEditing('new')}>+ Add question</button>
             <button className="btn" onClick={() => setImportText('')}>Import CSV / JSON</button>
           </div>
@@ -265,5 +269,51 @@ export function UnitPage({ unitId }: { unitId: string }) {
         </Confirm>
       )}
     </div>
+  );
+}
+
+/**
+ * Claude writes other ways to ask what this unit already covers: the other way
+ * round ("Who was the first president?" for "Who was George Washington?"), as
+ * another type, one fact at a time. The new questions go straight into play.
+ */
+function MoreQuestions({ unitId, questions }: { unitId: string; questions: Question[] }) {
+  const { db, settings, updateSettings, account, refresh, toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [askConsent, setAskConsent] = useState(false);
+  if (!account) return null;
+  const written = questions.filter((q) => q.status === 'approved' && !q.figure && q.mode !== 'locate' && q.mode !== 'order');
+  if (!written.length) return null;
+  const run = async () => {
+    setBusy(true);
+    try {
+      // Questions without extras first; once they all have some, ask for even more.
+      const again = moreBase(questions, unitId, false).length === 0;
+      const r = await addMoreQuestions(db, claudeWriter(browserApi()), unitId, { again });
+      toast(r.added ? `Claude added ${r.added} new question${r.added === 1 ? '' : 's'}.` : 'Claude had no new questions this time.');
+    } catch (e) {
+      toast(`Couldn't make more questions: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+  return (
+    <>
+      <button className="btn" disabled={busy} title="Claude writes new questions that ask the same things in other ways"
+        onClick={() => (settings.aiConsent[CLAUDE_WRITER_ID] ? void run() : setAskConsent(true))}>
+        {busy ? 'Claude is writing… (about a minute)' : '✨ Make more questions'}
+      </button>
+      {askConsent && (
+        <Confirm title="Make more questions with Claude?" confirmLabel="Agree and make questions" onClose={() => setAskConsent(false)} onConfirm={async () => {
+          await updateSettings({ aiConsent: { ...settings.aiConsent, [CLAUDE_WRITER_ID]: new Date().toISOString() } });
+          setAskConsent(false);
+          void run();
+        }}>
+          <p>PokerMans sends <strong>this unit's questions and answers</strong> to Anthropic, the company that makes Claude, which writes new questions that ask the same things in other ways. Your name and the rest of your game are not sent.</p>
+          <p className="small">Under its terms for this kind of use, Anthropic doesn't train its AI on what's sent. Claude can make mistakes; you can report any question while you study.</p>
+        </Confirm>
+      )}
+    </>
   );
 }

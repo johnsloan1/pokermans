@@ -1,7 +1,7 @@
 import { isPushEndpoint, parseVapidKey, sendPush, vapidPublicKey } from './push';
 import { countQuestions, parseQuestionSet, SET_FILE_TYPE, SET_LIMITS } from '../src/domain/study/questionSet';
 import { cleanPrices } from '../src/domain/economy/prices';
-import { AI_LIMITS, AI_MODEL, AiError, availability, capCents, monthUsage, fixQuestion, parseFixRequest, parseWriterRequest, parseReviewRequest, parseKeyRequest, reviewQuestions, matchKey, findSections, REVIEW_LIMITS, readPage, setCapCents, writeQuestions } from './ai';
+import { AI_LIMITS, AI_MODEL, AiError, MORE_LIMITS, moreQuestions, parseMoreRequest, availability, capCents, monthUsage, fixQuestion, parseFixRequest, parseWriterRequest, parseReviewRequest, parseKeyRequest, reviewQuestions, matchKey, findSections, REVIEW_LIMITS, readPage, setCapCents, writeQuestions } from './ai';
 /**
  * PokerMans server (Cloudflare Worker + D1).
  *
@@ -516,6 +516,17 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
       if (path === '/api/ai/answer-review') { const r = await reviewQuestions(env, p.id, parseReviewRequest(body)); return json({ concepts: r.concepts, questions: r.questions }); }
       if (path === '/api/ai/apply-key') { const r = await matchKey(env, p.id, parseKeyRequest(body)); return json({ matches: r.matches }); }
       return json(await findSections(env, p.id, body));
+    } catch (e) {
+      if (e instanceof AiError) throw new HttpError(e.status, e.message);
+      throw e;
+    }
+  }
+
+  if (path === '/api/ai/more-questions' && method === 'POST') {
+    const p = await requirePlayer(env, req);
+    const body = await readJson(req, MORE_LIMITS.bodyBytes);
+    try {
+      return json({ questions: (await moreQuestions(env, p.id, parseMoreRequest(body))).questions });
     } catch (e) {
       if (e instanceof AiError) throw new HttpError(e.status, e.message);
       throw e;

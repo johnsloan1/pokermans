@@ -12,6 +12,7 @@ import { claudeFixer, claudeWriter, CLAUDE_PROMPT_VERSION, CLAUDE_WRITER_ID } fr
 import { reportQuestion } from '../src/adapters/reportQuestion';
 import { mockProvider, MOCK_PROMPT_VERSION } from '../src/adapters/ai/mock';
 import type { Question } from '../src/domain/study/types';
+import { addMoreQuestions, MORE_PROMPT_VERSION } from '../src/adapters/moreQuestions';
 
 // Synthetic, non-personal sample text only.
 const P1 = 'Photosynthesis is the process plants use to turn light energy into chemical energy. It takes place in the chloroplasts of leaf cells.';
@@ -19,18 +20,21 @@ const P2 = 'Osmosis is the movement of water across a partially permeable membra
 const P3 = 'Mitochondria release energy from glucose during cellular respiration, which happens in every living cell.';
 
 /** A fake Anthropic API that answers with the given JSON. Nothing real is called. */
-function fakeClaude(answer: (body: Record<string, unknown>) => unknown) {
+function fakeClaude(answer: (body: Record<string, unknown>) => unknown, moreReply?: (body: Record<string, unknown>) => unknown) {
   const sent: Record<string, unknown>[] = [];
+  const more: Record<string, unknown>[] = [];
   const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const body = await new Request(input, init).json();
-    sent.push(body);
+    // Extra questions after a build are kept apart so the counts stay about the build itself.
+    const isMore = /You write extra practice questions/.test(String(body.system));
+    (isMore ? more : sent).push(body);
     return new Response(JSON.stringify({
       id: 'msg_test', type: 'message', role: 'assistant', model: AI_MODEL,
-      content: [{ type: 'text', text: JSON.stringify(answer(body)) }], stop_reason: 'end_turn', stop_sequence: null,
+      content: [{ type: 'text', text: JSON.stringify(isMore ? (moreReply ?? (() => ({ questions: [] })))(body) : answer(body)) }], stop_reason: 'end_turn', stop_sequence: null,
       usage: { input_tokens: 3000, output_tokens: 4000 },
     }), { status: 200, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return { fetch: f, sent };
+  return { fetch: f, sent, more };
 }
 
 /** Writes questions for whatever page ids it was sent (ids read back out of the prompt). */
@@ -354,5 +358,63 @@ describe('typed answers stay short', () => {
     expect(steps[0]).toBe('writing:0/2');
     expect(steps).toContain('writing:2/2');
     expect(steps[steps.length - 1]).toBe('finishing:0/1');
+  });
+});
+
+describe('more ways to ask', () => {
+  const noReader: PageReader = async () => { throw new Error('should not read'); };
+  /** Claude's extras: for each question sent, the other way round and a true/false, plus one repeat and one broken. */
+  function moreReply(body: Record<string, unknown>) {
+    const text = String((body.messages as { content: string }[])[0].content);
+    const qs = [...text.matchAll(/<q n="(\d+)" type="[^"]*">\n<prompt>([^<]*)<\/prompt>\n<answer>([^<]*)<\/answer>/g)];
+    return { questions: [
+      ...qs.flatMap(([, n, prompt, answer]) => [
+        { based_on: +n, mode: 'short', prompt: `Which term matches: ${prompt}?`, answer: answer.split(' ').slice(0, 2).join(' '), accepted: [], choices: [], rationale: 'r', difficulty: 1 },
+        { based_on: +n, mode: 'tf', prompt: `True or false: ${prompt} (${n})`, answer: 'True', accepted: [], choices: [], rationale: 'r', difficulty: 1 },
+      ]),
+      { based_on: 1, mode: 'flashcard', prompt: qs[0][2], answer: 'same as before', accepted: [], choices: [], rationale: '', difficulty: 1 }, // repeats a question they have
+      { based_on: 1, mode: 'mcq', prompt: 'Broken choices', answer: 'Not there', accepted: [], choices: ['A', 'B', 'C', 'D'], rationale: '', difficulty: 1 },
+      { based_on: 99, mode: 'short', prompt: 'Based on nothing', answer: 'x', accepted: [], choices: [], rationale: '', difficulty: 1 },
+    ] };
+  }
+
+  it('an upload also gets other ways to ask each question, linked to the one they came from', async () => {
+    const fake = fakeClaude(writerReply, moreReply);
+    const { player } = await setup({ ANTHROPIC_API_KEY: 'test-key', AI_FETCH: fake.fetch });
+    const { db, src } = await localGuide([{ text: P1 }]);
+    await repo.saveSettings(db, { aiConsent: { [CLAUDE_WRITER_ID]: new Date().toISOString() } });
+    const r = await buildStudyMaterial(db, src.id, { writer: claudeWriter(player), promptVersion: CLAUDE_PROMPT_VERSION, reader: noReader });
+    const qs = (await allQs(db)).filter((q) => q.status === 'approved');
+    const originals = qs.filter((q) => !q.moreFrom), extras = qs.filter((q) => q.moreFrom);
+    expect(fake.more).toHaveLength(1);
+    expect(extras).toHaveLength(originals.length * 2); // the repeat, the broken one and the orphan are dropped
+    expect(r.extra).toBe(extras.length);
+    for (const x of extras) {
+      const from = originals.find((o) => o.id === x.moreFrom)!;
+      expect(from).toBeTruthy();
+      expect(x.conceptIds).toEqual(from.conceptIds);
+      expect(x.sourceRefs).toEqual(from.sourceRefs);
+      expect(x.origin).toMatchObject({ kind: 'ai', promptVersion: MORE_PROMPT_VERSION });
+    }
+    expect(extras.filter((q) => q.mode === 'tf').every((q) => q.answer === 'true')).toBe(true);
+
+    // The button: questions that already have extras aren't sent again...
+    expect(await addMoreQuestions(db, claudeWriter(player), extras[0].unitId)).toEqual({ added: 0, asked: 0 });
+    expect(fake.more).toHaveLength(1);
+    // ...unless the player asks for even more; what they already have is listed so it isn't repeated.
+    await addMoreQuestions(db, claudeWriter(player), extras[0].unitId, { again: true });
+    expect(fake.more).toHaveLength(2);
+    expect(JSON.stringify(fake.more[1])).toContain('already_have');
+  });
+
+  it('a failed extra step never spoils the upload', async () => {
+    const fake = fakeClaude(writerReply, () => 'not json at all');
+    const { player } = await setup({ ANTHROPIC_API_KEY: 'test-key', AI_FETCH: fake.fetch });
+    const { db, src } = await localGuide([{ text: P1 }]);
+    await repo.saveSettings(db, { aiConsent: { [CLAUDE_WRITER_ID]: new Date().toISOString() } });
+    const r = await buildStudyMaterial(db, src.id, { writer: claudeWriter(player), promptVersion: CLAUDE_PROMPT_VERSION, reader: noReader });
+    expect(r.ready).toBeGreaterThan(0);
+    expect(r.extra).toBe(0);
+    expect(r.notes.join(' ')).toMatch(/Make more questions/);
   });
 });

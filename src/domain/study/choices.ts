@@ -41,26 +41,102 @@ function seeded(seed: string): () => number {
   };
 }
 
+/**
+ * What kind of answer this is. Wrong choices must be the same kind: a year only
+ * gets other years, a number other numbers, a name or phrase other names or phrases.
+ */
+export type AnswerKind = 'year' | 'decade' | 'number' | 'date' | 'text';
+const MONTHS = /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\b/i;
+const YEAR = /^(?:(?:in|c\.|ca\.|circa)\s*)?(\d{1,4})(\s*(?:ad|ce|bc|bce))?$/i;
+const DECADE = /^(?:the\s+)?(\d{3}0)['’]?s$/i;
+const NUMBER = /^(-?[\d,]*\.?\d+)(\s*%|\s+[a-z][a-z ]{0,20})?$/i;
+
+export function answerKind(answer: string): AnswerKind {
+  const a = answer.trim();
+  const y = YEAR.exec(a);
+  if (y && (y[2] || (+y[1] >= 1000 && +y[1] <= 2100))) return 'year';
+  if (DECADE.test(a)) return 'decade';
+  if (MONTHS.test(a) && hasDigit(a)) return 'date';
+  if (NUMBER.test(a)) return 'number';
+  return hasDigit(a) ? 'date' : 'text'; // other answers with numbers in them (ranges, times) only match each other
+}
+
+/** Believable wrong years, decades or numbers near the answer, for when the material has too few of its own. */
+function madeUpChoices(answer: string, kind: AnswerKind, rand: () => number): string[] {
+  const a = answer.trim();
+  const thisYear = new Date().getFullYear();
+  const pick = (offsets: number[], make: (o: number) => string | null) => {
+    const out: string[] = [];
+    const shuffled = offsets.map((o) => ({ o, t: rand() })).sort((x, y) => x.t - y.t).map((x) => x.o);
+    for (const o of shuffled) { const v = make(o); if (v && !out.includes(v)) out.push(v); }
+    return out;
+  };
+  if (kind === 'year') {
+    const m = YEAR.exec(a)!;
+    const n = +m[1];
+    const prefix = a.slice(0, m.index + a.indexOf(m[1]));
+    return pick([-11, -8, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 8, 11], (o) => {
+      const v = n + o;
+      return v > 0 && (m[2] || v <= thisYear) ? `${prefix}${v}${m[2] ?? ''}` : null;
+    });
+  }
+  if (kind === 'decade') {
+    const n = +DECADE.exec(a)![1];
+    return pick([-30, -20, -10, 10, 20, 30], (o) => (n + o > 0 && n + o <= thisYear ? a.replace(String(n), String(n + o)) : null));
+  }
+  if (kind === 'number') {
+    const m = NUMBER.exec(a)!;
+    const raw = m[1];
+    const n = Number(raw.replace(/,/g, ''));
+    if (!Number.isFinite(n)) return [];
+    const decimals = raw.includes('.') ? raw.split('.')[1].length : 0;
+    const percent = /%/.test(m[2] ?? '');
+    const steps = Math.abs(n) < 10 && decimals === 0 ? [-3, -2, -1, 1, 2, 3, 4] : [-0.5, -0.25, -0.1, 0.1, 0.25, 0.5, 1];
+    return pick(steps, (o) => {
+      let v = Math.abs(n) < 10 && decimals === 0 ? n + o : n * (1 + o);
+      v = decimals ? +v.toFixed(decimals) : Math.round(v);
+      if (v === n || (n >= 0 && v < 0) || (percent && v > 100)) return null;
+      const text = decimals ? v.toFixed(decimals) : raw.includes(',') ? v.toLocaleString('en-US') : String(v);
+      return a.replace(raw, text);
+    });
+  }
+  return [];
+}
+
+const yearOf = (s: string) => { const m = /(\d{3,4})/.exec(s); return m ? +m[1] : NaN; };
+
 function wrongChoices(q: Question, siblings: Question[]): string[] {
   const taken = new Set([q.answer, ...(q.accepted ?? [])].map(normalizeAnswer));
+  const kind = answerKind(q.answer);
   const seen = new Set<string>();
   const cands: { text: string; score: number; tie: number }[] = [];
   const rand = seeded(`${q.id}|w`);
+  const capitalised = (s: string) => /^[A-Z]/.test(s.trim());
   for (const s of siblings) {
     const n = normalizeAnswer(s.answer);
     if (!n || taken.has(n) || seen.has(n)) continue;
+    if (answerKind(s.answer) !== kind) continue; // never a year among presidents, or a name among years
+    // Years from the material, but only ones near enough to be a fair guess.
+    if ((kind === 'year' || kind === 'decade') && Math.abs(yearOf(s.answer) - yearOf(q.answer)) > 25) continue;
     seen.add(n);
-    // Prefer choices that look like the answer: same kind of question, numbers with numbers, similar length.
+    // Prefer choices that look like the answer: same kind of question, similar length and capitals.
     let score = 0;
     if (s.mode === q.mode) score += 2;
     // Training Ground: capitals with capitals, symbols with symbols.
     if (q.figure && s.figure?.packId === q.figure.packId) score += s.figure.templateId === q.figure.templateId ? 6 : -6;
-    if (hasDigit(s.answer) === hasDigit(q.answer)) score += 2;
+    if (capitalised(s.answer) === capitalised(q.answer)) score += 2;
     if (Math.abs(s.answer.length - q.answer.length) <= Math.max(6, q.answer.length / 2)) score += 1;
     if (s.unitId === q.unitId) score += 1;
     cands.push({ text: s.answer.trim(), score, tie: rand() });
   }
-  return cands.sort((a, b) => b.score - a.score || a.tie - b.tie).slice(0, WRONG_CHOICES).map((c) => c.text);
+  const out = cands.sort((a, b) => b.score - a.score || a.tie - b.tie).slice(0, WRONG_CHOICES).map((c) => c.text);
+  // Too few years or numbers in the material: make up nearby ones.
+  for (const made of madeUpChoices(q.answer, kind, rand)) {
+    if (out.length >= WRONG_CHOICES) break;
+    const n = normalizeAnswer(made);
+    if (!taken.has(n) && !out.some((o) => normalizeAnswer(o) === n)) out.push(made);
+  }
+  return out;
 }
 
 export function canBeChoice(q: Question, siblings: Question[]): boolean {

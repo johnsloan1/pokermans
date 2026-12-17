@@ -26,6 +26,8 @@ export interface AiProvider {
   applyKey?(input: KeyInput, signal?: AbortSignal): Promise<KeyAnswer[]>;
   /** Which pages of a long file belong to which unit. Optional. */
   findSections?(pages: { index: number; text: string }[], signal?: AbortSignal): Promise<{ title: string; from: number; to: number }[]>;
+  /** New questions that ask what the unit already covers in other ways (reversed, other types). Optional. */
+  moreQuestions?(input: MoreInput, signal?: AbortSignal): Promise<MoreOutput[]>;
   alternativeWording(input: { prompt: string; answer: string; mode: QuestionMode; sourceText: string }, signal?: AbortSignal): Promise<DraftQuestion | null>;
   tutor(input: { question: string; pages: { pageId: string; sourceId: string; text: string }[] }, signal?: AbortSignal): Promise<{ answer: string; refs: SourceRef[]; outsideSource: boolean }>;
 }
@@ -83,3 +85,7 @@ export interface GenerateOutput { summary: string; concepts: DraftConcept[]; que
 export class ProviderError extends Error {
   constructor(message: string, public kind: 'not_configured' | 'consent_required' | 'timeout' | 'rate_limited' | 'malformed' | 'network' | 'cancelled') { super(message); }
 }
+
+export interface MoreInput { subjectName: string; unitName: string; questions: { mode: string; prompt: string; answer: string }[]; have: string[] }
+/** basedOn: 1-based index into MoreInput.questions. */
+export interface MoreOutput { basedOn: number; mode: string; prompt: string; answer: string; accepted: string[]; choices: string[]; rationale: string; difficulty: number }

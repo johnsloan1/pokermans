@@ -59,6 +59,8 @@ export interface Question {
   origin: { kind: 'manual' | 'demo' | 'import' | 'mock-ai' | 'ai'; provider?: string; promptVersion?: string; jobId?: string; confidence?: number };
   /** Older revision this one replaces (history is kept). */
   supersedes?: string;
+  /** Written by Claude as another way to ask this question (its id). */
+  moreFrom?: string;
   createdAt: string;
   updatedAt: string;
 }

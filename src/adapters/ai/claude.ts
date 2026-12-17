@@ -1,5 +1,5 @@
 import { ApiError, call, type Api } from '../sync/api';
-import type { AiProvider, DraftQuestion, GenerateInput, GenerateOutput, KeyAnswer, KeyInput, ReviewInput, ReviewPage } from './provider';
+import type { AiProvider, DraftQuestion, GenerateInput, GenerateOutput, KeyAnswer, KeyInput, MoreInput, MoreOutput, ReviewInput, ReviewPage } from './provider';
 import { ProviderError } from './provider';
 import { pictureBase64 } from '../ocr/claude';
 import { bare } from '../../domain/sources/review';
@@ -112,6 +112,9 @@ export function claudeWriter(api: Api, opts: { pictures?: boolean } = {}): AiPro
     },
     async findSections(pages, signal) {
       return (await ask<{ sections?: { title: string; from: number; to: number }[] }>('/api/ai/find-sections', { pages: pages.map((p) => ({ index: p.index, text: p.text.slice(0, 300) })) }, signal)).sections ?? [];
+    },
+    async moreQuestions(input: MoreInput, signal?: AbortSignal): Promise<MoreOutput[]> {
+      return (await ask<{ questions?: MoreOutput[] }>('/api/ai/more-questions', input, signal)).questions ?? [];
     },
     async alternativeWording() { return null; },
     async tutor() { throw new ProviderError('Not available', 'not_configured'); },

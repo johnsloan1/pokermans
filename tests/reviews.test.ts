@@ -30,11 +30,12 @@ const BARE_KEY = 'Unit 4: Heat ANSWER KEY\n1. conduction\n2. C\n3. A\n';
 
 type Body = { system: string; messages: { content: string | { type: string; text?: string }[] }[] };
 const textOf = (b: Body) => { const c = b.messages[0].content; return typeof c === 'string' ? c : c.map((x) => x.text ?? '').join('\n'); };
-const kindOf = (b: Body) => /You turn review sheets/.test(b.system) ? 'review' : /You check the answers/.test(b.system) ? 'check' : /may be its answer key/.test(b.system) ? 'key' : /start of every page/.test(b.system) ? 'sections' : /transcribe photographs/.test(b.system) ? 'read' : 'write';
+const kindOf = (b: Body) => /You write extra practice questions/.test(b.system) ? 'more' : /You turn review sheets/.test(b.system) ? 'review' : /You check the answers/.test(b.system) ? 'check' : /may be its answer key/.test(b.system) ? 'key' : /start of every page/.test(b.system) ? 'sections' : /transcribe photographs/.test(b.system) ? 'read' : 'write';
 
 /** A fake Claude for every kind of request the app makes. */
 function fakeClaude(over: Partial<Record<ReturnType<typeof kindOf>, (b: Body, n: number) => unknown>> = {}) {
   const sent: { kind: ReturnType<typeof kindOf>; text: string }[] = [];
+  const more: typeof sent = [];
   const idsIn = (t: string, tag: string) => [...(t.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1] ?? '').matchAll(/<page id="([^"]+)"/g)].map((m) => m[1]);
   const base = { concept: 'c', accepted: [], rationale: 'Because.', difficulty: 1, review: 'Unit 4: Heat', needs_picture: false };
   const std = {
@@ -54,16 +55,18 @@ function fakeClaude(over: Partial<Record<ReturnType<typeof kindOf>, (b: Body, n:
       return { matches: [{ id: id(/direct contact/), answer: 'conduction', accepted: [], page }, { id: id(/empty space/), answer: 'Radiation', accepted: [], page }, { id: id(/density/), answer: 'It increases', accepted: [], page }] };
     },
     sections: () => ({ sections: [] }),
+    more: () => ({ questions: [] }),
     read: () => ({ text: NOTES, readability: 'clear', note: '' }),
   };
   const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const b = (await new Request(input, init).json()) as Body;
     const kind = kindOf(b);
-    sent.push({ kind, text: textOf(b) });
-    const out = (over[kind] ?? std[kind])(b, sent.filter((s) => s.kind === kind).length);
+    // Extra questions after a build are kept apart so the counts below stay about the build itself.
+    (kind === 'more' ? more : sent).push({ kind, text: textOf(b) });
+    const out = (over[kind] ?? std[kind])(b, (kind === 'more' ? more : sent).filter((s) => s.kind === kind).length);
     return new Response(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: AI_MODEL, content: [{ type: 'text', text: JSON.stringify(out) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10 } }), { status: 200, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return { fetch: f, sent, kinds: () => sent.map((s) => s.kind) };
+  return { fetch: f, sent, more, kinds: () => sent.map((s) => s.kind) };
 }
 
 let n = 0;

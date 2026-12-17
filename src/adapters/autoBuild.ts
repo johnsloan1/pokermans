@@ -9,6 +9,7 @@ import { isQuestionPage } from '../domain/sources/review';
 import { approveDrafts, pagesOf, runIngestion, setPageReadText } from './ingest';
 import { nowIso } from './storage/db';
 import { addPicturesFor, pictureCards, withPictures, type UnitPack } from './pictures';
+import { addMoreQuestions } from './moreQuestions';
 
 /**
  * One step from an uploaded study guide to study material:
@@ -63,6 +64,8 @@ export interface BuildResult {
   waiting?: { message: string; pagesLeft: number };
   /** The units a long file was sorted into. */
   units?: string[];
+  /** Of `ready`: extra questions Claude wrote that ask the same things in other ways. */
+  extra?: number;
   /** What an answer key in these pages settled. */
   keyed?: { confirmed: number; corrected: number };
 }
@@ -174,13 +177,26 @@ async function build(db: DB, sourceId: string, o: BuildOptions): Promise<BuildRe
   if (job.draftIds.length && !paused) {
     replaced = await archiveGenerated(db, sourceId, (q) => q.origin.jobId !== job.id && (q.origin.kind === 'mock-ai' || o.writer.capabilities.isRealAi));
   }
+  // 7. Claude also writes other ways to ask each new question (the other way round,
+  // another type). Not when the player is approving drafts first, and never a reason
+  // for the upload to fail.
+  let extra = 0;
+  if (o.writer.moreQuestions && !o.reviewFirst && !cancelled && !paused && ok.length) {
+    say('Writing more ways to ask…');
+    const touched = [...new Set(ok.map((q) => q.unitId))];
+    for (const unitId of touched) {
+      try { extra += (await addMoreQuestions(db, o.writer, unitId, { signal: o.signal })).added; }
+      catch (e) { notes.push(`Extra questions weren't written this time (${(e as Error).message}). Use “Make more questions” on the unit to try again.`); break; }
+    }
+  }
   const pages = await pagesOf(db, sourceId);
   const pagesLeft = pages.filter((p) => unread.has(p.id) || (p.text.trim() && !job.pagesGenerated.includes(p.id))).length;
   const waiting = paused && !cancelled ? { message: paused, pagesLeft } : undefined;
   const { waiting: _old, ...src } = (await db.get('sources', sourceId)) as Source;
   await db.put('sources', waiting ? { ...src, waiting: { since: nowIso(), ...waiting } } : src);
   return {
-    ready: o.reviewFirst ? 0 : ok.length,
+    ready: o.reviewFirst ? 0 : ok.length + extra,
+    extra,
     needsLook: o.reviewFirst ? fresh.length : fresh.length - ok.length,
     pagesUsed: job.pagesGenerated.length,
     pagesWithoutText: pages.filter((p) => !p.text.trim()).map((p) => p.index),
