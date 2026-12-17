@@ -257,3 +257,20 @@ ACH-007-ART,card_art,assets/cards/ACH/ACH-007.webp,5:3,1800,1080,PM-C0054,ACH-00
 ACH-008-ART,card_art,assets/cards/ACH/ACH-008.webp,5:3,1800,1080,PM-C0019,ACH-008,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-009-ART,card_art,assets/cards/ACH/ACH-009.webp,5:3,1800,1080,PM-C0037,ACH-009,approved,2,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
 ACH-010-ART,card_art,assets/cards/ACH/ACH-010.webp,5:3,1800,1080,PM-C0055,ACH-010,approved,1,,Subject card (BATCH_SUBJECT_CARDS_BRIEFS.md).
+PM-C0056-MASTER,master,assets/creatures/PM-C0056/master_v1.png,3:2,1800,1200,PM-C0056,,approved,2,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0056-EXPRESSIONS,expressions,assets/creatures/PM-C0056/expressions_v1.png,3:2,1800,1200,PM-C0056,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0056-POWER,power,assets/creatures/PM-C0056/power_v1.png,3:2,1800,1200,PM-C0056,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0057-MASTER,master,assets/creatures/PM-C0057/master_v1.png,3:2,1800,1200,PM-C0057,,approved,2,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0057-EXPRESSIONS,expressions,assets/creatures/PM-C0057/expressions_v1.png,3:2,1800,1200,PM-C0057,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0057-POWER,power,assets/creatures/PM-C0057/power_v1.png,3:2,1800,1200,PM-C0057,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0058-MASTER,master,assets/creatures/PM-C0058/master_v1.png,3:2,1800,1200,PM-C0058,,approved,2,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0058-EXPRESSIONS,expressions,assets/creatures/PM-C0058/expressions_v1.png,3:2,1800,1200,PM-C0058,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0058-POWER,power,assets/creatures/PM-C0058/power_v1.png,3:2,1800,1200,PM-C0058,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0059-MASTER,master,assets/creatures/PM-C0059/master_v1.png,3:2,1800,1200,PM-C0059,,approved,2,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0059-EXPRESSIONS,expressions,assets/creatures/PM-C0059/expressions_v1.png,3:2,1800,1200,PM-C0059,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+PM-C0059-POWER,power,assets/creatures/PM-C0059/power_v1.png,3:2,1800,1200,PM-C0059,,planned,1,,Regifted brief (BATCH_RG_REGIFTED_CHRISTMAS_BRIEFS.md).
+RG-001-ART,card_art,assets/cards/RG/RG-001.webp,5:3,1800,1080,PM-C0056,RG-001,approved,2,,"Regifted: Delaybird. A snowy front doorstep the morning after Christmas, the tree already dragged out to the curb. Delaybird skids up, panting, with its overstuffed sack."
+RG-002-ART,card_art,assets/cards/RG/RG-002.webp,5:3,1800,1080,PM-C0057,RG-002,approved,2,,"Regifted: Snoverdone. A cozy living room by the fireplace. Snoverdone sags under its decorations while Pidgeyawn sleeps in its travel pillow on top, next to the crooked star."
+RG-003-ART,card_art,assets/cards/RG/RG-003.webp,5:3,1800,1080,PM-C0058,RG-003,approved,2,,"Regifted: Tanglelight. A snowy rooftop at night. Tanglelight hangs half-lit over the gutter while Psyduh holds the sparking plug, confused."
+RG-004-ART,card_art,assets/cards/RG/RG-004.webp,5:3,1800,1080,PM-C0059,RG-004,approved,2,,Regifted: Stallter. A moonlit snowy field. Machump strains to push the loaded sleigh while Stallter digs in its hooves and won't budge.
+RG-PACK-001,pack_art,assets/packs/RG/RG-PACK-001.webp,2:3,1200,1800,,,approved,2,,Regifted gift pack wrapper. Text-free; the pack name is live text.

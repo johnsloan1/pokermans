@@ -18,8 +18,8 @@ import { PackWrapper } from '../../components/cards/PackWrapper';
 export function Shop() {
   const { db, catalog, mode, balance, currency, refresh, toast, settings } = useApp();
   useShopPrices();
-  // Achievement cards (availability 'earned') are never in packs or the shop, so they don't count here.
-  const winnable = [...catalog.cards.values()].filter((c) => c.availability !== 'earned');
+  // Achievement cards ('earned') and gift-only cards ('gift') are never in the shop or its packs, so they don't count here.
+  const winnable = [...catalog.cards.values()].filter((c) => c.availability !== 'earned' && c.availability !== 'gift');
   const released = winnable.filter((c) => c.availability === 'released').length;
   const data = useData(async (d) => ({ packs: await loadPacks(d), owned: await loadOwnership(d, mode) }), [mode]);
   const [buying, setBuying] = useState<{ def: PackDefinition; requestId: string } | null>(null);
@@ -84,7 +84,7 @@ export function Shop() {
         <h2>Pick a specific card</h2>
         <p className="muted small">A predictable alternative to packs: save up for exactly the card you want. Prices: standard {directPrice('standard')}, holo {directPrice('holo')}, illustration rare {directPrice('illustration_rare')}, Questionably Legendary {directPrice('legendary')} {currency.short}. Cards you don't have yet stay face down, showing only their name, until they're yours.</p>
         <label htmlFor="shop-set">Set</label>
-        <select id="shop-set" value={setFilter} onChange={(e) => setSetFilter(e.target.value)} style={{ maxWidth: 320 }}>{[...catalog.sets.values()].map((s) => <option key={s.setId} value={s.setId}>{s.title}</option>)}</select>
+        <select id="shop-set" value={setFilter} onChange={(e) => setSetFilter(e.target.value)} style={{ maxWidth: 320 }}>{[...catalog.sets.values()].filter((s) => s.setId === setFilter || eligibleCards(catalog, [s.setId], mode).length > 0).map((s) => <option key={s.setId} value={s.setId}>{s.title}</option>)}</select>
         <ul className="card-grid" style={{ marginTop: 12 }}>
           {cardsInSet(catalog, setFilter).filter((c) => eligibleCards(catalog, [c.setId], mode).includes(c)).map((c) => (
             <li key={c.cardId}>

@@ -5,7 +5,7 @@ import { applyAttempt } from '../../domain/study/scheduler';
 import { advance, isFinished } from '../../domain/study/session';
 import { localDay } from '../../domain/study/exams';
 import { grantsForAttempt, grantsForCorrection, isFlashcardReview, sessionBonus, sessionStats, balanceOf, directPrice, exchangeValue, priceKey, rewardsConfig, tierAmount, trainingSessionGrants, type Grant, type LedgerEntry } from '../../domain/economy/rewards';
-import { drawPack, packCost, packDefinitions, eligibleCards, isCollectible, type InventoryMode } from '../../domain/economy/packs';
+import { drawPack, packCost, packDefinitions, eligibleCards, giftPackCards, giftPackReady, isCollectible, isGiftOnly, type InventoryMode } from '../../domain/economy/packs';
 import { isEarnedOnly, metAchievements } from '../../domain/economy/achievements';
 import type { Catalog } from '../../domain/catalog/types';
 import { DEFAULT_SETTINGS, type Settings } from '../../domain/settings';
@@ -424,17 +424,18 @@ export async function applyAdminGift(db: DB, catalog: Catalog, gift: AdminGift, 
   if (gift.kind === 'card') {
     const card = gift.cardId ? catalog.cards.get(gift.cardId) : undefined;
     // Not yet collectible here (e.g. a planned card outside demo mode): stays pending.
-    if (!card || !(isCollectible(card, mode) || isEarnedOnly(card))) throw new UserFacingError('That gifted card is not available yet.');
+    if (!card || !(isCollectible(card, mode) || isEarnedOnly(card) || isGiftOnly(card))) throw new UserFacingError('That gifted card is not available yet.');
     for (let i = 0; i < gift.amount; i++) draws.push([card.cardId]);
     label = 'Gift card'; packDefId = 'gift-card'; packDefVersion = 1;
   } else {
     const def = packDefinitions.find((p) => p.packDefId === gift.packDefId);
     if (!def) throw new UserFacingError('A gifted pack is no longer available.');
-    const cards = eligibleCards(catalog, def.setIds, mode);
+    if (def.giftOnly && !giftPackReady(catalog, def)) throw new UserFacingError('That gift pack is not ready yet.');
+    const cards = def.giftOnly ? giftPackCards(catalog, def) : eligibleCards(catalog, def.setIds, mode);
     for (let i = 0; i < gift.amount; i++) {
       try { draws.push(drawPack(def, cards, rand)); } catch (e) { throw new UserFacingError((e as Error).message); }
     }
-    label = `${def.label} (gift)`; packDefId = def.packDefId; packDefVersion = def.version;
+    label = def.giftOnly ? def.label : `${def.label} (gift)`; packDefId = def.packDefId; packDefVersion = def.version;
   }
   const tx = db.transaction(['packs'], 'readwrite');
   const store = tx.objectStore('packs');

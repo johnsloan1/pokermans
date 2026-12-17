@@ -1,6 +1,6 @@
 import packsJson from '../../content/config/packs.v1.json';
 import type { Catalog, CardDefinition } from '../catalog/types';
-import { releaseInfo } from '../catalog/registries';
+import { isArtApproved, releaseInfo } from '../catalog/registries';
 import { shopPrices } from './prices';
 
 export interface PoolDef { weights: Record<string, number>; fallback?: string }
@@ -16,12 +16,18 @@ export interface PackDefinition {
   releaseState: string;
   slots: { pool: string; count: number }[];
   pools: Record<string, PoolDef>;
-  drawRule: 'with_replacement';
+  /**
+   * with_replacement: each slot draws by rarity odds.
+   * one_of_each: the pack holds every card of its sets once, in collector order.
+   */
+  drawRule: 'with_replacement' | 'one_of_each';
   /** Stay off sale until every card in the pack's sets is out (a new set's own booster). */
   wholeSetFirst?: boolean;
+  /** Never sold: only the admin can send it, as a gift. It holds the sets' gift-only cards. */
+  giftOnly?: boolean;
 }
 
-export const packDefinitions: PackDefinition[] = packsJson.packs as PackDefinition[];
+export const packDefinitions: PackDefinition[] = packsJson.packs as unknown as PackDefinition[];
 
 /** What a pack costs now: the admin's price if one is set, else the default in packs.v1.json. */
 export function packCost(def: PackDefinition): number {
@@ -52,11 +58,11 @@ export function packSetIds(catalog: Catalog, def: PackDefinition, mode: Inventor
 
 /** On sale: released, with cards to draw (and, for wholeSetFirst packs, the whole set out). */
 export function packOnSale(catalog: Catalog, def: PackDefinition, mode: InventoryMode): boolean {
-  if (def.releaseState !== 'released') return false;
+  if (def.releaseState !== 'released' || def.giftOnly) return false;
   const cards = eligibleCards(catalog, def.setIds, mode);
   if (def.wholeSetFirst) {
     const sets = new Set(def.setIds);
-    const all = [...catalog.cards.values()].filter((c) => sets.has(c.setId) && c.availability !== 'earned');
+    const all = [...catalog.cards.values()].filter((c) => sets.has(c.setId) && c.availability !== 'earned' && c.availability !== 'gift');
     if (!all.length || cards.length < all.length) return false;
   }
   return packOdds(def, cards).available;
@@ -124,7 +130,30 @@ export function mulberry32(seed: number): () => number {
 }
 
 /** Draw card IDs for a pack. With replacement: duplicates are possible. */
+/** Gift-only cards (availability 'gift'): never sold, never in other packs; they come in a gift pack. */
+export function isGiftOnly(card: CardDefinition): boolean {
+  return card.availability === 'gift';
+}
+
+/** The gift-only cards a gift pack can hold right now: its sets' gift cards whose art is approved. */
+export function giftPackCards(catalog: Catalog, def: PackDefinition): CardDefinition[] {
+  const sets = new Set(def.setIds);
+  return [...catalog.cards.values()].filter((c) => sets.has(c.setId) && isGiftOnly(c) && !!c.artAssetId && isArtApproved(catalog.assets.get(c.artAssetId)?.status));
+}
+
+/** A gift pack can be sent once every gift card in its sets has approved art. */
+export function giftPackReady(catalog: Catalog, def: PackDefinition): boolean {
+  if (!def.giftOnly) return false;
+  const sets = new Set(def.setIds);
+  const all = [...catalog.cards.values()].filter((c) => sets.has(c.setId) && isGiftOnly(c));
+  return all.length > 0 && giftPackCards(catalog, def).length === all.length;
+}
+
 export function drawPack(def: PackDefinition, cards: CardDefinition[], rand: () => number): string[] {
+  if (def.drawRule === 'one_of_each') {
+    if (!cards.length) throw new Error('This pack has no cards yet.');
+    return [...cards].sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber).map((c) => c.cardId);
+  }
   const odds = packOdds(def, cards);
   if (!odds.available) throw new Error(odds.reason ?? 'Pack unavailable');
   const byRarity = new Map<string, CardDefinition[]>();

@@ -43,7 +43,8 @@
     "planned": { "label": "Planned", "collectible": false },
     "released": { "label": "Released", "collectible": true },
     "retired": { "label": "Retired", "collectible": false },
-    "earned": { "label": "Earned only (never in packs or the shop)", "collectible": false }
+    "earned": { "label": "Earned only (never in packs or the shop)", "collectible": false },
+    "gift": { "label": "Gift only (comes in a gift pack, never in the shop)", "collectible": false }
   },
   "artApprovedStatuses": ["approved", "final"]
 }

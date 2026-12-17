@@ -169,6 +169,35 @@
         }
       },
       "drawRule": "with_replacement"
+    },
+    {
+      "packDefId": "RG-GIFT-1",
+      "version": 1,
+      "label": "Regifted Gift Pack",
+      "giftOnly": true,
+      "setIds": [
+        "RG"
+      ],
+      "wrapperAssetId": "RG-PACK-001",
+      "wrapperAssetIds": [
+        "RG-PACK-001"
+      ],
+      "cost": 0,
+      "releaseState": "gift",
+      "slots": [
+        {
+          "pool": "all",
+          "count": 4
+        }
+      ],
+      "pools": {
+        "all": {
+          "weights": {
+            "rare": 100
+          }
+        }
+      },
+      "drawRule": "one_of_each"
     }
   ]
 }

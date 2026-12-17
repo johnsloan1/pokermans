@@ -1,0 +1,404 @@
+{
+  "bundleId": "regifted-1",
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "creatures": [
+    {
+      "creatureId": "PM-C0056",
+      "name": "Delaybird",
+      "inspirationInternal": "Delibird",
+      "typeId": "ice",
+      "species": "Late Delivery Bird",
+      "personality": "frazzled, apologetic and well-meaning; always out of breath",
+      "design": "A lanky, slightly scruffy pine-green bird with a cream belly and long skinny legs, an oversized red knit postal-style cap with a white pompom, and a bulging burlap sack of crushed presents slung over one wing. Torn delivery stickers on its feathers; a scrap of wrapping paper stuck to its foot.",
+      "palette": [
+        "pine green",
+        "cream",
+        "postal red",
+        "burlap tan"
+      ],
+      "power": "delivers a present to every home in one night",
+      "drawback": "it always arrives one day late",
+      "lore": "Your gift is on its way. It has been on its way since the 24th.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0056-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Present Toss",
+          "damage": 20,
+          "energy": [
+            "ice"
+          ]
+        },
+        {
+          "name": "Delayed Delivery",
+          "damage": 60,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "This attack's damage is done at the end of your opponent's next turn."
+        }
+      ],
+      "artConcepts": {
+        "holo": "A snowy front doorstep the morning after Christmas, the tree already dragged out to the curb. Delaybird skids up, panting, with its overstuffed sack."
+      }
+    },
+    {
+      "creatureId": "PM-C0057",
+      "name": "Snoverdone",
+      "inspirationInternal": "Snover",
+      "typeId": "grass",
+      "species": "Overdecorated Tree",
+      "personality": "grumpy, long-suffering, secretly proud of how it looks",
+      "design": "A stubby pine-tree creature on stump legs with a grumpy face peeking out of its branches, buried under far too much: gold tinsel, mismatched baubles, candy canes, a popcorn garland and a paper chain, with a star jammed crooked on top.",
+      "palette": [
+        "deep pine green",
+        "gold",
+        "bauble red",
+        "silver"
+      ],
+      "power": "a dazzling light-and-tinsel show",
+      "drawback": "it's so weighed down it can barely move",
+      "lore": "Less is more. Snoverdone has never heard of less.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0057-MASTER",
+      "defaultStats": {
+        "hp": 80,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "defaultMoves": [
+        {
+          "name": "Ornament Drop",
+          "damage": 20,
+          "energy": [
+            "grass"
+          ]
+        },
+        {
+          "name": "Tinsel Overload",
+          "damage": 70,
+          "energy": [
+            "grass",
+            "grass",
+            "grass"
+          ],
+          "effect": "Snoverdone can't attack next turn. It's untangling."
+        }
+      ],
+      "artConcepts": {
+        "holo": "A cozy living room by the fireplace. Snoverdone sags under its decorations while Pidgeyawn sleeps in its travel pillow on top, next to the crooked star."
+      }
+    },
+    {
+      "creatureId": "PM-C0058",
+      "name": "Tanglelight",
+      "inspirationInternal": "Tangela",
+      "typeId": "electric",
+      "species": "Knotted Light Strand",
+      "personality": "hyper, flickery and easily frazzled",
+      "design": "A round, messy knot of green Christmas-light wire studded with multicolor bulbs; two big glowing bulbs for eyes, one dead grey bulb that makes the strand flicker, and a plug-end tail giving off small sparks.",
+      "palette": [
+        "wire green",
+        "red, gold, blue and green bulbs",
+        "one grey dead bulb"
+      ],
+      "power": "a blinding festive light blast",
+      "drawback": "when one bulb goes out, the whole string goes dark",
+      "lore": "One bulb out. Whole thing out. Every single year.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0058-MASTER",
+      "defaultStats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "defaultMoves": [
+        {
+          "name": "Flicker",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        },
+        {
+          "name": "Short Circuit",
+          "damage": 60,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Put 2 damage counters on Tanglelight."
+        }
+      ],
+      "artConcepts": {
+        "holo": "A snowy rooftop at night. Tanglelight hangs half-lit over the gutter while Psyduh holds the sparking plug, confused."
+      }
+    },
+    {
+      "creatureId": "PM-C0059",
+      "name": "Stallter",
+      "inspirationInternal": "Stantler",
+      "typeId": "normal",
+      "species": "Grounded Reindeer",
+      "personality": "stubborn, unimpressed and immovable",
+      "design": "A stocky chestnut-brown reindeer with short, lopsided plain antlers with jingle bells snagged in them, a red knit scarf, a sleigh harness hanging loose, all four hooves dug into the snow and a flat \"not today\" look.",
+      "palette": [
+        "chestnut brown",
+        "cream muzzle",
+        "scarf red",
+        "bell gold"
+      ],
+      "power": "it can pull a sleigh around the world",
+      "drawback": "it won't",
+      "lore": "Has pulled the sleigh a total of zero feet.",
+      "canonVersion": 1,
+      "status": "approved",
+      "refAssetId": "PM-C0059-MASTER",
+      "defaultStats": {
+        "hp": 90,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "defaultMoves": [
+        {
+          "name": "Dig In",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Stallter takes 20 less damage next turn."
+        },
+        {
+          "name": "Sleigh Ride",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If tails, Stallter doesn't take off and this attack does nothing."
+        }
+      ],
+      "artConcepts": {
+        "holo": "A moonlit snowy field. Machump strains to push the loaded sleigh while Stallter digs in its hooves and won't budge."
+      }
+    }
+  ],
+  "sets": [
+    {
+      "setId": "RG",
+      "title": "Regifted",
+      "advertisedCardCount": 4,
+      "status": "released"
+    }
+  ],
+  "cards": [
+    {
+      "cardId": "RG-001",
+      "setId": "RG",
+      "collectorNumber": 1,
+      "kind": "creature",
+      "creatureId": "PM-C0056",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Delaybird",
+      "typeId": "ice",
+      "species": "Late Delivery Bird",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Present Toss",
+          "damage": 20,
+          "energy": [
+            "ice"
+          ]
+        },
+        {
+          "name": "Delayed Delivery",
+          "damage": 60,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "This attack's damage is done at the end of your opponent's next turn."
+        }
+      ],
+      "flavor": "Your gift is on its way. It has been on its way since the 24th.",
+      "artAssetId": "RG-001-ART",
+      "artScene": "A snowy front doorstep the morning after Christmas, the tree already dragged out to the curb. Delaybird skids up, panting, with its overstuffed sack.",
+      "availability": "gift"
+    },
+    {
+      "cardId": "RG-002",
+      "setId": "RG",
+      "collectorNumber": 2,
+      "kind": "creature",
+      "creatureId": "PM-C0057",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Snoverdone",
+      "typeId": "grass",
+      "species": "Overdecorated Tree",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Ornament Drop",
+          "damage": 20,
+          "energy": [
+            "grass"
+          ]
+        },
+        {
+          "name": "Tinsel Overload",
+          "damage": 70,
+          "energy": [
+            "grass",
+            "grass",
+            "grass"
+          ],
+          "effect": "Snoverdone can't attack next turn. It's untangling."
+        }
+      ],
+      "flavor": "Less is more. Snoverdone has never heard of less.",
+      "artAssetId": "RG-002-ART",
+      "artScene": "A cozy living room by the fireplace. Snoverdone sags under its decorations while Pidgeyawn sleeps in its travel pillow on top, next to the crooked star.",
+      "availability": "gift"
+    },
+    {
+      "cardId": "RG-003",
+      "setId": "RG",
+      "collectorNumber": 3,
+      "kind": "creature",
+      "creatureId": "PM-C0058",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Tanglelight",
+      "typeId": "electric",
+      "species": "Knotted Light Strand",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Flicker",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        },
+        {
+          "name": "Short Circuit",
+          "damage": 60,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Put 2 damage counters on Tanglelight."
+        }
+      ],
+      "flavor": "One bulb out. Whole thing out. Every single year.",
+      "artAssetId": "RG-003-ART",
+      "artScene": "A snowy rooftop at night. Tanglelight hangs half-lit over the gutter while Psyduh holds the sparking plug, confused.",
+      "availability": "gift"
+    },
+    {
+      "cardId": "RG-004",
+      "setId": "RG",
+      "collectorNumber": 4,
+      "kind": "creature",
+      "creatureId": "PM-C0059",
+      "format": "holo",
+      "rarity": "rare",
+      "classification": "Basic",
+      "name": "Stallter",
+      "typeId": "normal",
+      "species": "Grounded Reindeer",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Dig In",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": "Stallter takes 20 less damage next turn."
+        },
+        {
+          "name": "Sleigh Ride",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "effect": "Flip a coin. If tails, Stallter doesn't take off and this attack does nothing."
+        }
+      ],
+      "flavor": "Has pulled the sleigh a total of zero feet.",
+      "artAssetId": "RG-004-ART",
+      "artScene": "A moonlit snowy field. Machump strains to push the loaded sleigh while Stallter digs in its hooves and won't budge.",
+      "availability": "gift"
+    }
+  ]
+}

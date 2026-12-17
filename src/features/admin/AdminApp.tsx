@@ -5,7 +5,7 @@ import type { PlayerSummary } from '../../adapters/sync/sync';
 import { buildCatalog } from '../../domain/catalog/loader';
 import { baseBundle, shippedExpansions } from '../../domain/catalog/shipped';
 import type { CardDefinition, Catalog } from '../../domain/catalog/types';
-import { isCollectible, packDefinitions, packOnSale } from '../../domain/economy/packs';
+import { giftPackReady, isCollectible, isGiftOnly, packDefinitions, packOnSale } from '../../domain/economy/packs';
 import { isEarnedOnly } from '../../domain/economy/achievements';
 import { balanceOf, defaultDirectPrice, defaultExchangeValue, LEGENDARY_PRICE_KEY, type LedgerEntry } from '../../domain/economy/rewards';
 import { cleanPrices, MAX_PRICE, type ShopPrices } from '../../domain/economy/prices';
@@ -259,9 +259,9 @@ function toLocalInput(d: Date): string {
 }
 
 function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id: string; name: string }; catalog: Catalog; onClose: () => void }) {
-  const packs = packDefinitions.filter((p) => packOnSale(catalog, p, 'production'));
+  const packs = packDefinitions.filter((p) => packOnSale(catalog, p, 'production') || giftPackReady(catalog, p));
   // Cards a player can hold: released cards, earned-only (achievement) cards, and planned ones (those only arrive while the player is in demo mode).
-  const cards = useMemo(() => [...catalog.cards.values()].filter((c) => isCollectible(c, 'demo') || isEarnedOnly(c)).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber), [catalog]);
+  const cards = useMemo(() => [...catalog.cards.values()].filter((c) => isCollectible(c, 'demo') || isEarnedOnly(c) || isGiftOnly(c)).sort((a, b) => a.setId.localeCompare(b.setId) || a.collectorNumber - b.collectorNumber), [catalog]);
   const [kind, setKind] = useState<'rp' | 'pack' | 'card'>('rp');
   const [amount, setAmount] = useState(25);
   const [packDefId, setPackDefId] = useState(packs[0]?.packDefId ?? '');
@@ -283,11 +283,11 @@ function GiftDialog({ api, player, catalog, onClose }: { api: Api; player: { id:
           <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'pack'} onChange={() => pick('pack')} /> Packs</label>
           <label className="row gap-sm"><input type="radio" name="gk" checked={kind === 'card'} onChange={() => pick('card')} /> A card</label>
         </fieldset>
-        {kind === 'pack' && <div><label htmlFor="g-pack">Pack</label><select id="g-pack" value={packDefId} onChange={(e) => setPackDefId(e.target.value)}>{packs.map((p) => <option key={p.packDefId} value={p.packDefId}>{p.label} ({p.cost} RP value)</option>)}</select></div>}
+        {kind === 'pack' && <div><label htmlFor="g-pack">Pack</label><select id="g-pack" value={packDefId} onChange={(e) => setPackDefId(e.target.value)}>{packs.map((p) => <option key={p.packDefId} value={p.packDefId}>{p.label} ({p.giftOnly ? 'gift only' : `${p.cost} RP value`})</option>)}</select></div>}
         {kind === 'card' && (
           <div className="stack">
             <div><label htmlFor="g-find">Find a card</label><input id="g-find" value={search} onChange={(e) => { setSearch(e.target.value); const first = cards.find((c) => `${c.cardId} ${c.name} ${c.rarity} ${c.format}`.toLowerCase().includes(e.target.value.trim().toLowerCase())); if (first) setCardId(first.cardId); }} placeholder="Name, number or rarity" /></div>
-            <div><label htmlFor="g-card">Card</label><select id="g-card" value={cardId} onChange={(e) => setCardId(e.target.value)}>{shown.map((c) => <option key={c.cardId} value={c.cardId}>{c.cardId} {c.name} · {c.rarity} · {c.format}{c.availability === 'planned' ? ' (not released: demo mode only)' : isEarnedOnly(c) ? ' (earned-only card)' : ''}</option>)}</select></div>
+            <div><label htmlFor="g-card">Card</label><select id="g-card" value={cardId} onChange={(e) => setCardId(e.target.value)}>{shown.map((c) => <option key={c.cardId} value={c.cardId}>{c.cardId} {c.name} · {c.rarity} · {c.format}{c.availability === 'planned' ? ' (not released: demo mode only)' : isEarnedOnly(c) ? ' (earned-only card)' : isGiftOnly(c) ? ' (gift-only card)' : ''}</option>)}</select></div>
             {card && <div style={{ maxWidth: 220 }}><CardFront card={card} catalog={catalog} /></div>}
           </div>
         )}
