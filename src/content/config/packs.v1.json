@@ -131,6 +131,35 @@
       "drawRule": "with_replacement"
     },
     {
+      "packDefId": "RL-BOOSTER-3",
+      "version": 1,
+      "label": "Real Life Booster",
+      "wholeSetFirst": true,
+      "setIds": [
+        "RL"
+      ],
+      "wrapperAssetId": "RL-PACK-001",
+      "wrapperAssetIds": [
+        "RL-PACK-001"
+      ],
+      "cost": 40,
+      "releaseState": "released",
+      "slots": [
+        {
+          "pool": "all",
+          "count": 3
+        }
+      ],
+      "pools": {
+        "all": {
+          "weights": {
+            "legendary": 100
+          }
+        }
+      },
+      "drawRule": "with_replacement"
+    },
+    {
       "packDefId": "ALL-BOOSTER-3",
       "version": 1,
       "label": "Grab Bag Booster",

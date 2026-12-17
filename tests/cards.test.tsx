@@ -114,7 +114,7 @@ describe('Bad Matchups battle set', () => {
     for (const id of fm) expect(count.get(id), id).toBe(2);
   });
   it('shows under both creatures, renders both names, and planned cards never block PokerDex completion', () => {
-    const cards = cardsForCreature(planCards(full.catalog, 'BM'), 'PM-C0003'); // Squirtleak: first-named in none, opponent in two
+    const cards = cardsForCreature(planCards(planCards(full.catalog, 'BM'), 'RL'), 'PM-C0003'); // Squirtleak: first-named in none, opponent in two
     expect(cards.filter((c) => c.setId === 'BM').map((c) => c.cardId).sort()).toEqual(['BM-012', 'BM-018']);
     const own = new Map(cards.filter((c) => c.setId === 'FM').map((c) => [c.cardId, { quantity: 1 }]));
     expect(dexProgress(cards, own)).toMatchObject({ complete: true, total: 3 });

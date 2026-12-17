@@ -1,0 +1,994 @@
+{
+  "bundleId": "real-life-1",
+  "schemaVersion": 1,
+  "catalogVersion": "0.1",
+  "creatures": [],
+  "sets": [
+    {
+      "setId": "RL",
+      "title": "Real Life",
+      "advertisedCardCount": 21,
+      "status": "released"
+    }
+  ],
+  "cards": [
+    {
+      "cardId": "RL-001",
+      "setId": "RL",
+      "collectorNumber": 1,
+      "kind": "creature",
+      "creatureId": "PM-C0001",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Chickapu",
+      "typeId": "electric",
+      "species": "Zap-Bird",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Static Cling",
+          "damage": 10,
+          "energy": [
+            "electric"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Butt Bolt",
+          "damage": 100,
+          "energy": [
+            "electric",
+            "electric"
+          ],
+          "effect": "Also takes 30 damage, every time."
+        }
+      ],
+      "flavor": "He blasts first and regrets it immediately.",
+      "artAssetId": "RL-001-ART",
+      "artScene": "A suburban backyard at dusk. A small wisp of smoke rises behind Chickapu, next to a scorched patch of lawn and a blackened garden gnome. Chickapu looks back, already sorry.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-002",
+      "setId": "RL",
+      "collectorNumber": 2,
+      "kind": "creature",
+      "creatureId": "PM-C0002",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Charblunder",
+      "typeId": "fire",
+      "species": "Panic Lizard",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Nervous Spark",
+          "damage": 10,
+          "energy": [
+            "fire"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Panic Inferno",
+          "damage": 120,
+          "energy": [
+            "fire",
+            "fire"
+          ],
+          "effect": "Retreats immediately."
+        }
+      ],
+      "flavor": "He has never determined what keeps following him at night.",
+      "artAssetId": "RL-002-ART",
+      "artScene": "A dark forest trail at night, lit only by its own tail flame. It glances over its shoulder, nervous, at its own long shadow on the trees.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-003",
+      "setId": "RL",
+      "collectorNumber": 3,
+      "kind": "creature",
+      "creatureId": "PM-C0003",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Squirtleak",
+      "typeId": "water",
+      "species": "Leaky Turtle",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Persistent Drip",
+          "damage": 10,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hydro Dribble",
+          "damage": 15,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Requires a juice box afterward."
+        }
+      ],
+      "flavor": "Scientists advised more water. He has been drinking continuously since Tuesday.",
+      "artAssetId": "RL-003-ART",
+      "artScene": "A park drinking fountain on a sunny day. Squirtleak is still drinking, belly round, with water dribbling from its shell seams into a big puddle.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-004",
+      "setId": "RL",
+      "collectorNumber": 4,
+      "kind": "creature",
+      "creatureId": "PM-C0004",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Bulbasore",
+      "typeId": "grass",
+      "species": "Allergic Sprout",
+      "stats": {
+        "hp": 80,
+        "weakness": {
+          "type": "grass",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Vine Fumble",
+          "damage": 20,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Hay Fever",
+          "damage": 60,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Sneezes for three turns."
+        }
+      ],
+      "flavor": "His natural habitat is wherever tissues are readily available.",
+      "artAssetId": "RL-004-ART",
+      "artScene": "A spring meadow, with pollen floating in sunbeams. Bulbasore is mid-sneeze, eyes squeezed shut, next to a box of tissues in the grass.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-005",
+      "setId": "RL",
+      "collectorNumber": 5,
+      "kind": "creature",
+      "creatureId": "PM-C0005",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Jigglypoot",
+      "typeId": "normal",
+      "species": "Musical Gasbag",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "ghost",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Warm-Up Note",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Silent but Deadly",
+          "damage": 80,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "All active creatures fall asleep."
+        }
+      ],
+      "flavor": "Critics describe her performances as moving, mostly toward the exit.",
+      "artAssetId": "RL-005-ART",
+      "artScene": "A small community stage with one microphone. Jigglypoot sings, eyes closed and blissful, completely unaware. The audience is out cold: ordinary people slumped asleep in the folding chairs, heads tipped back or on a neighbor's shoulder, and a few sprawled asleep on the floor in the aisle, with a dropped program and a spilled popcorn tub. They are clearly asleep (peaceful, mouths open, maybe snoring), not hurt. Nothing gross.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-006",
+      "setId": "RL",
+      "collectorNumber": 6,
+      "kind": "creature",
+      "creatureId": "PM-C0006",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Napocalypse",
+      "typeId": "normal",
+      "species": "Sleepless Giant",
+      "stats": {
+        "hp": 150,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Exhausted Flop",
+          "damage": 40,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Seismic Snore",
+          "damage": 150,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Immediately wakes himself."
+        }
+      ],
+      "flavor": "Despite sleeping eighteen hours a day, he has never completed a nap.",
+      "artAssetId": "RL-006-ART",
+      "artScene": "A cozy bedroom. Napocalypse is sprawled on a bed far too small for it, snoring, while books slide off a shaking shelf and picture frames hang crooked.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-007",
+      "setId": "RL",
+      "collectorNumber": 7,
+      "kind": "creature",
+      "creatureId": "PM-C0007",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Psyduh",
+      "typeId": "psychic",
+      "species": "Forgetful Duck",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Confused Stare",
+          "damage": 10,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Mental Blank",
+          "damage": 0,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Forgets the attack."
+        }
+      ],
+      "flavor": "He knows exactly what you're thinking. Wait. Never mind.",
+      "artAssetId": "RL-007-ART",
+      "artScene": "A misty lakeside dock in the morning. Psyduh holds its head, completely blank, with a dragonfly resting on its bill.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-008",
+      "setId": "RL",
+      "collectorNumber": 8,
+      "kind": "creature",
+      "creatureId": "PM-C0008",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Magiflop",
+      "typeId": "water",
+      "species": "Uncontrolled Fish",
+      "stats": {
+        "hp": 30,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Flop",
+          "damage": 0,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Terminal Splash",
+          "damage": 100,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Hits a random target."
+        }
+      ],
+      "flavor": "His impressive migratory range is almost entirely accidental.",
+      "artAssetId": "RL-008-ART",
+      "artScene": "A fishing harbor. Magiflop is frozen mid-air, far above the water, flailing, while startled seagulls scatter.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-009",
+      "setId": "RL",
+      "collectorNumber": 9,
+      "kind": "creature",
+      "creatureId": "PM-C0009",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Mewtoo",
+      "typeId": "psychic",
+      "species": "Secondhand Psychic",
+      "stats": {
+        "hp": 140,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 2
+      },
+      "moves": [
+        {
+          "name": "Psychic Assistance",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Borrowed Force",
+          "damage": 130,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Requires another creature to attack first."
+        }
+      ],
+      "flavor": "He claims responsibility for most naturally occurring movement.",
+      "artAssetId": "RL-009-ART",
+      "artScene": "A city sidewalk on a windy autumn day. Leaves and a runaway umbrella blow past, and Mewtoo points at them, clearly taking credit.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-010",
+      "setId": "RL",
+      "collectorNumber": 10,
+      "kind": "creature",
+      "creatureId": "PM-C0010",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Gengrrr",
+      "typeId": "ghost",
+      "species": "Obvious Phantom",
+      "stats": {
+        "hp": 90,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fighting",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Unnecessary Growl",
+          "damage": 20,
+          "energy": [
+            "ghost"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Invisible Ambush",
+          "damage": 90,
+          "energy": [
+            "ghost",
+            "ghost"
+          ],
+          "effect": "Announces himself before attacking."
+        }
+      ],
+      "flavor": "Nobody has ever successfully been surprised by one.",
+      "artAssetId": "RL-010-ART",
+      "artScene": "An old house's dim hallway at night, lit by moonlight through a window. Gengrrr is doing his very serious, menacing haunting: looming, arms raised, glaring with full intensity. He is plainly, completely visible, half-hidden behind a skinny floor lamp, and a sleepy house cat watches him, totally unbothered. Eerie lighting, deadpan comedy.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-011",
+      "setId": "RL",
+      "collectorNumber": 11,
+      "kind": "creature",
+      "creatureId": "PM-C0011",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Machump",
+      "typeId": "fighting",
+      "species": "Uncoordinated Strongman",
+      "stats": {
+        "hp": 130,
+        "weakness": {
+          "type": "psychic",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Single Punch",
+          "damage": 40,
+          "energy": [
+            "fighting"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Four-Fisted Fury",
+          "damage": 100,
+          "energy": [
+            "fighting",
+            "fighting"
+          ],
+          "effect": "Also inflicts 100 damage on himself."
+        }
+      ],
+      "flavor": "His most dangerous opponent has always been himself.",
+      "artAssetId": "RL-011-ART",
+      "artScene": "A small home gym. Machump is flat on its back, tangled in its own jump rope, with a dumbbell rolling away. Draw the arms exactly as its approved master has them.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-012",
+      "setId": "RL",
+      "collectorNumber": 12,
+      "kind": "creature",
+      "creatureId": "PM-C0012",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Geodud",
+      "typeId": "rock",
+      "species": "Inconvenient Boulder",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Pebble Punch",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Dead Weight",
+          "damage": 100,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Becomes unable to move."
+        }
+      ],
+      "flavor": "His greatest natural predator is a freshly watered lawn.",
+      "artAssetId": "RL-012-ART",
+      "artScene": "A freshly watered green lawn, with a sprinkler still going. Geodud has sunk halfway into the mud and looks put out.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-013",
+      "setId": "RL",
+      "collectorNumber": 13,
+      "kind": "creature",
+      "creatureId": "PM-C0013",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Onyxpected",
+      "typeId": "rock",
+      "species": "Misdirected Stone Serpent",
+      "stats": {
+        "hp": 120,
+        "weakness": {
+          "type": "water",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 4
+      },
+      "moves": [
+        {
+          "name": "Rock Rattle",
+          "damage": 30,
+          "energy": [
+            "rock"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Exit",
+          "damage": 110,
+          "energy": [
+            "rock",
+            "rock"
+          ],
+          "effect": "Emerges somewhere unintended."
+        }
+      ],
+      "flavor": "Maps have proven ineffective because he holds them underground.",
+      "artAssetId": "RL-013-ART",
+      "artScene": "A rural parking lot. Onyxpected has burst up through the asphalt in the wrong place, holding a muddy crumpled map, confused.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-014",
+      "setId": "RL",
+      "collectorNumber": 14,
+      "kind": "creature",
+      "creatureId": "PM-C0014",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Eevee'tually",
+      "typeId": "normal",
+      "species": "Indecisive Evolution",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Second Guess",
+          "damage": 10,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Pending Evolution",
+          "damage": 0,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Postpones decision."
+        }
+      ],
+      "flavor": "An evolutionary breakthrough is expected any day now.",
+      "artAssetId": "RL-014-ART",
+      "artScene": "A rocky creek bank. Eevee'tually sits surrounded by a glowing ember, an ice chip, a water drop and a spark, unable to pick one.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-015",
+      "setId": "RL",
+      "collectorNumber": 15,
+      "kind": "creature",
+      "creatureId": "PM-C0015",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Abra-caduh",
+      "typeId": "psychic",
+      "species": "Lost Teleporter",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "ghost",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 0
+      },
+      "moves": [
+        {
+          "name": "Minor Confusion",
+          "damage": 20,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Wrong Turn",
+          "damage": 90,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Attacks a different battle."
+        }
+      ],
+      "flavor": "He has visited every continent while attempting to reach the kitchen.",
+      "artAssetId": "RL-015-ART",
+      "artScene": "Endless desert dunes at midday. Abra-caduh appears holding a spatula and an empty bowl, looking around for the kitchen.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-016",
+      "setId": "RL",
+      "collectorNumber": 16,
+      "kind": "creature",
+      "creatureId": "PM-C0016",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Diglettuce",
+      "typeId": "grass",
+      "species": "Accidental Vegetable",
+      "stats": {
+        "hp": 50,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "electric",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Mud Poke",
+          "damage": 10,
+          "energy": [
+            "grass"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Salad Surprise",
+          "damage": 50,
+          "energy": [
+            "grass",
+            "grass"
+          ],
+          "effect": "Grows another lettuce."
+        }
+      ],
+      "flavor": "Farmers are divided on whether he is a pest or a cash crop.",
+      "artAssetId": "RL-016-ART",
+      "artScene": "A vegetable garden row. Diglettuce pokes up among real lettuces, almost identical to them, as a farmer's muddy boot steps nearby.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-017",
+      "setId": "RL",
+      "collectorNumber": 17,
+      "kind": "creature",
+      "creatureId": "PM-C0017",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Meowthwash",
+      "typeId": "normal",
+      "species": "Gargling Linguist",
+      "stats": {
+        "hp": 60,
+        "weakness": {
+          "type": "fighting",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Polite Hiss",
+          "damage": 20,
+          "energy": [
+            "normal"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Multilingual Gargle",
+          "damage": 40,
+          "energy": [
+            "normal",
+            "normal"
+          ],
+          "effect": "Nobody understands the message."
+        }
+      ],
+      "flavor": "He is fluent in 147 languages and intelligible in none.",
+      "artAssetId": "RL-017-ART",
+      "artScene": "A bathroom sink. Meowthwash gargles, mouth full of foamy bubbles, earnestly trying to say something.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-018",
+      "setId": "RL",
+      "collectorNumber": 18,
+      "kind": "creature",
+      "creatureId": "PM-C0018",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Laprascal",
+      "typeId": "water",
+      "species": "Seasick Transporter",
+      "stats": {
+        "hp": 110,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Gentle Wave",
+          "damage": 20,
+          "energy": [
+            "water"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ocean Voyage",
+          "damage": 80,
+          "energy": [
+            "water",
+            "water"
+          ],
+          "effect": "Becomes dizzy."
+        }
+      ],
+      "flavor": "Passengers are advised to stand upwind.",
+      "artAssetId": "RL-018-ART",
+      "artScene": "Open ocean with a rolling swell under a grey sky. Laprascal swims on, looking green and queasy.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-019",
+      "setId": "RL",
+      "collectorNumber": 19,
+      "kind": "creature",
+      "creatureId": "PM-C0019",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Slowbruh",
+      "typeId": "psychic",
+      "species": "Delayed Prophet",
+      "stats": {
+        "hp": 100,
+        "weakness": {
+          "type": "electric",
+          "multiplier": 2
+        },
+        "resistance": null,
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Eventually Punch",
+          "damage": 30,
+          "energy": [
+            "psychic"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Delayed Reaction",
+          "damage": 120,
+          "energy": [
+            "psychic",
+            "psychic"
+          ],
+          "effect": "Damage occurs next Tuesday."
+        }
+      ],
+      "flavor": "He has successfully predicted every event shortly after it happened.",
+      "artAssetId": "RL-019-ART",
+      "artScene": "A beach. A wave has just crashed over Slowbruh, who is soaked and only now raising a hand to point at it.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-020",
+      "setId": "RL",
+      "collectorNumber": 20,
+      "kind": "creature",
+      "creatureId": "PM-C0020",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Butterfreezer",
+      "typeId": "ice",
+      "species": "Frozen Butterfly",
+      "stats": {
+        "hp": 70,
+        "weakness": {
+          "type": "fire",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "water",
+          "reduction": 30
+        },
+        "retreatCost": 1
+      },
+      "moves": [
+        {
+          "name": "Chilly Breeze",
+          "damage": 20,
+          "energy": [
+            "ice"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Brain Freeze",
+          "damage": 90,
+          "energy": [
+            "ice",
+            "ice"
+          ],
+          "effect": "Cannot fly afterward."
+        }
+      ],
+      "flavor": "Migration is traditionally accomplished by walking.",
+      "artAssetId": "RL-020-ART",
+      "artScene": "A snowy woodland footpath. Butterfreezer walks along on foot, wings folded, leaving a frosty trail.",
+      "availability": "planned"
+    },
+    {
+      "cardId": "RL-021",
+      "setId": "RL",
+      "collectorNumber": 21,
+      "kind": "creature",
+      "creatureId": "PM-C0021",
+      "format": "photo_real",
+      "rarity": "legendary",
+      "classification": "Basic",
+      "name": "Dragonmight",
+      "typeId": "dragon",
+      "species": "Grounded Dragon",
+      "stats": {
+        "hp": 160,
+        "weakness": {
+          "type": "ice",
+          "multiplier": 2
+        },
+        "resistance": {
+          "type": "fire",
+          "reduction": 30
+        },
+        "retreatCost": 3
+      },
+      "moves": [
+        {
+          "name": "Nervous Flap",
+          "damage": 20,
+          "energy": [
+            "dragon"
+          ],
+          "effect": ""
+        },
+        {
+          "name": "Ground-Level Devastation",
+          "damage": 80,
+          "energy": [
+            "dragon",
+            "dragon"
+          ],
+          "effect": "Refuses to become airborne."
+        }
+      ],
+      "flavor": "He could touch the stars, but prefers to keep all four feet on the ground.",
+      "artAssetId": "RL-021-ART",
+      "artScene": "A clifftop at sunset, with birds flying high overhead. Dragonmight sits planted on all fours, content, looking up at them.",
+      "availability": "planned"
+    }
+  ]
+}

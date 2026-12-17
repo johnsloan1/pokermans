@@ -117,3 +117,9 @@ img.type-icon.type-art { background: none; box-shadow: none; border-radius: 0; o
   mix-blend-mode: soft-light;
   --foil-opacity: 0.6;
 }
+
+/* Photo Real (Real Life set): a brushed-silver card with the art mounted like a glossy photo print. */
+.card-front.fmt-photo_real { --gold-border: #9a9ea6; background: linear-gradient(135deg, #5d6169, #c9ccd2 30%, #8b9098 50%, #e3e5e9 70%, #6f737b); }
+.fmt-photo_real .card-inner { background: linear-gradient(180deg, color-mix(in srgb, var(--type-color) 22%, #f4f3ef) 0%, color-mix(in srgb, var(--type-color) 10%, #ecebe6) 100%); }
+.fmt-photo_real .card-art-frame { border: 1.4cqw solid #fbfaf6; box-shadow: 0 0.5cqw 1.2cqw rgba(0, 0, 0, 0.35), inset 0 0 0 0.2cqw rgba(0, 0, 0, 0.08); transform: rotate(-0.6deg); }
+.fmt-photo_real .card-art-frame::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(120deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.16) 45%, rgba(255, 255, 255, 0) 55%); }

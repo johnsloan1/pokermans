@@ -30,7 +30,7 @@ export function CardFront({ card, catalog, silhouette = false, className = '' }:
   return (
     <CardArtCatalog.Provider value={catalog}>
     <article
-      className={`card-front ${fullArt ? 'layout-full' : 'layout-standard'} ${fmt.foil ? 'is-foil' : ''} ${textDensity(card)} ${className}`}
+      className={`card-front fmt-${fmt.id} ${fullArt ? 'layout-full' : 'layout-standard'} ${fmt.foil ? 'is-foil' : ''} ${textDensity(card)} ${className}`}
       style={{ ['--type-color' as string]: t.color }}
       aria-label={`${card.name}, ${card.cardId}, ${rarityInfo(card.rarity).label}`}
     >

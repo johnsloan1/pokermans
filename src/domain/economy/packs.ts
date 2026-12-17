@@ -51,9 +51,11 @@ export function eligibleCards(catalog: Catalog, setIds: string[], mode: Inventor
   return [...catalog.cards.values()].filter((c) => (all || s.has(c.setId)) && isCollectible(c, mode));
 }
 
-/** The sets a pack actually draws from right now (for "*", every set with collectible cards). */
+/** The sets a pack actually draws from right now (for "*", every set with collectible cards in a rarity
+ *  the pack's pools can draw, so the Grab Bag doesn't list a set whose rarities it never pulls). */
 export function packSetIds(catalog: Catalog, def: PackDefinition, mode: InventoryMode): string[] {
-  return [...new Set(eligibleCards(catalog, def.setIds, mode).map((c) => c.setId))];
+  const drawable = new Set(Object.values(def.pools ?? {}).flatMap((p) => Object.entries(p.weights).filter(([, w]) => w > 0).map(([r]) => r)));
+  return [...new Set(eligibleCards(catalog, def.setIds, mode).filter((c) => drawable.has(c.rarity)).map((c) => c.setId))];
 }
 
 /** On sale: released, with cards to draw (and, for wholeSetFirst packs, the whole set out). */

@@ -25,7 +25,8 @@
   "formats": {
     "standard": { "label": "Standard", "layout": "standard", "foil": false },
     "holo": { "label": "Holo", "layout": "standard", "foil": true },
-    "illustration_rare": { "label": "Illustration Rare", "layout": "full_art", "foil": true }
+    "illustration_rare": { "label": "Illustration Rare", "layout": "full_art", "foil": true },
+    "photo_real": { "label": "Photo Real", "layout": "standard", "foil": false }
   },
   "kinds": {
     "creature": { "label": "Creature", "needsCreature": true },
